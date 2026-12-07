@@ -1,0 +1,23 @@
+# Mia by Tanishq · Web PLP prototype
+
+Prototype of the revamped product listing page (desktop, laptop, tablet, mobile) with an edge-case explorer for the team and developers.
+
+- **Explorer** (`prototype/index.html`, the site root on Netlify): pick a module from the pill tabs, switch device, toggle context (logged in, slow network, API failures…), open any edge case with its dev notes. **Reset** clears everything; **Copy link** shares the exact state.
+- **Site only** (`prototype/site.html`): the responsive PLP on its own.
+
+No build step: plain HTML, CSS and JS. To run locally:
+
+```sh
+cd prototype && python3 -m http.server 8765
+# open http://localhost:8765
+```
+
+## Deploy (Netlify)
+`netlify.toml` publishes the `prototype` folder with no build command, and sends `noindex` so the prototype stays out of search results.
+
+## Docs
+- [PLP-Revamp-Analysis.md](PLP-Revamp-Analysis.md): analysis, decisions, merchandising layer
+- [PLP-Filter-Usage-Analysis.md](PLP-Filter-Usage-Analysis.md): GA filter usage and how filters are presented
+- [PLP-Loading-Pattern-Research.md](PLP-Loading-Pattern-Research.md) and [PLP-Loading-Dev-Spec.md](PLP-Loading-Dev-Spec.md): load more / pagination
+
+Product, filter and store data are samples or snapshots of miabytanishq.com; eSpot and trust copy is placeholder pending marketing and legal sign-off.

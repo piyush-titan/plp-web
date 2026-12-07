@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jewellery · Mia by Tanishq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;600&family=Questrial&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#grid">Skip to products</a>
+
+<!-- Header: mirrors miabytanishq.com (checked 1 Dec 2026). Desktop ≥992 px = top bar + category bar; below = single row. -->
+<header class="hdr" id="hdr">
+  <div class="hdr-top">
+    <div class="hdr-in">
+      <button class="hd-burger hd-m" data-act="toast" data-msg="Opens the menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <a class="hd-logo" href="#" data-act="go" data-scen="all" aria-label="Mia by Tanishq home"><img src="assets/logo.png" alt="Mia by Tanishq"></a>
+      <form class="hd-search hd-d" role="search" onsubmit="return false">
+        <img class="hd-search-ic" src="assets/search.svg" alt="" aria-hidden="true">
+        <label class="hd-ph" for="q" aria-hidden="true"><span class="hd-ph-fix">Shop for</span><span class="hd-ph-words"><span class="hd-ph-track" id="hd-words"></span></span></label>
+        <input id="q" type="search" autocomplete="off" aria-label="Enter Keyword or Item No.">
+        <button type="button" class="hd-cam" data-act="toast" data-msg="Opens image search" aria-label="Search with an image"><img src="assets/camera.svg" alt=""></button>
+      </form>
+      <nav class="hd-acts" aria-label="Account">
+        <a class="hd-gold hd-d" href="#" data-act="toast" data-msg="Opens today’s gold rate"><span class="hd-gold-t">Gold Price</span><span class="hd-coin" aria-hidden="true"><span>₹</span></span></a>
+        <button class="hd-ic hd-m" data-act="toast" data-msg="Opens search" aria-label="Search"><img src="assets/search-m.png" alt=""></button>
+        <button class="hd-ic" data-act="store-search" aria-label="Find a store"><img src="assets/store.svg" alt=""></button>
+        <button class="hd-ic" data-act="toast" data-msg="Opens your wishlist" aria-label="Wishlist"><img src="assets/heart.svg" alt=""><span class="sr-only" id="wish-count"></span></button>
+        <span class="bag-anchor">
+          <button class="hd-ic hd-cart" data-act="bag" aria-label="Bag" id="bag-btn"><img src="assets/cart.svg" alt=""><span class="count" id="bag-count">0</span></button>
+          <div class="minibag" id="minibag" role="dialog" aria-label="Added to bag" hidden></div>
+        </span>
+        <button class="hd-login hd-d" data-act="login-hdr"><img src="assets/user.svg" alt=""><span id="hd-login-t">Login</span></button>
+      </nav>
+    </div>
+  </div>
+  <nav class="hd-cats hd-d" aria-label="Categories"><div class="hdr-in" id="cats"></div></nav>
+</header>
+
+<main class="page wrap" id="page">
+  <div id="espot-top" class="espot-top-slot"></div>
+  <div id="trust"></div>
+  <div class="crumbs" id="crumbs"></div>
+  <div class="ph">
+    <div class="ph-title"><div class="ph-t"><h1 id="title"></h1><span class="ph-count" id="count" aria-live="polite"></span></div><div id="view-slot"></div></div>
+    <div class="store-ctx" id="store-ctx"></div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <button class="tb-filter" id="tb-filter" data-act="toggle-rail"></button>
+    <div class="chips-wrap">
+      <button class="chips-arrow l" data-act="chips-l" aria-label="Scroll chips left" hidden><span class="ms sm">chevron_left</span></button>
+      <div class="chips" id="chips" role="toolbar" aria-label="Quick filters"></div>
+      <button class="chips-arrow r" data-act="chips-r" aria-label="Scroll chips right" hidden><span class="ms sm">chevron_right</span></button>
+    </div>
+    <div class="tb-right">
+      <div class="sort-dd" id="sort-dd"></div>
+    </div>
+  </div>
+  <div class="applied" id="applied"></div>
+
+  <div class="body" id="body">
+    <aside class="rail" id="rail" aria-label="Filters"></aside>
+    <section class="results" aria-label="Products">
+      <div class="grid" id="grid"></div>
+      <div id="grid-tail"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Footer: mirrors miabytanishq.com (checked 1 Dec 2026). ≥768 px = columns; <768 px = accordions + icon rows. -->
+<footer class="ft">
+  <div class="ft-box">
+    <img class="ft-wm ft-d" src="assets/f-wm-d.svg" alt="" aria-hidden="true">
+    <img class="ft-wm ft-m" src="assets/f-wm-m.svg" alt="" aria-hidden="true">
+    <div class="ft-in">
+      <div class="ft-cols">
+        <div class="ft-col"><div class="ft-grp" data-acc><h2><button class="ft-acc" aria-expanded="false">Jewellery<span class="ft-pm" aria-hidden="true"></span></button><span class="ft-h">Jewellery</span></h2><ul><li><a href="https://www.miabytanishq.com/en_IN/rings" target="_blank" rel="noopener">Rings</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/necklace" target="_blank" rel="noopener">Necklaces</a></li><li><a href="https://www.miabytanishq.com/en_IN/earrings" target="_blank" rel="noopener">Earrings</a></li><li><a href="https://www.miabytanishq.com/en_IN/bracelets" target="_blank" rel="noopener">Bracelets</a></li><li><a href="https://www.miabytanishq.com/en_IN/bangles" target="_blank" rel="noopener">Bangles</a></li><li><a href="https://www.miabytanishq.com/en_IN/chain" target="_blank" rel="noopener">Chains</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/mangalsutra" target="_blank" rel="noopener">Mangalsutra</a></li><li><a href="https://www.miabytanishq.com/en_IN/pendants" target="_blank" rel="noopener">Pendants</a></li><li><a href="https://www.miabytanishq.com/en_IN/nosepins" target="_blank" rel="noopener">Nose Pins</a></li><li><a href="https://www.miabytanishq.com/en_IN/coins" target="_blank" rel="noopener">Coins</a></li><li><a href="https://www.miabytanishq.com/en_IN/diamond-jewellery" target="_blank" rel="noopener">Diamond</a></li><li><a href="https://www.miabytanishq.com/en_IN/plain-gold-jewellery" target="_blank" rel="noopener">Gold</a></li><li><a href="https://www.miabytanishq.com/en_IN/silver-jewellery" target="_blank" rel="noopener">Silver</a></li></ul></div></div>
+        <div class="ft-col"><div class="ft-grp" data-acc><h2><button class="ft-acc" aria-expanded="false">Collections<span class="ft-pm" aria-hidden="true"></span></button><span class="ft-h">Collections</span></h2><ul><li><a href="https://www.miabytanishq.com/en_IN/collections/zen" target="_blank" rel="noopener">Zen</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/modern-polki" target="_blank" rel="noopener">Modern Polki</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/rhapsody-of-colours" target="_blank" rel="noopener">Rhapsody Of Colours</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/sunkissed" target="_blank" rel="noopener">Sunkissed</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/bee-my-valentine" target="_blank" rel="noopener">Bee My Valentine</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/gifting-essentials-in-9kt" target="_blank" rel="noopener">Aspire</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/manifest" target="_blank" rel="noopener">Manifest</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/mia-minis" target="_blank" rel="noopener">Mia Minis</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/starburst" target="_blank" rel="noopener">Starburst</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/disco" target="_blank" rel="noopener">Disco</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/mia-sutra" target="_blank" rel="noopener">Mia Sutra</a></li><li><a href="https://www.miabytanishq.com/en_IN/collections/native" target="_blank" rel="noopener">Native</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/evil-eye" target="_blank" rel="noopener">Evil Eye</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/homecoming" target="_blank" rel="noopener">Homecoming</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/wanderlust" target="_blank" rel="noopener">Wanderlust</a></li><li><a href="https://www.miabytanishq.com/en_IN/shop/rings-for-men" target="_blank" rel="noopener">Men&#x27;s Edition</a></li><li><a href="https://www.miabytanishq.com/en_IN/rings/couple-rings" target="_blank" rel="noopener">Lovestruck</a></li></ul></div></div>
+        <div class="ft-col"><div class="ft-grp" data-acc><h2><button class="ft-acc" aria-expanded="false">Trending<span class="ft-pm" aria-hidden="true"></span></button><span class="ft-h">Trending</span></h2><ul><li><a href="https://www.miabytanishq.com/en_IN/shop/gifting-range" target="_blank" rel="noopener">Gifting Range</a></li><li><a href="https://www.miabytanishq.com/en_IN/gift-cards" target="_blank" rel="noopener">Gift Cards</a></li><li><a href="https://www.miabytanishq.com/en_IN/gold-exchange-program.html" target="_blank" rel="noopener">Gold Exchange Program</a></li><li><a href="https://www.miabytanishq.com/en_IN/jewellery-purchase-plan.html" target="_blank" rel="noopener">Jewellery Purchase Plan</a></li></ul></div><div class="ft-grp" data-acc><h2><button class="ft-acc" aria-expanded="false">Information<span class="ft-pm" aria-hidden="true"></span></button><span class="ft-h">Information</span></h2><ul><li><a href="https://www.miabytanishq.com/en_IN/aboutus.html" target="_blank" rel="noopener">About Us</a></li><li><a href="https://www.miabytanishq.com/en_IN/blog" target="_blank" rel="noopener">Blog</a></li><li><a href="https://www.miabytanishq.com/en_IN/loyalty-program/loyaltyprogramspage.html" target="_blank" rel="noopener">Loyalty Programs</a></li><li><a href="https://www.miabytanishq.com/en_IN/offertnc.html" target="_blank" rel="noopener">Offers T&amp;Cs</a></li><li><a href="https://www.miabytanishq.com/en_IN/help-faqs-new.html" target="_blank" rel="noopener">Help &amp; FAQs</a></li><li><a href="https://www.miabytanishq.com/en_IN/content/privacy-policy" target="_blank" rel="noopener">Legal Policies</a></li><li><a href="https://www.miabytanishq.com/en_IN/cyber-security-policy.html" target="_blank" rel="noopener">Cyber Security Policy</a></li><li><a href="https://www.miabytanishq.com/en_IN/privacy-notice.html" target="_blank" rel="noopener">Privacy Notice</a></li><li><a href="https://www.miabytanishq.com/en_IN/cookie-policy.html" target="_blank" rel="noopener">Cookie Policy</a></li><li><a href="#" target="_blank" rel="noopener">Cookie Settings</a></li></ul></div></div>
+        <div class="ft-col"><div class="ft-grp" data-acc><h2><button class="ft-acc" aria-expanded="false">Customer Service<span class="ft-pm" aria-hidden="true"></span></button><span class="ft-h">Customer Service</span></h2><ul><li><a href="https://www.miabytanishq.com/en_IN/help-faqs-new.html?id=delivery-information" target="_blank" rel="noopener">Delivery Information</a></li><li><a href="https://www.miabytanishq.com/en_IN/help-faqs-new.html?id=international-shipping" target="_blank" rel="noopener">International Shipping</a></li><li><a href="https://www.miabytanishq.com/en_IN/order/track" target="_blank" rel="noopener">Track your Order</a></li><li><a href="https://www.miabytanishq.com/en_IN/help-faqs-new.html" target="_blank" rel="noopener">Returns</a></li><li><a href="https://www.miabytanishq.com/en_IN/store-locator/find" target="_blank" rel="noopener">Find a Store</a></li><li><a href="https://www.miabytanishq.com/en_IN/lifetimeexchangepolicy.html" target="_blank" rel="noopener">Lifetime Exchange Policy</a></li><li><a href="#" target="_blank" rel="noopener">Exercise Your Rights</a></li></ul></div><div class="ft-grp ft-d ft-contact"><h2><span class="ft-h">Contact Us</span></h2><ul><li><a href="tel:18002660123">1800-266-0123</a></li><li><a href="mailto:ecomsupport@titan.co.in">Write to Us</a></li><li><a href="#">Chat with us</a></li><li><a href="https://api.whatsapp.com/send?phone=918147349478">Whatsapp Chat with us</a></li><li><a href="tel:+918147349478">+91 81473 49478</a></li></ul></div></div>
+        <div class="ft-col ft-side ft-d">
+          <h6>Download the Mia app for exclusive offers!</h6>
+          <img class="ft-qr" src="assets/f-qr.svg" alt="Scan to download the Mia app">
+          <div class="ft-social"><span>Social</span><a href="https://www.instagram.com/miabytanishq/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/f-ig.svg" alt=""></a><a href="https://www.twitter.com/Mia_by_Tanishq" target="_blank" rel="noopener" aria-label="X"><img src="assets/f-x.svg" alt=""></a><a href="https://www.facebook.com/MiaByTanishq/" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/f-fb.svg" alt=""></a><a href="https://www.linkedin.com/company/mia-by-tanishq/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/f-in.svg" alt=""></a></div>
+          <div class="ft-cur"><p>Currency</p><div class="ft-tog" role="radiogroup" aria-label="Currency"><button role="radio" aria-checked="true" class="on" data-act="cur">INR(₹)</button><button role="radio" aria-checked="false" data-act="cur">Dollar($)</button></div></div>
+        </div>
+      </div>
+      <div class="ft-mob ft-m">
+        <div class="ft-row"><p>Contact Us</p><div class="ft-icons"><a href="tel:18002660123" aria-label="Call us"><img src="assets/f-call.svg" alt=""></a><a href="#" aria-label="Chat with us"><img src="assets/f-chat.svg" alt=""></a><a href="mailto:ecomsupport@titan.co.in" aria-label="Write to us"><img src="assets/f-mail.svg" alt=""></a><a href="https://api.whatsapp.com/send?phone=918147349478" aria-label="WhatsApp us"><img src="assets/f-wa.svg" alt=""></a></div></div>
+        <div class="ft-row"><p>Social</p><div class="ft-icons"><a href="https://www.instagram.com/miabytanishq/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/f-ig.svg" alt=""></a><a href="https://www.twitter.com/Mia_by_Tanishq" target="_blank" rel="noopener" aria-label="X"><img src="assets/f-x.svg" alt=""></a><a href="https://www.facebook.com/MiaByTanishq/" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/f-fb.svg" alt=""></a><a href="https://www.linkedin.com/company/mia-by-tanishq/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/f-in.svg" alt=""></a></div></div>
+        <div class="ft-cur"><p>Currency</p><div class="ft-tog" role="radiogroup" aria-label="Currency"><button role="radio" aria-checked="true" class="on" data-act="cur">INR(₹)</button><button role="radio" aria-checked="false" data-act="cur">Dollar($)</button></div></div>
+        <p class="ft-install">Install MIA App for Exclusive offers</p>
+        <div class="ft-apps"><a href="https://play.google.com/store/apps/details?id=com.titancompany.miabytanishqapp" target="_blank" rel="noopener"><img src="assets/f-play.svg" alt="Get it on Google Play"></a><a href="https://apps.apple.com/in/app/mia-by-tanishq/id1632160428" target="_blank" rel="noopener"><img src="assets/f-apple.svg" alt="Download on the App Store"></a></div>
+      </div>
+      <p class="ft-copy">&copy;&nbsp;2026 Titan Company Limited. All Rights Reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<nav class="pill" id="pill" aria-label="Sort and filter"></nav>
+<div class="atc-bar" id="atc-bar" hidden></div>
+<div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
+<div class="toast-wrap" id="toast" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-in"></div></div>
+
+<script src="data.js"></script>
+<script src="facets.js"></script>
+<script src="stores.js"></script>
+<script src="core.js"></script>
+<script src="merch.js"></script>
+<script src="render.js"></script>
+<script src="grid.js"></script>
+<script src="paging.js"></script>
+<script src="sheets.js"></script>
+<script src="omni.js"></script>
+<script src="events.js"></script>
+<script src="cases.js"></script>
+</body>
+</html>

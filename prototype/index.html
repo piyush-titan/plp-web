@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mia · Web PLP prototype &amp; edge cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">Mia</span><div><b>Web PLP</b><small>Prototype &amp; edge cases</small></div></div>
+  <div class="devices" role="radiogroup" aria-label="Device">
+    <button role="radio" data-device="d"><span class="ms">desktop_windows</span>Desktop<small>1440</small></button>
+    <button role="radio" data-device="l"><span class="ms">laptop</span>Laptop<small>1280</small></button>
+    <button role="radio" data-device="t"><span class="ms">tablet</span>Tablet<small>820</small></button>
+    <button role="radio" data-device="m"><span class="ms">smartphone</span>Mobile<small>390</small></button>
+  </div>
+  <div class="top-acts">
+    <button class="tbtn" id="collapse" aria-label="Hide panel" aria-expanded="true" title="Show or hide the edge-case panel"><span class="ms">right_panel_close</span></button>
+    <button class="tbtn" id="copy" title="Copy a link to this exact state"><span class="ms">link</span><span class="lbl">Copy link</span></button>
+    <a class="tbtn" href="site.html" target="_blank" rel="noopener"><span class="ms">open_in_new</span><span class="lbl">Full page</span></a>
+    <button class="tbtn reset" id="reset"><span class="ms">restart_alt</span>Reset</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Modules"></nav>
+<div class="main">
+  <section class="stage" id="stage" aria-label="Preview">
+    <div class="frame" id="frame"><iframe id="site" src="site.html" title="Mia PLP preview"></iframe></div>
+    <p class="scale" id="scale" aria-live="polite"></p>
+  </section>
+  <aside class="panel" id="panel" aria-label="Edge cases">
+    <div class="panel-in">
+      <div class="p-head"><p class="ov" id="p-ov"></p><h1 id="p-title">Loading…</h1><p class="p-sum" id="p-sum"></p></div>
+      <details class="block" id="ctx" open><summary><span class="ms">tune</span>Context<span class="hint">applies to every case</span></summary><div id="toggles"></div></details>
+      <details class="block" id="rules-wrap" open><summary><span class="ms">rule</span>Rules for this module</summary><ul class="rules" id="rules"></ul></details>
+      <div class="cases-h"><h2>Edge cases &amp; states</h2><span id="c-count"></span></div>
+      <ol class="cases" id="cases"></ol>
+    </div>
+  </aside>
+</div>
+<div class="etoast" id="etoast" role="status" aria-live="polite"></div>
+<script src="explorer.js"></script>
+</body>
+</html>

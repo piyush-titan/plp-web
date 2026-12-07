@@ -1,0 +1,333 @@
+/* Mia web PLP · edge-case catalogue + explorer bridge + boot.
+   Each tab = one module. Each case = a reproducible state with behaviour + dev notes. */
+'use strict';
+function go(scen, o) { state.scen = scen; scrollTo(0, 0); render(o); }
+const firstOf = fn => results().find(fn);
+const RING = () => ALL.find(p => p.cat === 'Ring' && p.kind === 'fine' && p.stock === 'in' && p.metal === 'Gold');
+const CONTACT = () => { state.contact = { name: 'Priya Sharma', phone: '98450 12345', pin: '560034' }; };
+function at(sel, o) {
+  o = o || {};
+  setTimeout(() => {
+    const el = typeof sel === 'string' ? $(sel) : sel; if (!el) return;
+    const y = el.getBoundingClientRect().top + scrollY - (o.top != null ? o.top : innerHeight / 3);
+    scrollTo({ top: Math.max(0, y) });
+    if (!o.quiet) { el.classList.add('hl-target'); setTimeout(() => el.classList.remove('hl-target'), 1800); }
+  }, o.delay || 60);
+}
+const tileOf = p => '#grid [data-tile="' + p.id + '"]';
+const showRail = key => { state.railOpen.add(key); renderRail(); setTimeout(() => { const g = $('#rail [data-g="' + key + '"]'); if (g) $('#rail').scrollTop = g.offsetTop - 8; }, 30); };
+
+const TABS = [
+  { id: 'page', label: 'Page & header', rules: [
+    'Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid.',
+    'No hero banner above the grid. The first row of products is visible without scrolling at 1440 × 900 and 390 × 844.',
+    'The count is the search API total. With filters applied it reads “x of y designs”.',
+    'Header = exact copy of the live site: ≥992 px a 70 px white bar (logo, search with rotating words, Gold Price, store, wishlist, cart with count, Login) + 44 px #D14A61 category bar; <992 px a single 70 px row (menu, logo, search, store, wishlist, cart). Header and toolbar are sticky.',
+    'Footer = exact copy of the live site: ≥768 px pink rounded card with link columns, app QR, social and currency; <768 px accordions (+/−), Contact and Social icon rows, currency, app badges. The mobile filter pill hides while the footer is on screen.',
+    'URL holds category, filters, sort and page (history.replaceState), so links, refresh and Back restore the exact view.',
+    'Track: plp_view {category, count, store_id} · category_click.'] },
+  { id: 'rail', label: 'Filters · desktop', rules: [
+    'Left rail, open by default at ≥1024 px. “Hide” collapses it and the grid gains a column (3→4 at 1024–1279, 4→5 at ≥1280). The choice is kept for the session.',
+    'Groups, labels and values come from the search API, exactly as on the live site (facets.js is the 30 Nov snapshot). Presentation is data-led (GA4 filter events, 1 Jan – 4 Dec 2026; GA_USAGE in merch.js): groups ordered by use (Karatage 26.7% · Jewellery Type 23.5% · Style 12.8% · Category 11.9% · Metal 8.0% · Shop For 5.7% · Price 5.0% · Availability 2.9% …); the 3 most-used groups on each page open by default, the rest collapsed (any group with a selection opens).',
+    'Value order: scale groups (Karatage, Size, Weight, Price) keep their natural order; list groups sort by use, so the 6 shown before “Show all” are the 6 most used (Category: Earrings, Ring, Chain, Necklace, Bracelet, Bangle).',
+    'Retired: Quick Delivery and Try On are removed everywhere (filters, chips, tags). Availability = “Available only in store” (first: 80% of Availability use) + “Exclude Out Of Stock”; the two are mutually exclusive.',
+    'Checkbox and toggle filters apply instantly. Price applies on Apply or Enter. The grid shows a short skeleton and scrolls back to row 1 only if the shopper is below it.',
+    'Counts are for the current context. Values that would return 0 are disabled, not hidden, so the list never jumps.',
+    'Lists longer than 8 show 6 + “Show all N”; lists longer than 10 get a search box. Selected values always stay visible.',
+    'Filters sit in their own white card on the #F7F5F6 page background (design-system neutral.page), with no inner scrollbar. The card is scroll-aware sticky: if it fits the screen it sticks under the toolbar; if it is taller, it travels with the page until its last group is in view and then stays (16 px above the bottom edge); scrolling up brings it back down, so every group is reachable at any depth. It leaves with the grid at the footer.',
+    'Track: filter_apply {group, value, results} · filter_remove · filter_clear_all · rail_toggle {open}.'] },
+  { id: 'mfilter', label: 'Filters · mobile & tablet', rules: [
+    'Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter. All/Earrings/Rings: Karat · Type; Silver: Category · Shop for; Coins: Karat · Metal. Each opens a quick sheet; a dot shows it’s applied.',
+    'Filter sheet: two panes (groups | values) on a draft. The button shows the live result count; at 0 it’s disabled with a hint.',
+    'Tablet (768–1023): the Filters button opens the same rail as a left drawer, with a draft and an Apply button.',
+    'The pill hides while a sheet is open and lifts above the sticky bag bar (variant B).',
+    'Track: as desktop + filter_sheet_open {entry: pill | chip}.'] },
+  { id: 'sort', label: 'Sort & quick chips', rules: [
+    'Sort = the live seven options, same labels and order. Default: Best Matches.',
+    'Filters and Sort buttons are tinted light pink so they read as controls, and a shade deeper while open.',
+    'Desktop/tablet: dropdown (↑ ↓ to move, Enter to pick, Esc to close). Mobile: sheet.',
+    'Smart filters (chip row): built per page from GA usage: the 10 most-used values available on the page, max 3 per filter group, one chip per label; values that keep ≥80% of the page (e.g. Women) are skipped. SMART_PIN in merch.js overrides a page for campaigns. A chip only shows if it returns designs. Desktop: ~650 px row centred between Filters and Sort, arrows + fade when it overflows. Unselected = white outlined pill; selected = solid #D14A61 with white text and a × (tap to remove; aria-label “Remove …”).',
+    'Every active filter, including chip ones, shows in the applied row with ✕ and “Clear all”.',
+    'Desktop chips scroll sideways with arrow buttons; on mobile they swipe edge to edge.',
+    'Track: sort_change {from, to} · quick_chip_click {chip, kind}.'] },
+  { id: 'card', label: 'Product card', rules: [
+    'Card = image (swipe on touch, second image on hover) · ribbon (top-left, flush) · image-search icon (bottom-right of image) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.',
+    'Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.',
+    'Tags: horizontal ribbon flush to the image’s top-left (16 px corner shared with the image, 12 px bottom-right), translucent (78% → 62% colour + 6 px backdrop blur) behind the label, then fading to clear over 34 px. Glyph + white Albert Sans 700 uppercase 10 px, vertically centred, 12 px left inset (28 px tall; 24 px / 9 px / 10 px inset on mobile). Colour per type: Best Seller Mia pink, New violet, Offer green, Try On teal, In store blue. Max one; order Best Seller › New › Offer › Try On.',
+    'Spec line uses existing attributes only: Karatage + Metal Colour + Metal · Jewellery Type. No star ratings (Mia has no review data).',
+    'Price = final price. Any offer shows the struck-out pre-offer price. Flat offers add a green “% off”; making-charge offers add the green “% off making charges” note instead.',
+    'Scarcity = only the real “Only 1 left” (stock = 1). No viewer counts, no timers.',
+    'Store-only pieces: no price, CTA “I’m interested” (lead).',
+    'Whole card opens the PDP. Wishlist, Similar, store line and CTA are separate targets of at least 40 px.',
+    'Images sit in a fixed 1:1 box (no layout shift), lazy-load and fade in; a broken image shows a placeholder.',
+    'Track: product_click {sku, position, list} · similar_open · store_line_click.'] },
+  { id: 'bag', label: 'Add to bag', rules: [
+    'One CTA slot per card: Add to bag → In bag (solid). Tapping In bag says it’s already there; it never adds a second fine-jewellery piece.',
+    'Rings: pick a size first (in-stock sizes only, in MM as on the live site). A missing size becomes a lead, never a dead end.',
+    'Coins: stepper, max 10 per order (confirm with business). Gift cards: amount + quantity.',
+    'After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with Checkout.',
+    'Variant B (agency’s sticky bar) stays until dismissed. Ship A and B as an A/B test and drop B if it doesn’t lift PLP → checkout.',
+    'If adding fails, the CTA stays as it was and a warning toast offers Retry.',
+    'Track: add_to_cart {sku, size, qty, list, position} · atc_feedback_click {variant, action}.'] },
+  { id: 'wish', label: 'Wishlist', rules: [
+    'Button: white 42 px circle with a thin pink border beside Add to bag (lighter than Add to bag’s pink tint, so the primary action leads). Saved: solid pink with a white heart.',
+    'The heart toggles instantly (optimistic) with a toast. Removing offers Undo.',
+    'Logged out: ask to log in, then save the piece they tapped.',
+    'Header wishlist icon stays as on the live site (no count); the saved count is announced to screen readers.',
+    'Wishlist is the shortlist tool (compare was dropped: no evidence it works for jewellery).',
+    'Track: wishlist_add / wishlist_remove {sku, list, logged_in}.'] },
+  { id: 'store', label: 'Omni · shop by store', rules: [
+    'Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header.',
+    'Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.',
+    'Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.',
+    'Filters still work inside a store; counts become the store’s counts.',
+    '✕ exits the store, so online is always one tap away.',
+    'Track: store_mode_enter {store_id, source} · store_mode_exit · store_search {q, results}.'] },
+  { id: 'pstore', label: 'Omni · product in store', rules: [
+    'Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink). After a check it shows the result, e.g. “In 3 stores near you”.',
+    'Flow: details (name, mobile, pincode; prefilled where known) → POST /store-availability (creates the lead) → stores with stock, call and directions → Book a visit or Bring it near me.',
+    'Details are asked once per session; later checks go straight to results.',
+    'If the stock lookup fails, the lead is still saved and the shopper can retry.',
+    'Track: store_check_start · store_check_result {near, far} · lead_submit {type, sku}.'] },
+  { id: 'mods', label: 'Section breakers', rules: [
+    'Full-width modules inside the grid: the first after row 2, then one every 4 rows. Never above the first product row.',
+    'Order = priority. Each shows only when eligible. Budget, Recently viewed and Gifting hide once any filter is applied.',
+    'Each has one job and one primary action. Copy and offers marked “sample” need business sign-off.',
+    'Track: module_view {id, position} · module_click {id, action}.'] },
+  { id: 'merch', label: 'eSpots & trust strip', rules: [
+    'Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1). Height is capped by the viewport so the first product row is always fully visible. Hidden in store mode. Content from the CMS.',
+    'Grid eSpots: placed BEFORE a product index with a size of 1 tile, 2 tiles or a full row. They never count as products and never change what ?page=N contains.',
+    'Grid uses dense packing so a 2-tile eSpot never leaves a hole; products may shift one slot to fill around it.',
+    'Grid eSpots hide in store mode and when 2 or more filters are applied (content stops being relevant).',
+    'Trust strip: “Lifetime exchange*” carries an asterisk (needs a T&C line/link) and a ₹ icon. Seamless auto-scrolling marquee under the top eSpot (under the header in store mode). Soft neutral wash, thin pink line icons, no border. Pauses on hover/focus; static and swipeable with reduced motion.',
+    'Copy and claims on eSpots and the trust strip need marketing and legal sign-off.',
+    'Track: espot_view {slot, position} · espot_click {slot, position, target}.'] },
+  { id: 'exit', label: 'Exit intent', rules: [
+    'Desktop only (≥1024 px with a mouse). Never on touch devices, and never by hijacking the Back button.',
+    'Fires once per session when the pointer leaves through the top edge, after at least 30 s on the page, and only if nothing was added, saved or requested.',
+    'Three paths: Talk to an expert (lead) · Try it on at a store (store search) · Best sellers (sort). Dismiss with ✕, Esc, the scrim or “Keep browsing”.',
+    'No discount code, no email gate. Run as an A/B test; keep it only if leads rise without hurting bounce.',
+    'Track: exit_intent_shown · exit_intent_click {path} · exit_intent_dismiss.'] },
+  { id: 'sys', label: 'Loading, empty & errors', rules: [
+    'Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md).',
+    'Batch size is fixed per width so ?page=N is stable: 24 (<768) · 36 (768–1023) · 48 (1024–1279) · 60 (≥1280). Each divides evenly by the column counts used at that width.',
+    'Mobile: batches 2 and 3 auto-load when the shopper is ~600 px from the end (IntersectionObserver). From batch 4 a “Show 24 more” button takes over, so the footer is always reachable.',
+    'Tablet & desktop: “Show N more” button from the start, plus page links (1 … 3 4 5 … 9) underneath.',
+    'Button and page links are real <a href="?page=N"> links (crawlable); JS intercepts and appends. Progress: “Showing 48 of 537 designs” + bar.',
+    'URL is rewritten with replaceState on every change (category, sort, filters, store, page). Opening a URL with ?page=3 loads batches 1–3 and scrolls to the start of batch 3.',
+    'Back from a product page returns to the same product: sessionStorage record + manual scroll restoration (and bfcache when the browser keeps the page).',
+    'After a button press, focus moves to the first new product; every batch is announced in a polite live region. Auto-load never moves focus.',
+    'Batches append; earlier tiles and section breakers never re-render or move. First load and filter changes show skeletons in the real grid shape.',
+    'No results: suggest the one removal that brings back the most designs. Errors keep loaded products and filters, with an inline Try again.',
+    'Track: plp_load_more {page, mode: auto|button, shown, total} · plp_page_jump {page} · plp_restore {page, sku} · zero_results {filters} · plp_error {type}.'] },
+  { id: 'resp', label: 'Responsive & accessibility', rules: [
+    'Breakpoints: ≥1280 desktop (rail 272 px + 4 columns, 5 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1).',
+    'Touch targets at least 40 px. Visible focus rings. Overlays trap focus, close on Esc and return focus to the trigger.',
+    'Respects prefers-reduced-motion and prefers-reduced-transparency.',
+    'Prices use tabular figures and en-IN formatting (₹1,00,000).',
+    'Fonts: Albert Sans for text, Fraunces for display. Primary #D14A61.'] }
+];
+
+const CASES = [
+  /* Page */
+  { tab: 'page', id: 'H01', t: 'All Jewellery', d: 'Default PLP: every card type, live count 2,726.', dev: 'GET /plp?cgid=all-jewellery. Count from API total.', run: () => go('all') },
+  { tab: 'page', id: 'H02', t: 'Earrings', d: 'Style facet appears after Metal; style quick chips.', dev: 'Facet list differs per category; render whatever the API returns, in its order.', run: () => go('earrings') },
+  { tab: 'page', id: 'H03', t: 'Rings', d: 'Size facet (MM). Add to bag opens the size picker.', dev: 'Size values are strings (“16.00 MM”); don’t parse or re-sort them.', run: () => go('rings') },
+  { tab: 'page', id: 'H04', t: 'Silver Jewellery', d: 'No Karatage, Metal or Metal Colour on the live page, so the mobile pill drops the Metal slot.', dev: 'Pill slots are derived from the facet list, not hard-coded per category.', run: () => go('silver') },
+  { tab: 'page', id: 'H05', t: 'Coins', d: 'Weight facet and quantity stepper.', dev: 'Live facet title is lowercase “weight”; shown as “Weight”. Fix the label in the catalogue.', run: () => go('coins') },
+  { tab: 'page', id: 'H06', t: 'Gift Cards (single result)', d: 'One product: no rail, smart filters, sort or store row.', dev: 'Hide controls when results ≤ 1 or the API returns no facets.', run: () => go('giftcards') },
+  { tab: 'page', id: 'H07', t: 'Scrolled', d: 'Sticky frosted header and toolbar; section breaker in view.', dev: 'Toolbar is position: sticky under the header; add a shadow when stuck (IntersectionObserver).', run: () => { go('all'); setTimeout(() => scrollTo(0, 1500), 80); } },
+  { tab: 'page', id: 'H08', t: 'Opened from a shared link', d: 'Reloads with ?karatage=14&price=10000-25000&sort=asc: same filters and sort.', dev: 'Implemented: queryToState() on load, syncUrl() (replaceState) on every change. Open site.html on its own to see the address bar.', run: () => { history.replaceState(null, '', '?karatage=14&price=10000-25000&sort=asc'); try { sessionStorage.removeItem('mia-plp-return'); } catch (e) { } location.reload(); } },
+  { tab: 'page', id: 'H10', t: 'Footer', d: 'Live footer at the end of the page. On mobile, tap a heading to open its links.', dev: 'Same links, order and assets as miabytanishq.com; currency toggle is visual only here.', run: () => { go('all'); setTimeout(() => scrollTo(0, document.body.scrollHeight), 80); } },
+  { tab: 'page', id: 'H09', t: 'Back from a product page', d: 'Reloads as if returning from a product: same filters and batches, the product back in view and outlined.', dev: 'Implemented: saveReturn() on product click, tryRestore() on load (see L10 and the dev spec).', run: () => { state.f.karat.add('14'); state.page = 2; go('all'); const p = results()[Math.min(results().length - 1, Math.round(pageSize() * 1.2))]; saveReturn(p); location.reload(); } },
+  /* Desktop rail */
+  { tab: 'rail', id: 'D01', t: 'Rail open (default)', d: 'Groups ordered by GA usage; the top 3 expanded, the rest collapsed.', dev: 'Default-open = the page’s 3 most-used groups (All: Karatage, Jewellery Type, Product Category). groupOpen() in core.js; the shopper’s open/close choices win.', device: 'd', run: () => go('all') },
+  { tab: 'rail', id: 'D02', t: 'Rail hidden', d: 'Grid goes from 3 to 4 columns; “Show filters” keeps the applied count.', dev: 'Persist in sessionStorage (“mia-rail”). Animate grid-template-columns; don’t re-fetch.', device: 'd', run: () => { state.rail = false; state.f.karat.add('14'); go('all'); } },
+  { tab: 'rail', id: 'D03', t: 'Values selected', d: 'Group badges, Clear per group, applied chips, “x of y designs”.', dev: 'OR within a group, AND across groups (same as live).', device: 'd', run: () => { state.f.type.add('Diamond Jewellery'); state.f.karat.add('14'); go('all'); } },
+  { tab: 'rail', id: 'D04', t: 'Zero-result values', d: 'With Silver Jewellery selected, values that would return nothing are disabled.', dev: 'Use API counts in the current context. Never hide them, so the list doesn’t jump.', device: 'd', run: () => { state.f.type.add('Silver Jewellery'); go('all'); showRail('karat'); } },
+  { tab: 'rail', id: 'D05', t: 'Long list · collapsed', d: 'Product Category (19 values) shows 6 + “Show all 19” and a search box.', dev: 'Threshold: >8 collapses, >10 adds search. Selected values stay visible when collapsed.', device: 'd', run: () => { go('all'); showRail('cat'); } },
+  { tab: 'rail', id: 'D06', t: 'Long list · searched', d: '“set” finds the two set categories; no-match message when nothing fits.', dev: 'Client-side, case-insensitive contains-match on the value list.', device: 'd', run: () => { state.railQ.cat = 'set'; go('all'); showRail('cat'); } },
+  { tab: 'rail', id: 'D07', t: 'Price · budget preset', d: '₹10K–25K preset applied; inputs show the range.', dev: 'Presets are shortcuts that write to the existing Price facet (pmin/pmax).', device: 'd', run: () => { state.f.price = { min: 10000, max: 25000 }; go('all'); showRail('price'); } },
+  { tab: 'rail', id: 'D08', t: 'Price · min above max', d: 'Inline error; nothing is applied.', dev: 'Validate on Apply/Enter. Empty min = 0, empty max = no upper limit.', device: 'd', run: () => { go('all'); state.priceErr = { min: '50,000', max: '10,000', msg: 'Maximum must be more than minimum' }; showRail('price'); } },
+  { tab: 'rail', id: 'D09', t: 'Price · not a number', d: '“25k” is rejected with an example of what works.', dev: 'Accept digits and commas only; strip commas before sending.', device: 'd', run: () => { go('all'); state.priceErr = { min: '', max: '25k', msg: 'Use numbers only, like 25000' }; showRail('price'); } },
+  { tab: 'rail', id: 'D10', t: 'Dirty Style values (Earrings)', d: 'Live values like “Stud” and “Studs”, “Oreange Peel,Hoops” are shown as they are.', dev: 'Don’t clean in the UI. Catalogue team to merge duplicates and fix spelling at source.', device: 'd', run: () => { state.railMore.add('style'); go('earrings'); showRail('style'); } },
+  { tab: 'rail', id: 'D11', t: 'Availability: only in store', d: '“Available only in store” on: only pieces sold in Mia stores show; “Exclude Out Of Stock” switches off.', dev: 'Two switches, mutually exclusive (setFlag in events.js). URL: storeonly=1. Production: map to the store-availability refinement.', device: 'd', run: () => { state.f.storeOnly = true; go('all'); showRail('avail'); } },
+  { tab: 'rail', id: 'D12', t: 'Retired filters', d: 'Quick Delivery and Try On no longer appear, even if the API still returns them.', dev: 'RETIRED_GROUPS in core.js. Ask the search team to drop both refinements so counts and URLs stay clean.', device: 'd', run: () => go('all') },
+  { tab: 'rail', id: 'D13', t: 'Laptop (1280 px)', d: 'Narrower rail (248 px); still 3 columns, 4 when hidden.', dev: 'CSS only: --rail-w and --cols per breakpoint.', device: 'l', run: () => go('all') },
+  { tab: 'rail', id: 'D14', t: 'Deep scroll (sticky rail)', d: 'Scrolled far down: the rail’s end stays in view; scroll up a little and the rail comes back down with the page.', dev: 'position: sticky + `top` driven by scroll delta (events.js stickRail): clamp(innerHeight − railHeight − 16, top − dy, header + toolbar + 12). Re-clamp on resize and on rail size change (ResizeObserver). Desktop only; drawer/sheets untouched. Do NOT add align-self to .rail: it shrinks the fixed tablet drawer.', device: 'd', run: () => { go('all'); setTimeout(() => scrollTo(0, 3000), 80); } },
+  /* Mobile & tablet */
+  { tab: 'mfilter', id: 'M01', t: 'Pill', d: 'Sort · Karat · Type · Filter (the two most-used groups); dots and counts show what’s applied.', dev: 'Fixed, bottom-centre, above the safe area.', device: 'm', run: () => { state.f.karat.add('14'); go('all'); } },
+  { tab: 'mfilter', id: 'M02', t: 'Sort sheet', d: 'Radio list; applies on tap and closes.', dev: '', device: 'm', run: () => { go('all'); openSort(); } },
+  { tab: 'mfilter', id: 'M03', t: 'Price sheet', d: 'Budget presets and min/max; live count on the button.', dev: '', device: 'm', run: () => { go('all'); openQuick('price', 'Price'); } },
+  { tab: 'mfilter', id: 'M04', t: 'Metal sheet', d: 'Metal values with counts.', dev: '', device: 'm', run: () => { go('all'); openQuick('metal', 'Metal'); sheetCtx.f.metal.add('Gold'); drawQuick(); } },
+  { tab: 'mfilter', id: 'M05', t: 'Silver: no Metal slot', d: 'Pill shows Sort · Price · Filter only.', dev: 'Slot appears only when the facet has more than one value.', device: 'm', run: () => go('silver') },
+  { tab: 'mfilter', id: 'M06', t: 'Filter sheet', d: 'Two panes, live order of groups.', dev: '', device: 'm', run: () => { go('all'); openFilters(); } },
+  { tab: 'mfilter', id: 'M07', t: 'Filter sheet · selected', d: 'Group counts on the left, live total on the button.', dev: 'The draft only applies on the button; closing the sheet discards it.', device: 'm', run: () => { go('all'); openFilters('karat'); sheetCtx.f.type.add('Diamond Jewellery'); sheetCtx.f.karat.add('14'); drawFilters(); } },
+  { tab: 'mfilter', id: 'M08', t: 'Filter sheet · zero results', d: 'Button disabled with a hint to remove a filter.', dev: '', device: 'm', run: () => { go('all'); openFilters('price'); sheetCtx.f.price = { min: 0, max: 500 }; drawFilters(); } },
+  { tab: 'mfilter', id: 'M09', t: 'Tablet drawer', d: 'Filters button opens the rail as a left drawer.', dev: 'Same component as the desktop rail with a draft and an Apply footer.', device: 't', run: () => { go('all'); openRailDrawer(); } },
+  { tab: 'mfilter', id: 'M10', t: 'Tablet drawer · selected', d: 'Draft count on Apply; Clear all resets the draft only.', dev: '', device: 't', run: () => { go('all'); openRailDrawer(); railDraft.metal.add('Silver'); railDraft.shopFor.add('Women'); renderRail(); } },
+  /* Sort & chips */
+  { tab: 'sort', id: 'Q01', t: 'Sort menu open', d: 'Seven live options; current one ticked.', dev: 'role=listbox, arrow keys, Esc returns focus to the button.', device: 'd', run: () => { go('all'); state.sortOpen = true; renderToolbar(); } },
+  { tab: 'sort', id: 'Q02', t: 'Price (Low To High)', d: 'Sort label updates in the button.', dev: '', run: () => { state.sort = 'asc'; go('all'); } },
+  { tab: 'sort', id: 'Q03', t: 'Chip selected', d: 'Selected chips turn solid pink with a × to remove; tap again to clear.', dev: '.chip.is-on + ic(close). Same treatment for the Price bands in the rail.', run: () => { state.f.karat.add('18'); state.f.type.add('Gold Jewellery'); go('all'); } },
+  { tab: 'sort', id: 'Q04', t: 'Budget chip', d: '₹10K–25K applied from the chip row.', dev: 'Writes pmin/pmax. Only bands with results are shown.', run: () => { state.f.price = { min: 10000, max: 25000 }; go('rings'); } },
+  { tab: 'sort', id: 'Q05', t: 'Chips overflow', d: 'Arrows appear at the ends; edges fade.', dev: 'Arrows only on pointer devices; hidden at each end.', device: 'l', run: () => go('earrings') },
+  { tab: 'sort', id: 'Q06', t: 'Applied row + Clear all', d: 'Every filter is removable; Clear all resets to the category.', dev: '', run: () => { state.f.type.add('Diamond Jewellery'); state.f.karat.add('14'); state.f.colour.add('Yellow'); state.f.price = { min: 10000, max: 25000 }; go('all'); } },
+  { tab: 'sort', id: 'Q11', t: 'Smart filters off', d: 'Quick-filter chips switched off: desktop keeps Filters + Sort; mobile drops the chip strip (pill still has Sort / Filter).', dev: 'CMS/config flag per listing (toggle “Smart filters” in the explorer). Hide the whole mobile toolbar when there are no chips.', run: () => { state.smartChips = false; go('all'); } },
+  { tab: 'sort', id: 'Q07', t: 'Empty chips hide', d: 'A smart filter that would return nothing is not shown (e.g. no “For men” where there are none).', dev: 'chipHas(): facet value present in the listing, or band/flag has results.', run: () => go('silver') },
+  /* Card */
+  { tab: 'card', id: 'C01', t: 'Default cards', d: 'Spec line, price, note, store line, CTA.', dev: 'Spec = karatage + metal colour + metal · stone, from the search index.', run: () => go('all') },
+  { tab: 'card', id: 'C02', t: 'Hover', d: 'Hover a card: second image, Similar button appears.', dev: 'Only on (hover: hover) devices; touch uses swipe + dots.', device: 'd', run: () => { go('all'); at('#grid .tile', { top: 200 }); } },
+  { tab: 'card', id: 'C03', t: 'Ribbons', d: 'Horizontal fading ribbon on the image, colour per type.', dev: 'RIBBONS in merch.js: ordered rules, first match wins, one per card. In SFCC: product attribute or price-book promo.', run: () => { state.sort = 'bestsellers'; go('all'); } },
+  { tab: 'card', id: 'C04', t: 'Only 1 left', d: 'Real low stock only.', dev: 'Show only when online ATS = 1. Never in store mode.', run: () => { go('earrings'); const p = firstOf(x => x.stock === 'low'); p && at(tileOf(p)); } },
+  { tab: 'card', id: 'C05', t: 'Flat offer', d: 'Strike-through price and % off.', dev: '', run: () => { state.sort = 'discount'; go('all'); const p = firstOf(x => x.offer && x.offer.type === 'flat'); p && at(tileOf(p)); } },
+  { tab: 'card', id: 'C06', t: 'Making-charge offer', d: 'Struck-out pre-offer price + green “% off making charges” note.', dev: '', run: () => { state.sort = 'discount'; go('all'); const p = firstOf(x => x.offer && x.offer.type === 'making'); p && at(tileOf(p)); } },
+  { tab: 'card', id: 'C07', t: 'Store-only piece', d: 'No price; “I’m interested” starts the store flow.', dev: '', run: () => { state.page = 9; go('earrings'); const p = firstOf(x => x.stock === 'store'); p && at(tileOf(p)); } },
+  { tab: 'card', id: 'C08', t: 'Gift card', d: 'Price range; Choose amount.', dev: '', run: () => go('giftcards') },
+  { tab: 'card', id: 'C09', t: 'Coin', d: 'Spec shows weight and purity.', dev: '', run: () => go('coins') },
+  { tab: 'card', id: 'C10', t: 'Broken images', d: 'Placeholder keeps the card’s shape.', dev: 'onerror → placeholder; drop the hover image and dots.', run: () => { results().slice(0, 3).forEach(p => state.broken.add(p.id)); go('all'); } },
+  { tab: 'card', id: 'C11', t: 'Long name', d: 'Two lines, then an ellipsis. Spec hugs the name (4 px); CTA rows stay aligned.', dev: 'line-clamp: 2, no reserved min-height (a 1-line name must not leave a blank line). Alignment comes from the tile footer: margin-top: auto.', run: () => { go('all'); const p = results().slice(0, 24).sort((a, b) => b.name.length - a.name.length)[0]; at(tileOf(p)); } },
+  { tab: 'card', id: 'C12', t: 'Similar designs', d: 'Visual search results in a drawer.', dev: 'Existing Syte “View similar” API.', run: () => { go('all'); openSimilar(results()[0]); } },
+  { tab: 'card', id: 'C13', t: 'Similar · searching', d: 'Skeleton while results load.', dev: '', run: () => { go('all'); openSimilar(results()[0], { hold: true }); } },
+  { tab: 'card', id: 'C14', t: 'One per row (mobile)', d: 'Bigger pictures on a phone.', dev: 'Toggle beside the count; kept for the session.', device: 'm', run: () => { state.view = 'one'; go('all'); } },
+  /* Bag */
+  { tab: 'bag', id: 'B01', t: 'Added · mini-bag (A)', d: 'Desktop: mini-bag under the bag icon, 6 s, pauses on hover.', dev: 'Anchored to the bag icon so it’s clear where the item went.', device: 'd', run: () => { state.variant = 'a'; go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); addToBag(p, { instant: true }); } },
+  { tab: 'bag', id: 'B02', t: 'Added · toast (A)', d: 'Mobile: toast with thumbnail and Checkout.', dev: '', device: 'm', run: () => { state.variant = 'a'; go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); addToBag(p, { instant: true }); } },
+  { tab: 'bag', id: 'B03', t: 'Added · sticky bar (B)', d: 'Agency variant: bar stays until dismissed.', dev: 'A/B against A. Success = PLP → checkout starts.', device: 'd', run: () => { state.variant = 'b'; go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); addToBag(p, { instant: true }); } },
+  { tab: 'bag', id: 'B04', t: 'Sticky bar on mobile (B)', d: 'The pill lifts above the bar. Two stacked bars cost about 140 px of screen.', dev: 'The main reason A is recommended on mobile.', device: 'm', run: () => { state.variant = 'b'; go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); addToBag(p, { instant: true }); } },
+  { tab: 'bag', id: 'B05', t: 'Already in bag', d: 'Tapping In bag explains instead of adding again.', dev: '', run: () => { go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); state.bag[p.id] = 1; render(); toast('Already in your bag', { tone: 'warning', action: 'View bag' }); at(tileOf(p), { quiet: true }); } },
+  { tab: 'bag', id: 'B06', t: 'Ring · select size', d: 'In-stock sizes only.', dev: 'Sizes from the variation API; hide out-of-stock sizes.', run: () => { go('rings'); openSize(RING()); } },
+  { tab: 'bag', id: 'B07', t: 'Ring · size selected', d: 'Button shows the price.', dev: '', run: () => { go('rings'); openSize(RING(), { size: ringSizes(RING())[1] }); } },
+  { tab: 'bag', id: 'B08', t: 'Ring · one size left', d: '“Only one size left in stock.”', dev: '', run: () => { go('rings'); openSize(ALL.find(p => p.cat === 'Ring' && p.stock === 'low')); } },
+  { tab: 'bag', id: 'B09', t: 'Request a size', d: 'Missing sizes become a callback lead.', dev: 'POST /leads {type: size, sku, size, name, mobile}.', run: () => { go('rings'); openSize(RING(), { mode: 'lead' }); } },
+  { tab: 'bag', id: 'B10', t: 'Request a size · errors', d: 'Size, name and mobile validated inline.', dev: 'Mobile: 10 digits, starts with 6–9.', run: () => { go('rings'); openSize(RING(), { mode: 'lead', lead: { size: null, name: '', phone: '12345', errs: { size: true, name: true, phone: true } } }); } },
+  { tab: 'bag', id: 'B11', t: 'Size request sent', d: 'Confirmation with what happens next.', dev: '', run: () => { go('rings'); const r = RING(), miss = RSIZES.filter(z => ringSizes(r).indexOf(z) < 0); openSize(r, { mode: 'done', lead: { size: miss[0], name: 'Priya', phone: '', errs: {} } }); } },
+  { tab: 'bag', id: 'B12', t: 'Ring in bag', d: 'CTA shows the size: “In bag · 16.40 MM”.', dev: '', run: () => { const r = RING(); state.bag[r.id] = 1; state.bagSize[r.id] = ringSizes(r)[0]; go('rings'); } },
+  { tab: 'bag', id: 'B13', t: 'Coin stepper', d: 'Quantity in the CTA; bin icon at 1.', dev: '', run: () => { const c = ALL.find(p => p.kind === 'coin'); state.bag[c.id] = 3; go('coins'); } },
+  { tab: 'bag', id: 'B14', t: 'Coin limit', d: 'Plus disabled at 10; warning toast.', dev: 'Limit to be confirmed by business.', run: () => { const c = ALL.find(p => p.kind === 'coin'); state.bag[c.id] = MAX_MULTI; go('coins'); toast('That’s the maximum of ' + MAX_MULTI + ' per order', { tone: 'warning' }); } },
+  { tab: 'bag', id: 'B15', t: 'Gift card amount', d: 'Presets, custom amount, quantity.', dev: '', run: () => { go('giftcards'); openGift(ALL.find(p => p.kind === 'giftcard')); } },
+  { tab: 'bag', id: 'B16', t: 'Gift card · invalid', d: 'Custom amount out of range.', dev: '₹1,000 to ₹1,00,000.', run: () => { go('giftcards'); openGift(ALL.find(p => p.kind === 'giftcard'), { custom: '500' }); } },
+  { tab: 'bag', id: 'B17', t: 'Add to bag fails', d: 'CTA unchanged; warning toast with Retry.', dev: 'Retry re-sends the same request; no duplicate lines.', run: () => { state.atcFail = true; go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); addToBag(p, { instant: true }); } },
+  /* Wishlist */
+  { tab: 'wish', id: 'W01', t: 'Saved', d: 'Filled heart, toast with View.', dev: '', run: () => { go('all'); toggleWish(results()[0]); } },
+  { tab: 'wish', id: 'W02', t: 'Removed · Undo', d: 'Red toast with Undo.', dev: '', run: () => { const p = ALL.filter(SCEN.all.base)[0]; state.wish.add(p.id); go('all'); toggleWish(p); } },
+  { tab: 'wish', id: 'W03', t: 'Logged out', d: 'Log in to save; the tapped piece is saved after login.', dev: 'Keep the pending sku through the login redirect.', run: () => { state.loggedIn = false; go('all'); openLogin(results()[0].id); } },
+  { tab: 'wish', id: 'W04', t: 'Several saved', d: 'Hearts filled on each saved card; header icon unchanged, as live.', dev: 'Header matches the live site, which shows no wishlist count.', run: () => { results().slice(0, 4); ALL.filter(SCEN.all.base).slice(0, 3).forEach(p => state.wish.add(p.id)); go('all'); } },
+  /* Shop by store */
+  { tab: 'store', id: 'O01', t: 'Entry points', d: '“Shop by store” beside the title and the S01 module in the grid.', dev: '', run: () => { go('all'); at('#store-ctx'); } },
+  { tab: 'store', id: 'O02', t: 'Store search · loading', d: 'Skeleton rows while GET /stores loads.', dev: 'Cache the store master for the session.', run: () => { go('all'); openStoreSearch('', { hold: true }); } },
+  { tab: 'store', id: 'O03', t: 'Store search', d: 'Recent + near you.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch(); } },
+  { tab: 'store', id: 'O04', t: 'No location', d: '“Use my current location” first.', dev: 'Ask for geolocation only on tap.', run: () => { state.storesLoaded = true; state.loc = null; go('all'); openStoreSearch(); } },
+  { tab: 'store', id: 'O05', t: 'Search · city', d: '“Beng” groups stores by city.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch('Beng'); } },
+  { tab: 'store', id: 'O06', t: 'Search · state', d: '“Maha” groups by state.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch('Maha'); } },
+  { tab: 'store', id: 'O07', t: 'Search · pincode', d: '“560038” exact, then close by.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch('560038'); } },
+  { tab: 'store', id: 'O08', t: 'Search · store name', d: '“phoenix”.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch('phoenix'); } },
+  { tab: 'store', id: 'O09', t: 'Search · no match', d: 'Plain message and city suggestions.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch('Shimla'); } },
+  { tab: 'store', id: 'O10', t: 'Unserved pincode', d: '“No Mia store at 799001 yet.”', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch('799001'); } },
+  { tab: 'store', id: 'O11', t: 'Opening a store', d: 'Skeleton and “Loading store stock…”.', dev: 'GET /plp?storeId=', run: () => { go('all'); enterStore('s01', { hold: true }); } },
+  { tab: 'store', id: 'O12', t: 'Browsing a store', d: 'Title names the store; tile lines show shelf stock.', dev: '', run: () => { state.store = 's01'; go('all'); } },
+  { tab: 'store', id: 'O13', t: 'Store · filtered', d: 'Filters work on store stock; counts are the store’s.', dev: '', run: () => { state.store = 's01'; state.f.cat.add('Earrings'); go('all'); } },
+  { tab: 'store', id: 'O14', t: 'Store · empty category', d: 'Nothing in this category at this store; try another or shop online.', dev: '', run: () => { let hit = null; ['coins', 'rings', 'silver', 'earrings'].some(sc => STORES.some(s => { if (!ALL.filter(SCEN[sc].base).some(p => stockAt(p, s.id))) { hit = [sc, s.id]; return true; } return false; })); state.store = hit ? hit[1] : 's01'; go(hit ? hit[0] : 'coins'); } },
+  { tab: 'store', id: 'O15', t: 'Store · failed to load', d: 'Try again or shop online.', dev: '', run: () => { state.store = 's01'; state.storeError = true; go('all'); } },
+  /* Product in store */
+  { tab: 'pstore', id: 'P01', t: 'Store lines on tiles', d: 'Pink = only in stores; grey = online and in stores.', dev: '', run: () => { state.page = 9; go('earrings'); const p = firstOf(x => x.stock === 'store'); p && at(tileOf(p)); } },
+  { tab: 'pstore', id: 'P02', t: 'Details · prefilled', d: 'Logged in: name and mobile from the profile, pincode from location.', dev: '', run: () => { go('all'); openProductStores(results()[0]); } },
+  { tab: 'pstore', id: 'P03', t: 'Details · empty', d: 'Logged out, no location.', dev: '', run: () => { state.loggedIn = false; state.loc = null; go('all'); openProductStores(results()[0]); } },
+  { tab: 'pstore', id: 'P04', t: 'Details · errors', d: 'Name, mobile and pincode validated inline.', dev: 'Pincode: 6 digits, doesn’t start with 0.', run: () => { go('all'); openProductStores(results()[0], { data: { name: '', phone: '12345', pin: '0400', errs: { name: true, phone: true, pin: true } } }); } },
+  { tab: 'pstore', id: 'P05', t: 'I’m interested', d: 'Store-only piece; same flow, callback promised.', dev: '', run: () => { state.page = 9; go('earrings'); openProductStores(firstOf(p => p.stock === 'store')); } },
+  { tab: 'pstore', id: 'P06', t: 'Checking stores', d: 'POST /store-availability in flight.', dev: '', run: () => { CONTACT(); go('all'); checkStores(results()[0], { hold: true }); } },
+  { tab: 'pstore', id: 'P07', t: 'Stores near you', d: 'Lead saved, stock per store, call and directions.', dev: '', run: () => { CONTACT(); go('all'); const p = firstOf(x => x.kind === 'fine' && storesWith(x, true).length > 1); state.checked[p.id] = { near: storesWith(p, true), far: [] }; openOverlay('', {}); showStores(p); } },
+  { tab: 'pstore', id: 'P08', t: 'Not near you', d: 'Other cities + Bring it near me.', dev: 'POST /store-transfers.', run: () => { state.loc = { pin: '700020', label: 'Kolkata' }; state.contact = { name: 'Priya Sharma', phone: '98450 12345', pin: '700020' }; go('all'); const p = firstOf(x => x.kind === 'fine' && !storesWith(x, true).length && storesWith(x, false).length); state.checked[p.id] = { near: [], far: storesWith(p, false) }; openOverlay('', {}); showStores(p); } },
+  { tab: 'pstore', id: 'P09', t: 'Not in any store', d: 'Lead still captured; buy online.', dev: '', run: () => { CONTACT(); go('all'); const p = results()[0]; state.checked[p.id] = { near: [], far: [] }; openOverlay('', {}); showStores(p); } },
+  { tab: 'pstore', id: 'P10', t: 'Store API failed', d: 'Lead saved; Try again for stock.', dev: '', run: () => { CONTACT(); go('all'); const p = results()[0]; state.checked[p.id] = { error: true }; openOverlay('', {}); showStores(p); } },
+  { tab: 'pstore', id: 'P11', t: 'Repeat check', d: 'Details remembered; straight to results.', dev: '', run: () => { CONTACT(); go('all'); checkStores(results()[1]); } },
+  { tab: 'pstore', id: 'P12', t: 'Book a visit', d: 'Store and time only (contact known).', dev: 'POST /store-visits.', run: () => { CONTACT(); go('all'); const p = firstOf(x => x.kind === 'fine' && storesWith(x, true).length > 1); state.checked[p.id] = { near: storesWith(p, true), far: [] }; openLead('visit-p', p.id); } },
+  { tab: 'pstore', id: 'P13', t: 'Visit booked', d: 'Confirmation.', dev: '', run: () => { CONTACT(); go('all'); const p = firstOf(x => x.kind === 'fine' && storesWith(x, true).length > 1); state.checked[p.id] = { near: storesWith(p, true), far: [] }; state.storeLeads[p.id] = storesWith(p, true)[0].id; openLead('visit-p', p.id); leadDone('visit-p', sheetCtx.data); refreshTile(p.id); } },
+  { tab: 'pstore', id: 'P14', t: 'Tiles after checking', d: '“In 3 stores near you” is cached on the tile.', dev: 'Cache results per sku for the session.', run: () => { CONTACT(); ALL.filter(SCEN.all.base).slice(0, 4).forEach(p => { state.checked[p.id] = { near: storesWith(p, true), far: storesWith(p, false) }; }); go('all'); } },
+  { tab: 'pstore', id: 'P15', t: 'Visit booked on tile', d: 'Green line names the store.', dev: '', run: () => { const p = ALL.filter(SCEN.all.base)[0]; state.storeLeads[p.id] = 's01'; go('all'); } },
+  /* Section breakers */
+].concat(MODULES.map((m, i) => ({ tab: 'mods', id: m.code, t: m.name, d: 'Goal: ' + m.goal + '. Forced into the first slot (after row 2).', dev: 'Eligibility: ' + {
+  store: 'category has fine jewellery. In store mode it becomes “Book a visit”.', budget: 'no price filter and the category has a price spread. Hidden when filtered.', set: 'a matching pair exists in the catalogue; not in store mode.', plans: 'a result is ₹20K or more. Copy is sample; confirm the Mia plans terms.', exchange: 'category has gold.', expert: 'always.', recent: 'at least 2 recently viewed; not in store mode. Hidden when filtered.', gift: 'not Coins or Gift Cards. Hidden when filtered.', offer: 'an active spend-more offer exists. Threshold and reward are sample.', promise: 'always. Copy needs legal sign-off.'
+}[m.id], run: () => { state.forceModule = m.id; if (m.id === 'offer') { const a = ALL.find(p => p.kind === 'fine' && p.stock !== 'store' && p.price > 20000 && p.price < 40000); state.bag[a.id] = 1; } go('all'); at('#grid [data-mod="' + m.id + '"]', { quiet: true, top: 160 }); } }))).concat([
+  { tab: 'mods', id: 'S11', t: 'Filtered: fewer modules', d: 'With a filter on, Budget, Recently viewed and Gifting step aside.', dev: '', run: () => { state.f.karat.add('14'); go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+  /* Exit intent */
+  { tab: 'exit', id: 'X01', t: 'Shown', d: 'Three paths, product image from best sellers.', dev: '', device: 'd', run: () => { go('all'); openExit(true); } },
+  { tab: 'exit', id: 'X02', t: 'Path: expert callback', d: 'Lead form in the same dialog size.', dev: 'POST /leads {type: exit-expert}.', device: 'd', run: () => { state.loggedIn = false; go('all'); openLead('expert'); } },
+  { tab: 'exit', id: 'X03', t: 'Live trigger (armed)', d: 'Timer already past 30 s: move the mouse out through the top of the page.', dev: 'mouseout with no relatedTarget and clientY ≤ 4.', device: 'd', run: () => { go('all'); state.armedAt = Date.now() - 31000; toast('Armed: move your mouse out of the top of the page', { tone: 'info', icon: 'mouse' }); } },
+  { tab: 'exit', id: 'X04', t: 'Suppressed: item in bag', d: 'Shoppers who added something never see it.', dev: 'Also suppressed after a save, a store check or any lead.', device: 'd', run: () => { go('all'); const p = firstOf(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x)); state.bag[p.id] = 1; state.armedAt = Date.now() - 31000; render(); toast('Armed, but suppressed: there’s an item in the bag', { tone: 'warning' }); } },
+  { tab: 'exit', id: 'X05', t: 'Suppressed: mobile', d: 'No exit intent on touch devices.', dev: 'Don’t use back-button or tab-switch triggers.', device: 'm', run: () => { go('all'); state.armedAt = Date.now() - 31000; toast('No exit intent on mobile', { tone: 'info' }); } },
+  /* eSpots & trust */
+  { tab: 'merch', id: 'E01', t: 'Top eSpot', d: 'Finished banner artwork above the trust strip.', dev: 'Content slot plp-top: finished strip artwork only (text in the image), <picture> with desktop 2752×400 and mobile 1074×450. Rule: first product row images must be fully in the first viewport. Height = natural ratio, capped at max(140px, 100svh − 664px) desktop / max(118px, 100svh − 520px) mobile, object-fit: cover centre. Creative brief: keep text, logo and legal copy in the middle 60% of the height (it may be cropped top/bottom on short screens).', run: () => { go('all'); } },
+  { tab: 'merch', id: 'E02', t: '1-tile eSpot', d: 'Sits in the grid like a product, before product 6.', dev: 'ESPOTS[{at: 5, span: 1}]', run: () => { go('all'); at('.espot.es-s1', { quiet: true, top: 180 }); } },
+  { tab: 'merch', id: 'E03', t: '2-tile eSpot', d: 'Spans two columns before product 16.', dev: 'ESPOTS[{at: 15, span: 2}]. Dense packing fills the row.', run: () => { go('all'); at('.espot.es-s2', { quiet: true, top: 180 }); } },
+  { tab: 'merch', id: 'E04', t: 'Full-row eSpot', d: 'A full-width banner before product 35; this one applies a price preset.', dev: 'ESPOTS[{at: 34, span: \'full\', act: \'band\'}]', run: () => { state.page = 2; go('all'); at('.espot.es-full', { quiet: true, top: 180 }); } },
+  { tab: 'merch', id: 'E05', t: 'Labels off (as shoppers see it)', d: 'Turns off the eSpot labels.', dev: 'Toggle “Show eSpot labels” in Context.', run: () => { state.espotLabels = false; go('all'); at('.espot.es-s1', { quiet: true, top: 180 }); } },
+  { tab: 'merch', id: 'E06', t: 'Trust strip', d: 'Auto-scrolling marquee under the top banner; pauses on hover.', dev: '.trust > ul.tr-track: items rendered twice (2nd copy aria-hidden), CSS translateX(-50%) loop, 40s desktop / 30s mobile. Reduced motion: static, swipeable.', run: () => { go('all'); scrollTo(0, 0); } },
+  { tab: 'merch', id: 'E07', t: 'Store mode', d: 'eSpots step aside while browsing one store’s stock.', dev: '', run: () => { state.store = 's01'; go('all'); } },
+  { tab: 'sort', id: 'Q08', t: 'Smart filters · Earrings', d: 'Earrings pulls in Style: 18 KT, Gold, Diamond, Studs, 22 KT, 14 KT, Hoops, Drops, Silver, In store only.', dev: 'smartFor(\'earrings\')', run: () => go('earrings') },
+  { tab: 'sort', id: 'Q09', t: 'Smart filters · Rings', d: 'Rings: 18 KT, Gold, Diamond, 22 KT, 14 KT, Silver, In store only, Under ₹10K, ₹10K–25K, For men.', dev: 'smartFor(\'rings\')', run: () => go('rings') },
+  { tab: 'sort', id: 'Q10', t: 'Filters & Sort tabs open', d: 'Rail open and Sort open: both tabs a shade deeper pink.', dev: '.tb-filter.is-open · .sort-btn.is-open', device: 'd', run: () => { go('all'); state.sortOpen = true; renderToolbar(); } },
+  /* System */
+  { tab: 'sys', id: 'L01', t: 'First load', d: 'Skeleton tiles in the grid’s shape.', dev: '', run: () => go('all', { skeleton: true }) },
+  { tab: 'sys', id: 'L02', t: 'Mobile · auto-load', d: 'Scroll down: batches 2 and 3 load on their own about 600 px before the end.', dev: 'IntersectionObserver on #auto-sentinel, rootMargin 0 0 600px 0. Disconnect after it fires; re-arm after render.', device: 'm', run: () => { go('all'); at('#grid-tail', { quiet: true, top: innerHeight + 200 }); } },
+  { tab: 'sys', id: 'L03', t: 'Mobile · button takes over', d: 'After 2 auto batches (72 designs): “Show 24 more” button, footer reachable.', dev: 'autoMode = mobile && page ≤ 2. From page 3 the tail renders the button.', device: 'm', run: () => { state.page = 3; go('all'); at('#grid-tail', { quiet: true, top: innerHeight - 260 }); } },
+  { tab: 'sys', id: 'L04', t: 'Desktop · Load more + page links', d: '“Show 60 more” button with “Showing 60 of 2,726” and page links underneath.', dev: 'Button = <a href="?page=2" rel="next">. Page links show 1, last, and current ±1.', device: 'd', run: () => { go('all'); at('#grid-tail', { quiet: true, top: innerHeight - 300 }); } },
+  { tab: 'sys', id: 'L05', t: 'Loading a batch', d: 'Spinner in the tail; progress stays visible.', dev: 'aria-busy on the tail while loading.', run: () => { go('all'); state.loadingMore = true; renderTail(results().length, pageSize()); at('#grid-tail', { quiet: true, top: innerHeight - 260 }); } },
+  { tab: 'sys', id: 'L06', t: 'Batch failed', d: 'Inline “Try again”; products already loaded stay.', dev: 'Announced in the live region. Retry re-requests the same page.', run: () => { go('all'); state.moreFail = true; renderTail(results().length, pageSize()); at('#grid-tail', { quiet: true, top: innerHeight - 260 }); } },
+  { tab: 'sys', id: 'L07', t: 'Focus after Load more', d: 'Button pressed: focus lands on the first new product (pink outline) and the batch is announced.', dev: 'focus({preventScroll:true}) on [data-page-start=N] .name a; live region: “60 more designs loaded…”.', device: 'd', run: () => { go('all'); at('#grid-tail', { quiet: true, top: innerHeight - 300 }); setTimeout(() => loadMore(), 300); } },
+  { tab: 'sys', id: 'L08', t: 'Deep link ?page=3', d: 'Opening a page-3 link loads batches 1–3 and scrolls to where batch 3 starts.', dev: 'Parse query on load → state.page = 3 → render → scroll to [data-page-start="3"].', device: 'd', run: () => { state.page = 3; go('all'); goPage(3); } },
+  { tab: 'sys', id: 'L09', t: 'Jump with page links', d: 'Page link 2 shows batches 1–2 and scrolls to batch 2.', dev: 'Load-more model: page k = batches 1…k. Each link is a real href for crawlers.', device: 'd', run: () => { state.page = 3; go('all'); goPage(2); } },
+  { tab: 'sys', id: 'L10', t: 'Back from a product page', d: 'Reloads the page as if returning from a product: same batches, same product in view, briefly outlined.', dev: 'sessionStorage {search, page, y, sku, at}; restore if same URL and < 30 min; history.scrollRestoration = manual.', run: () => { state.page = 2; go('all'); const p = results()[Math.round(pageSize() * 1.3)]; saveReturn(p); location.reload(); } },
+  { tab: 'sys', id: 'L11', t: 'End of list', d: 'Calm end note and Back to top; page links stay on desktop.', dev: '', run: () => { state.page = 9; go('rings'); at('#grid-tail', { quiet: true, top: innerHeight - 260 }); } },
+  { tab: 'sys', id: 'L12', t: 'No results', d: 'Suggests the one removal that brings designs back.', dev: 'Compute with the facet counts already returned; no extra call.', run: () => { state.f.type.add('Silver Jewellery'); state.f.price = { min: 50000, max: 100000 }; go('all'); } },
+  { tab: 'sys', id: 'L13', t: 'Network error', d: 'Try again keeps filters.', dev: '', run: () => { state.error = true; state.f.karat.add('14'); go('all'); } },
+  { tab: 'sys', id: 'L14', t: 'Slow network', d: 'Turns on Slow network; Load more takes longer and shows the spinner.', dev: '', run: () => { state.slow = true; go('all'); } },
+  /* Responsive */
+  { tab: 'resp', id: 'R01', t: 'Desktop 1440', d: 'Rail + 4 columns.', dev: '', device: 'd', run: () => go('all') },
+  { tab: 'resp', id: 'R02', t: 'Laptop 1280', d: 'Rail + 3 columns.', dev: '', device: 'l', run: () => go('all') },
+  { tab: 'resp', id: 'R03', t: 'Tablet 820', d: 'Filters drawer, 3 columns, sort dropdown.', dev: '', device: 't', run: () => go('all') },
+  { tab: 'resp', id: 'R04', t: 'Mobile 390', d: 'Pill, 2 columns, sheets.', dev: '', device: 'm', run: () => go('all') },
+  { tab: 'resp', id: 'R05', t: 'Keyboard', d: 'Sort menu focused; arrows move, Esc closes and returns focus.', dev: '', device: 'd', run: () => { go('all'); state.sortOpen = true; renderToolbar(); setTimeout(() => { const b = $('.sort-menu .is-on'); b && b.focus(); }, 50); } }
+]);
+
+/* ---------------- Explorer bridge ---------------- */
+const TOGGLES = [['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['ctaLight', 'CTA test: light pink Add to bag'], ['smartChips', 'Smart filters (quick chips)']];
+function toggles() { return { loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', ctaLight: !!state.ctaLight, smartChips: state.smartChips !== false }; }
+function setToggle(k, v) {
+  if (k === 'loc') state.loc = v ? LOC_DEFAULT : null;
+  else if (k === 'variantB') { state.variant = v ? 'b' : 'a'; if (!v) hideAtcBar(); else if (state.lastAdded) { state.atcBarOff = false; showAtcBar(); } }
+  else state[k] = v;
+  syncCtaStyle();
+  render();
+}
+/* CTA style test: solid pink Add to bag + light-pink wishlist, no border (body class; CSS in site.css). Survives case switches. */
+function syncCtaStyle() { document.body.classList.toggle('cta-light', !!state.ctaLight); }
+const IN_FRAME = window.parent !== window;
+function post(msg) { if (IN_FRAME) parent.postMessage(Object.assign({ from: 'mia-site' }, msg), '*'); }
+function announce() {
+  post({ type: 'ready', tabs: TABS, toggleDefs: TOGGLES, toggles: toggles(), cases: CASES.map(c => ({ tab: c.tab, id: c.id, t: c.t, d: c.d, dev: c.dev, device: c.device || null })) });
+}
+function cleanSlate() { closeOverlay(); hideMinibag(); hideAtcBar(); hideToast(); clearTimeout(reloadT); }
+function runCase(id) {
+  const c = CASES.find(x => x.id === id); if (!c) return;
+  cleanSlate(); fresh(['variant', 'ctaLight', 'smartChips']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
+}
+function hardReset() { cleanSlate(); try { sessionStorage.clear(); } catch (e) { } fresh(); syncCtaStyle(); scrollTo(0, 0); render(); post({ type: 'state', toggles: toggles() }); }
+addEventListener('message', e => {
+  const m = e.data || {}; if (m.to !== 'mia-site') return;
+  if (m.type === 'hello') announce();
+  else if (m.type === 'run') runCase(m.id);
+  else if (m.type === 'reset') hardReset();
+  else if (m.type === 'toggle') setToggle(m.key, m.val);
+});
+
+/* ---------------- Boot ---------------- */
+fresh();
+try { if (sessionStorage.getItem('mia-rail') === '0') state.rail = false; if (sessionStorage.getItem('mia-exit')) state.exitShown = true; } catch (e) { }
+lastBp = bp();
+const fromUrl = queryToState(location.search);
+render({ skeleton: true });
+setTimeout(() => {
+  if (!tryRestore()) { render(); if (fromUrl && state.page > 1) goPage(state.page); }
+  announce();
+}, 350);
