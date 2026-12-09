@@ -6,30 +6,31 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
-**18 modules · 181 scenarios**
+**19 modules · 191 scenarios**
 
 ## Feature inventory
 
 | # | Module | What it covers | Scenarios |
 |---|---|---|---:|
-| 1 | [Page & header](#1-page--header) | Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid | 10 |
-| 2 | [Filters · desktop](#2-filters--desktop) | Left rail, open by default at ≥1024 px | 13 |
-| 3 | [Filters · mobile & tablet](#3-filters--mobile--tablet) | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
-| 4 | [Smart filters](#4-smart-filters) | Smart filters (chip row): built per page from GA usage: the 10 most-used values available on the page, max 3 per filter group, one chip per label; values that keep ≥80% of the page (e.g | 11 |
-| 5 | [Sort & applied filters](#5-sort--applied-filters) | Sort = the live seven options, same labels and order | 4 |
-| 6 | [Product card](#6-product-card) | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 14 |
-| 7 | [Product photos](#7-product-photos) | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
-| 8 | [Add to bag](#8-add-to-bag) | One CTA slot per card: Add to bag → In bag (solid) | 17 |
-| 9 | [Frequently bought together](#9-frequently-bought-together) | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
-| 10 | [Wishlist](#10-wishlist) | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
-| 11 | [Omni · shop by store](#11-omni--shop-by-store) | Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header | 15 |
-| 12 | [Omni · product in store](#12-omni--product-in-store) | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
-| 13 | [Section breakers](#13-section-breakers) | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 11 |
-| 14 | [eSpots & trust strip](#14-espots--trust-strip) | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
-| 15 | [Grid layout engine](#15-grid-layout-engine) | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
-| 16 | [Exit intent](#16-exit-intent) | Desktop only (≥1024 px with a mouse) | 5 |
-| 17 | [Loading, empty & errors](#17-loading,-empty--errors) | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
-| 18 | [Responsive & accessibility](#18-responsive--accessibility) | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
+| 1 | Page & header | Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid | 10 |
+| 2 | Filters · desktop | Left rail, open by default at ≥1024 px | 13 |
+| 3 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
+| 4 | Smart filters | Smart filters (chip row): built per page from GA usage: the 10 most-used values available on the page, max 3 per filter group, one chip per label; values that keep ≥80% of the page (e.g | 11 |
+| 5 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
+| 6 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
+| 7 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
+| 8 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 12 |
+| 9 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 17 |
+| 10 | Frequently bought together | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
+| 11 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
+| 12 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header | 15 |
+| 13 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
+| 14 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 11 |
+| 15 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
+| 16 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
+| 17 | Exit intent | Desktop only (≥1024 px with a mouse) | 5 |
+| 18 | Loading, empty & errors | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
+| 19 | Responsive & accessibility | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
 
 ## 1. Page & header
 
@@ -164,7 +165,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
 **Rules**
 
-- Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.
+- Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.
 - Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.
 - Tags: horizontal ribbon flush to the image’s top-left (16 px corner shared with the image, 12 px bottom-right), translucent (78% → 62% colour + 6 px backdrop blur) behind the label, then fading to clear over 34 px. Glyph + white Albert Sans 700 uppercase 10 px, vertically centred, 12 px left inset (28 px tall; 24 px / 9 px / 10 px inset on mobile). Colour per type: Best Seller Mia pink, New violet, Offer green, Try On teal, In store blue. Max one; order Best Seller › New › Offer › Try On.
 - Spec line uses existing attributes only: Karatage + Metal Colour + Metal · Jewellery Type. No star ratings (Mia has no review data).
@@ -190,8 +191,6 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | C09 | Coin | Spec shows weight and purity. | — | Any |
 | C10 | Broken images | Placeholder keeps the card’s shape. | onerror → placeholder per photo; arrows and dots stay so the slot count is honest. | Any |
 | C11 | Long name | Two lines, then an ellipsis. Spec hugs the name (4 px); CTA rows stay aligned. | line-clamp: 2, no reserved min-height (a 1-line name must not leave a blank line). Alignment comes from the tile footer: margin-top: auto. | Any |
-| C12 | Similar designs | Visual search results in a drawer. | Existing Syte “View similar” API. | Any |
-| C13 | Similar · searching | Skeleton while results load. | — | Any |
 | C14 | One per row (mobile) | Bigger pictures on a phone. | Toggle beside the count; kept for the session. | Mobile |
 
 ## 7. Product photos
@@ -199,7 +198,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 **Rules**
 
 - Up to 4 photos per card (first 4 from the catalogue order). Fixed 1:1 box, lazy-loaded, fade in; no layout shift.
-- Arrows on both sides: 30 px frosted circles, vertically centred. Pointer devices: appear on hover / keyboard focus. Touch: always visible but quieter (26 px, 78% opacity) — swipe works too.
+- Arrows on both sides: 30 px frosted circles, vertically centred. Desktop (mouse): arrows only, no swipe/trackpad scroll, no zoom; one clean 0.45 s slide per step. Touch: swipe, plus always-visible quieter arrows (26 px, 78% opacity).
 - Arrows wrap around (4 → 1, 1 → 4). Dots under the photo show position on every device.
 - Auto-advance only on pointer hover: first step after 0.8 s, then every 1.8 s; stops when the pointer leaves or an arrow is pressed. No autoplay on touch or with reduced motion.
 - Arrows and dots are separate tap targets from the card link; the photo itself opens the product page.
@@ -218,7 +217,36 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | G07 | One per row (mobile) | Big photos with the same arrows and dots. | — | Mobile |
 | G08 | Broken photos | Placeholder keeps the shape; arrows still step through the slots. | onerror → placeholder per slide. | Any |
 
-## 8. Add to bag
+## 8. Visual search
+
+**Rules**
+
+- Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first). Same flow as the live site.
+- Upload: drop, browse, or on mobile “Take a photo” (camera). JPG, PNG, HEIC, WEBP up to 5 MB (live limit). Checked before upload with a clear inline message; nothing is sent until it passes.
+- While matching: the photo shows with a match frame and a soft scan line; result cards show as skeletons. Then “Best matches N” + category chips when results span more than one category, and a “{Category} detected” tag on the photo.
+- Results are full product cards in an equal grid (fixed 1:1 photo, 2-line name slot, CTA row pinned to the bottom): price, struck price, name, spec, Add to bag + wishlist. Desktop 3 across with the photo column sticky on the left; tablet 3 across with a photo strip on top; mobile 2 across in a full-height sheet.
+- No horizontal scroll anywhere: every grid column is minmax(0, 1fr) and the panel clips overflow.
+- Change photo / Search with a photo any time; no match → tips + “Try another photo” + Ask a Mia expert; failure → Try again, photo kept. The photo is used only for this search (say so).
+- Track: visual_search_open {entry} · visual_search_upload {size_kb, type} · visual_search_results {n, category} · visual_search_click {sku, position}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| V01 | Similar designs (from a tile) | Image-search icon on a card: panel opens with that product and 3-up best matches. | openVisual({ product }). POST /visual-search { sku }. | Desktop |
+| V02 | Searching | Match frame with a soft scan line; skeleton cards. | Show within 100 ms; keep the photo visible. | Desktop |
+| V03 | Search by photo (header camera) | Upload state: drop zone, formats + 5 MB, tips, sample photos. | openVisual(). Accept image/*; desktop drag and drop. | Desktop |
+| V04 | Photo results | A sample photo searched: “Earrings detected”, best matches. | Uploaded photo → object URL preview; API returns category + SKUs. | Desktop |
+| V05 | Photo too big | A 7.2 MB file is refused before upload with the size and the limit. | Check file.size client-side; never send. | Desktop |
+| V06 | Not a photo | A PDF is refused: “Use JPG, PNG or HEIC.” | Check file.type against image/jpeg/png/webp/heic. | Desktop |
+| V07 | No match | Tips, Try another photo, Ask a Mia expert. | API returns 0 results or low confidence. | Desktop |
+| V08 | Search failed | Try again; the photo stays. | Timeout 8 s → failed state. | Desktop |
+| V09 | Add to bag from results | First match added: card turns “In bag”, panel stays. | Same add rules as the grid (ring size, already in bag). | Desktop |
+| V10 | Tablet | Photo strip on top, 3 matches across. | — | Tablet |
+| V11 | Mobile · similar | Full-height sheet, photo strip, 2 across, equal cards. | — | Mobile |
+| V12 | Mobile · search by photo | Upload photo + Take a photo (camera). | <input type=file accept=image/* capture=environment> | Mobile |
+
+## 9. Add to bag
 
 **Rules**
 
@@ -252,7 +280,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | B16 | Gift card · invalid | Custom amount out of range. | ₹1,000 to ₹1,00,000. | Any |
 | B17 | Add to bag fails | CTA unchanged; warning toast with Retry. | Retry re-sends the same request; no duplicate lines. | Any |
 
-## 9. Frequently bought together
+## 10. Frequently bought together
 
 **Rules**
 
@@ -279,7 +307,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | F09 | Store mode | Suggestions only from the store’s own stock. | stockAt(x, store) > 0. | Desktop |
 | F10 | Add failed | No panel when the add fails; warning toast with Retry. | fbtAfterAdd runs only after a successful add. | Any |
 
-## 10. Wishlist
+## 11. Wishlist
 
 **Rules**
 
@@ -299,7 +327,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | W03 | Logged out | Log in to save; the tapped piece is saved after login. | Keep the pending sku through the login redirect. | Any |
 | W04 | Several saved | Hearts filled on each saved card; header icon unchanged, as live. | Header matches the live site, which shows no wishlist count. | Any |
 
-## 11. Omni · shop by store
+## 12. Omni · shop by store
 
 **Rules**
 
@@ -330,7 +358,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | O14 | Store · empty category | Nothing in this category at this store; try another or shop online. | — | Any |
 | O15 | Store · failed to load | Try again or shop online. | — | Any |
 
-## 12. Omni · product in store
+## 13. Omni · product in store
 
 **Rules**
 
@@ -360,7 +388,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | P14 | Tiles after checking | “In 3 stores near you” is cached on the tile. | Cache results per sku for the session. | Any |
 | P15 | Visit booked on tile | Green line names the store. | — | Any |
 
-## 13. Section breakers
+## 14. Section breakers
 
 **Rules**
 
@@ -385,7 +413,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | S10 | The Mia promise | Goal: Trust. Forced into the first slot (after row 2). | Eligibility: always. Copy needs legal sign-off. | Any |
 | S11 | Filtered: fewer modules | With a filter on, Budget, Recently viewed and Gifting step aside. | — | Any |
 
-## 14. eSpots & trust strip
+## 15. eSpots & trust strip
 
 **Rules**
 
@@ -409,7 +437,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | E06 | Trust strip | Auto-scrolling marquee under the top banner; pauses on hover. | .trust > ul.tr-track: items rendered twice (2nd copy aria-hidden), CSS translateX(-50%) loop, 40s desktop / 30s mobile. Reduced motion: static, swipeable. | Any |
 | E07 | Store mode | eSpots step aside while browsing one store’s stock. | — | Any |
 
-## 15. Grid layout engine
+## 16. Grid layout engine
 
 **Rules**
 
@@ -432,7 +460,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | K07 | Filters applied | 2 filters: eSpots step aside, modules that need the unfiltered list too. | espotsOn(): not in store mode and < 2 filters. | Any |
 | K08 | After Load more | Second batch appended: nothing above moved; the full-row eSpot lands in batch 2. | Plan on the full result count; emit only items of the new batch. | Desktop |
 
-## 16. Exit intent
+## 17. Exit intent
 
 **Rules**
 
@@ -452,7 +480,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | X04 | Suppressed: item in bag | Shoppers who added something never see it. | Also suppressed after a save, a store check or any lead. | Desktop |
 | X05 | Suppressed: mobile | No exit intent on touch devices. | Don’t use back-button or tab-switch triggers. | Mobile |
 
-## 17. Loading, empty & errors
+## 18. Loading, empty & errors
 
 **Rules**
 
@@ -487,7 +515,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | L13 | Network error | Try again keeps filters. | — | Any |
 | L14 | Slow network | Turns on Slow network; Load more takes longer and shows the spinner. | — | Any |
 
-## 18. Responsive & accessibility
+## 19. Responsive & accessibility
 
 **Rules**
 

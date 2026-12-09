@@ -226,7 +226,7 @@ function wishHTML(p) {
 function refreshTile(id) {
   const t = $('#grid [data-tile="' + id + '"]');
   if (t) { const os = t.querySelector('.slides'), left = os.scrollLeft, idx = +os.dataset.i || 0, tmp = document.createElement('div'); tmp.innerHTML = tileHTML(BYID[id]); const nt = tmp.firstChild; nt.style.animation = 'none'; t.replaceWith(nt); const ns = nt.querySelector('.slides'); ns.scrollLeft = left; if (idx) setSlide(ns, idx); settleImages(nt); }
-  renderCounts(); renderHead();
+  renderCounts(); renderHead(); if (window.refreshVisual) refreshVisual();
 }
 function settleImages(root) { $$('.media img', root).forEach(img => { if (img.complete && img.naturalWidth) img.classList.add('is-in'); }); }
 function renderCounts() {

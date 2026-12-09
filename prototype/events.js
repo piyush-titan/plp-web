@@ -103,6 +103,7 @@ document.addEventListener('click', e => {
     case 'wish': if (p) toggleWish(p); break;
     case 'login': { const pid = sheetCtx.pending; state.loggedIn = true; closeOverlay(); if (pid) { state.wish.add(pid); refreshTile(pid); toast('Logged in and saved', { tone: 'success', icon: 'heart' }); } post({ type: 'state', toggles: toggles() }); break; }
     case 'similar': if (p) openSimilar(p); break;
+    case 'visual': openVisual(); break;
     case 'fbt-add': if (p) onAdd(p, el); break;
     case 'fbt-close': closeFbt(); break;
     case 'fbt-scroll': { const r = $('#fbt .fbt-row'); r.scrollBy({ left: r.clientWidth * 0.8 * +d.dir, behavior: 'smooth' }); break; }

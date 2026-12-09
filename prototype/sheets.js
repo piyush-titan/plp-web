@@ -141,18 +141,8 @@ function openLogin(pendingId) {
 
 /* ---------------- Similar designs (Mia visual search) ---------------- */
 function similarPool(p) { return ALL.filter(x => x.id !== p.id && x.cat === p.cat && x.kind === 'fine' && x.stock !== 'store').sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price)).slice(0, 8); }
-function openSimilar(p, o) {
-  o = o || {};
-  sheetCtx = { kind: 'similar', id: p.id };
-  const top = head('Similar designs', 'Matched by shape, motif and stones.') + '<div class="s-body" data-body><div class="sim-src">' + mini(p, inr(priceOf(p))) + '</div>';
-  openOverlay(top + '<div class="checking"><span class="spinner"></span>Finding pieces like this…</div><div class="sim-grid">' + skeletons(4) + '</div></div>', { label: 'Similar designs', full: true });
-  if (o.hold) return;
-  later(() => {
-    const pool = similarPool(p);
-    redraw(top + (pool.length ? '<div class="sim-grid">' + pool.map(x => '<button class="mini-card" data-act="pdp" data-id="' + x.id + '"><img src="' + x.imgs[0] + '" alt="" loading="lazy"><span>' + inr(x.price) + '</span><small>' + esc(x.name) + '</small></button>').join('') + '</div>' :
-      '<div class="state" style="padding:24px 0"><h2>Nothing quite like it</h2><p>This one’s a one-off. Try a filter instead.</p></div>') + '</div>');
-  }, API_MS());
-}
+/* Similar designs = visual search seeded with this product (visual.js). */
+function openSimilar(p, o) { openVisual({ product: p, hold: o && o.hold }); }
 
 /* ---------------- Bag: add, post-add feedback (A: mini-bag / toast · B: sticky bar) ---------------- */
 function bumpBag() { const b = $('#bag-count'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
