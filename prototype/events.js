@@ -103,6 +103,10 @@ document.addEventListener('click', e => {
     case 'wish': if (p) toggleWish(p); break;
     case 'login': { const pid = sheetCtx.pending; state.loggedIn = true; closeOverlay(); if (pid) { state.wish.add(pid); refreshTile(pid); toast('Logged in and saved', { tone: 'success', icon: 'heart' }); } post({ type: 'state', toggles: toggles() }); break; }
     case 'similar': if (p) openSimilar(p); break;
+    case 'fbt-add': if (p) onAdd(p, el); break;
+    case 'fbt-close': closeFbt(); break;
+    case 'fbt-scroll': { const r = $('#fbt .fbt-row'); r.scrollBy({ left: r.clientWidth * 0.8 * +d.dir, behavior: 'smooth' }); break; }
+    case 'slide': stopAutoSlide(); stepSlides(el.closest('.media').querySelector('.slides'), +el.dataset.dir); break;
     case 'size-add': { const c = sheetCtx, pp = BYID[c.id]; closeOverlay(); addToBag(pp, { size: c.size, instant: true }); break; }
     case 'size-lead': sheetCtx.mode = 'lead'; drawSize(); break;
     case 'size-back': sheetCtx.mode = 'pick'; drawSize(); break;
@@ -155,7 +159,6 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'store-q') return setStoreQuery(t.value, true);
-  if (t.dataset.fq) { state.railQ[t.dataset.fq] = t.value; renderRail(); const i = $('#rail [data-fq="' + t.dataset.fq + '"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
   if (t.hasAttribute('data-gc-custom')) { sheetCtx.custom = t.value.replace(/[^\d,]/g, ''); sheetCtx.focus = true; drawGift(); return; }
   if (t.dataset.price) { const v = t.value.replace(/[^\d]/g, ''); if (v !== t.value.replace(/,/g, '') && /^\d*$/.test(t.value.replace(/,/g, ''))) t.value = v; }
 });
@@ -236,6 +239,21 @@ addEventListener('resize', () => {
     render(); stickRail(); if (state.lastAdded && state.variant === 'b' && !$('#atc-bar').hidden) showAtcBar();
   }, 120);
 });
+/* Tile photos (max 4): arrows step and wrap around; on pointer devices, hovering a photo auto-advances
+   (first step after 0.8 s, then every 1.8 s) and stops when the pointer leaves. Touch: swipe or arrows, no autoplay. */
+function stepSlides(s, dir) {
+  if (!s) return; const n = s.children.length, w = s.clientWidth; if (n < 2 || !w) return;
+  const i = Math.round(s.scrollLeft / w), j = (i + dir + n) % n; s.scrollTo({ left: j * w });
+}
+let autoT = null, autoEl = null;
+function stopAutoSlide() { clearTimeout(autoT); clearInterval(autoT); autoT = null; autoEl = null; }
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const m = e.target.closest('.tile .media'); if (!m || m === autoEl) return;
+  stopAutoSlide(); const s = m.querySelector('.slides'); if (!s || s.children.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  autoEl = m; autoT = setTimeout(() => { stepSlides(s, 1); autoT = setInterval(() => stepSlides(s, 1), 1800); }, 800);
+});
+document.addEventListener('pointerout', e => { if (autoEl && !autoEl.contains(e.relatedTarget)) stopAutoSlide(); });
 /* Exit intent: pointer leaves through the top edge of the viewport */
 document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 4) openExit(); });
 

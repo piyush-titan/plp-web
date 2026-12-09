@@ -34,7 +34,20 @@
       return '<button class="tab" role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === ui.tab) + '">' + esc(t.label) + '<span class="n">' + n + '</span></button>';
     }).join('');
   }
+  function renderPicker() {
+    const D = ui.data; if (!D) return;
+    $('#pick-mod').innerHTML = D.tabs.map(t => '<option value="' + t.id + '"' + (t.id === ui.tab ? ' selected' : '') + '>' + esc(t.label) + ' (' + D.cases.filter(c => c.tab === t.id).length + ')</option>').join('');
+    const list = D.cases.filter(c => c.tab === ui.tab);
+    $('#pick-case').innerHTML = '<option value="">Choose a scenario…</option>' + list.map(c => '<option value="' + c.id + '"' + (c.id === ui.active ? ' selected' : '') + '>' + c.id + ' · ' + esc(c.t) + '</option>').join('');
+  }
+  function searchCases(q) {
+    const r = $('#pick-res'); q = q.trim().toLowerCase(); if (!q) { r.hidden = true; return; }
+    const D = ui.data, words = q.split(/\s+/), hits = D.cases.map(c => { const tl = (c.id + ' ' + c.t).toLowerCase(), all = (tl + ' ' + c.d + ' ' + (c.dev || '') + ' ' + D.tabs.find(t => t.id === c.tab).label).toLowerCase(); return { c, ok: words.every(w => all.indexOf(w) > -1), s: words.filter(w => tl.indexOf(w) > -1).length }; }).filter(x => x.ok).sort((a, b) => b.s - a.s).map(x => x.c).slice(0, 12);
+    r.innerHTML = hits.length ? hits.map(c => '<li><button data-case="' + c.id + '" data-pick="1"><b>' + c.id + '</b> ' + esc(c.t) + '<small>' + esc(D.tabs.find(t => t.id === c.tab).label) + '</small></button></li>').join('') : '<li class="none">No scenario matches “' + esc(q) + '”</li>';
+    r.hidden = false;
+  }
   function renderPanel() {
+    renderPicker();
     const D = ui.data, t = D.tabs.find(x => x.id === ui.tab), list = D.cases.filter(c => c.tab === ui.tab), i = D.tabs.indexOf(t);
     $('#p-ov').textContent = 'Module ' + (i + 1) + ' of ' + D.tabs.length;
     $('#p-title').textContent = t.label;
@@ -62,7 +75,7 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.device) { setDevice(b.dataset.device); return; }
     if (b.dataset.tab) { selectTab(b.dataset.tab); return; }
-    if (b.dataset.case) { runCase(b.dataset.case); return; }
+    if (b.dataset.case) { if (b.dataset.pick) { $('#pick-q').value = ''; $('#pick-res').hidden = true; } runCase(b.dataset.case); return; }
     if (b.dataset.tog) { const k = b.dataset.tog; ui.toggles[k] = !ui.toggles[k]; renderToggles(); send({ type: 'toggle', key: k, val: ui.toggles[k] }); return; }
     if (b.id === 'reset') {
       ui.active = null; setDevice('d', true); ui.tab = ui.data ? ui.data.tabs[0].id : null;
@@ -71,8 +84,16 @@
     if (b.id === 'collapse') { const p = $('#panel'), off = p.classList.toggle('is-off'); b.setAttribute('aria-expanded', String(!off)); b.setAttribute('aria-label', off ? 'Show panel' : 'Hide panel'); setTimeout(layout, 280); return; }
     if (b.id === 'copy') { writeHash(); (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => note('Link copied'), () => note('Copy the address bar to share this state')); }
   });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'pick-mod') selectTab(e.target.value);
+    if (e.target.id === 'pick-case' && e.target.value) runCase(e.target.value);
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'pick-q') searchCases(e.target.value); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.pk-search')) $('#pick-res').hidden = true; });
   document.addEventListener('keydown', e => {
-    if (!ui.data || e.target.closest('input') || e.metaKey || e.ctrlKey) return;
+    if (e.target.id === 'pick-q' && e.key === 'Enter') { const f = $('#pick-res button'); if (f) f.click(); return; }
+    if (e.target.id === 'pick-q' && e.key === 'Escape') { e.target.value = ''; $('#pick-res').hidden = true; return; }
+    if (!ui.data || e.target.closest('input, select') || e.metaKey || e.ctrlKey) return;
     const list = ui.data.cases.filter(c => c.tab === ui.tab), i = list.findIndex(c => c.id === ui.active);
     if (e.key === 'j' || e.key === ']') runCase(list[Math.min(list.length - 1, i + 1)].id);
     if (e.key === 'k' || e.key === '[') runCase(list[Math.max(0, i - 1)].id);

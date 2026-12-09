@@ -4,6 +4,7 @@ Prototype of the revamped product listing page (desktop, laptop, tablet, mobile)
 
 - **Explorer** (`prototype/index.html`, the site root on Netlify): pick a module from the pill tabs, switch device, toggle context (logged in, slow network, API failures…), open any edge case with its dev notes. **Reset** clears everything; **Copy link** shares the exact state.
 - **Site only** (`prototype/site.html`): the responsive PLP on its own.
+- **Section breakers** (`prototype/breakers.html`): every section breaker and eSpot size rendered at real device widths, the placement rules, a sizes × columns table, a live simulator and the CMS config schema. Placement engine: `prototype/layout.js`.
 
 No build step: plain HTML, CSS and JS. To run locally:
 
@@ -16,6 +17,7 @@ cd prototype && python3 -m http.server 8765
 `netlify.toml` publishes the `prototype` folder with no build command, and sends `noindex` so the prototype stays out of search results.
 
 ## Docs
+- [PLP-Features-and-Edge-Cases.md](PLP-Features-and-Edge-Cases.md): every module, its rules and all scenarios (generated from the explorer)
 - [PLP-Revamp-Analysis.md](PLP-Revamp-Analysis.md): analysis, decisions, merchandising layer
 - [PLP-Filter-Usage-Analysis.md](PLP-Filter-Usage-Analysis.md): GA filter usage and how filters are presented
 - [PLP-Loading-Pattern-Research.md](PLP-Loading-Pattern-Research.md) and [PLP-Loading-Dev-Spec.md](PLP-Loading-Dev-Spec.md): load more / pagination

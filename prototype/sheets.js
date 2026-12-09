@@ -172,6 +172,7 @@ function addToBag(p, o) {
 function afterAdd(p, sub) {
   state.lastAdded = { id: p.id, sub };
   refreshTile(p.id); bumpBag(); refreshModule('offer'); refreshModule('set');
+  fbtAfterAdd(p);
   if (state.variant === 'b') { state.atcBarOff = false; showAtcBar(); return; }
   if (bp() === 'd') showMinibag();
   else toast('Added to bag', { tone: 'success', thumb: p.imgs[0], sub: sub || esc(p.name), action: 'Checkout', solid: true, fn: () => toast('Opens checkout') });

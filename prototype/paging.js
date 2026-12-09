@@ -23,7 +23,7 @@ function loadMore(o) {
     if (state.failNext || state.failMore) { state.failNext = false; state.moreFail = true; renderTail(res.length, from); srSay('Couldn’t load more designs. Try again.'); return; }
     state.page++;
     const to = Math.min(res.length, state.page * size);
-    const grid = $('#grid'); grid.insertAdjacentHTML('beforeend', tilesHTML(res, from, to));
+    const grid = $('#grid'); grid.insertAdjacentHTML('beforeend', tilesHTML(res, from, to)); measureGrid();
     settleImages(grid);
     renderTail(res.length, to);
     syncUrl();

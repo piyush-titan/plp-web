@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mia · Section breakers for developers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="breakers.css">
+</head>
+<body>
+<header class="bh">
+  <a class="brand" href="index.html"><span class="mark">Mia</span><span><b>Section breakers</b><small>Developer reference</small></span></a>
+  <nav class="bn" aria-label="Sections">
+    <a href="#catalogue">Catalogue</a><a href="#rules">Placement rules</a><a href="#sizes">Sizes × columns</a><a href="#sim">Simulator</a><a href="#config">Config</a>
+  </nav>
+  <div class="links"><a class="tbtn" href="index.html"><span class="ms">view_quilt</span>Edge-case explorer</a><a class="tbtn" href="site.html" target="_blank" rel="noopener"><span class="ms">open_in_new</span>PLP</a></div>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="ov">PLP · section breakers</p>
+    <h1>Everything that sits between product tiles</h1>
+    <p>Two kinds share one grid and one placement engine (<code>layout.js</code>):</p>
+    <ul>
+      <li><b>Content modules (S01–S10).</b> Built by us, full-width, and shown on a row rhythm.</li>
+      <li><b>eSpots (E1–E6).</b> CMS content: an image or banner at any product index, in a tile footprint (1×1, 2×1, 2×2 … or a full row).</li>
+    </ul>
+    <p>This page shows each one at real device widths, the rules that place them, and a simulator to test any configuration before it goes live.</p>
+  </section>
+
+  <section id="catalogue" class="sec">
+    <div class="sec-h"><div><p class="ov">1 · Catalogue</p><h2>All section breakers to build</h2></div>
+      <div class="seg" role="radiogroup" aria-label="Preview width" id="dev"></div></div>
+    <p class="lead">Live renders from the prototype code, at the real device width (scaled to fit). eSpot previews include the products around them so you can see how they sit in the grid.</p>
+    <div id="cards"></div>
+  </section>
+
+  <section id="rules" class="sec">
+    <p class="ov">2 · Placement rules</p><h2>How a breaker finds its place</h2>
+    <p class="lead">One placement engine does this for every breakpoint, so merchandisers configure once and it never breaks. The product order never changes; only the breaker moves, and only forward.</p>
+    <ol class="rules" id="rule-list"></ol>
+    <h3>Columns the engine has to handle</h3>
+    <div class="tbl-wrap"><table class="tbl" id="col-table"></table></div>
+  </section>
+
+  <section id="sizes" class="sec">
+    <p class="ov">3 · Sizes × columns</p><h2>What each size becomes on each grid</h2>
+    <p class="lead">Size is configured per breakpoint (mobile · tablet · desktop). If a size is wider than the grid, it is clamped. A breaker that fills the row is <b>solo</b>: it gets an explicit height (rows × tile height), because no product beside it sets the row height.</p>
+    <div class="tbl-wrap"><table class="tbl" id="size-table"></table></div>
+    <p class="fine">Recommended per breakpoint: mobile 1×1, 2×1, row (2×2 only for hero moments) · tablet up to 3×2 · desktop up to 4×2. Desktop is 3 columns with filters open and 4 with them hidden, so a 4-wide size shows as 3-wide when filters are open; design artwork to crop safely.</p>
+  </section>
+
+  <section id="sim" class="sec">
+    <div class="sec-h"><div><p class="ov">4 · Simulator</p><h2>Try a configuration</h2></div>
+      <div class="seg" role="radiogroup" aria-label="Grid" id="sim-cols"></div></div>
+    <p class="lead">Edit positions and sizes, switch the grid, and see exactly where everything lands. Uses the same <code>planGrid()</code> as the live PLP.</p>
+    <div class="sim">
+      <div class="sim-ctl">
+        <div class="presets" id="presets"></div>
+        <table class="ed" id="ed"></table>
+        <div class="ed-acts"><button class="tbtn" data-add="espot"><span class="ms">add</span>eSpot</button><button class="tbtn" data-add="module"><span class="ms">add</span>Module</button>
+          <label class="num">Products <input type="number" id="sim-n" min="4" max="200" value="60"></label></div>
+        <div id="sim-notes" class="notes"></div>
+      </div>
+      <div class="sim-out"><div class="legend"><span><i class="lg p"></i>Product</span><span><i class="lg e"></i>eSpot</span><span><i class="lg m"></i>Module</span><span><i class="lg mv"></i>Moved by the engine</span></div><div id="sim-grid" class="sgrid"></div></div>
+    </div>
+  </section>
+
+  <section id="config" class="sec">
+    <p class="ov">5 · Config</p><h2>What the CMS stores, and what the front end does</h2>
+    <div class="two">
+      <div><h3>Breaker config (per category page)</h3><pre><code id="schema"></code></pre></div>
+      <div><h3>Front-end algorithm</h3><ol class="steps" id="algo"></ol>
+        <h3>Guard rails for the CMS form</h3><ul class="steps" id="guards"></ul></div>
+    </div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="facets.js"></script>
+<script src="stores.js"></script>
+<script src="core.js"></script>
+<script src="layout.js"></script>
+<script src="merch.js"></script>
+<script src="render.js"></script>
+<script src="grid.js"></script>
+<script src="breakers.js"></script>
+</body>
+</html>

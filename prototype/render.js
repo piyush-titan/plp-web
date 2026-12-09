@@ -104,22 +104,19 @@ function renderApplied() {
 function facetRows(key, f, ctx) {
   const g = liveGroup(key), lv = orderValues(key, !state.store && g ? g.vals : baseValues(key).sort().map(v => ({ v, n: null })));
   const sample = facetCounts(key, f), others = othersFiltered(f, key) || !!state.store;
-  const q = (state.railQ[key] || '').toLowerCase();
-  let vals = q ? lv.filter(x => x.v.toLowerCase().indexOf(q) > -1) : lv;
-  const limit = ctx === 'rail' && !q && !state.railMore.has(key) && vals.length > 8 ? 6 : Infinity;
+  const vals = lv;
+  const limit = ctx === 'rail' && !state.railMore.has(key) && vals.length > 8 ? 6 : Infinity;
   const selectedHidden = vals.slice(limit === Infinity ? vals.length : limit).filter(x => f[key].has(x.v));
   const shown = vals.slice(0, limit).concat(selectedHidden);
   let html = '';
-  if (ctx === 'rail' && lv.length > 10) html += '<label class="fsearch">' + ic('search', 'xs') + '<input data-fq="' + key + '" value="' + esc(state.railQ[key] || '') + '" placeholder="Search ' + esc(g ? g.title.toLowerCase() : '') + '" aria-label="Search ' + esc(g ? g.title : key) + '"></label>';
   html += '<ul class="fopts">' + shown.map(x => {
     const on = f[key].has(x.v), dis = others && !on && !sample[x.v];
     const cnt = others ? (sample[x.v] && state.store ? sample[x.v] : '') : x.n != null ? x.n.toLocaleString('en-IN') : '';
     const sw = key === 'colour' ? '<span class="sw" style="background:' + (COLOURS[x.v] || '#eee') + '"></span>' : '';
     return '<li><button class="fopt' + (on ? ' is-on' : '') + '" data-facet="' + key + '" data-val="' + esc(x.v) + '" aria-pressed="' + on + '"' + (dis ? ' disabled' : '') + '><span class="box">' + (on ? ic('check') : '') + '</span>' + sw + '<span class="lbl">' + esc(x.v) + '</span><span class="cnt">' + cnt + '</span></button></li>';
   }).join('') + '</ul>';
-  if (q && !vals.length) html += '<p class="fine" style="padding:6px 0">No match for “' + esc(state.railQ[key]) + '”</p>';
   if (limit !== Infinity) html += '<button class="more-btn" data-act="more" data-key="' + key + '">Show all ' + lv.length + ic('expand_more', 'xs') + '</button>';
-  else if (ctx === 'rail' && state.railMore.has(key) && !q) html += '<button class="more-btn" data-act="more" data-key="' + key + '">Show fewer' + ic('expand_less', 'xs') + '</button>';
+  else if (ctx === 'rail' && state.railMore.has(key)) html += '<button class="more-btn" data-act="more" data-key="' + key + '">Show fewer' + ic('expand_less', 'xs') + '</button>';
   return html;
 }
 function priceBody(f) {
@@ -161,8 +158,9 @@ function renderRail() {
 }
 
 /* ---------------- Mobile pill: one rule for every PLP ---------------- */
-/* Mobile pill: Sort · two most-used filter groups on this page (GA) · Filter. Groups need 2+ values to earn a slot. */
-const PILL = { karat: ['workspace_premium', 'Karat'], type: ['category', 'Type'], style: ['style', 'Style'], cat: ['category', 'Category'], metal: ['diamond', 'Metal'], shopFor: ['person', 'Shop for'], price: ['currency_rupee', 'Price'], colour: ['palette', 'Colour'] };
+/* Mobile pill: Sort · two most-used filter groups on this page (GA) · Filter. Groups need 2+ values to earn a slot.
+   Only Sort and Filter carry icons (the standard pair); filter-group slots are text-only labels. */
+const PILL = { karat: [0, 'Karat'], type: [0, 'Type'], style: [0, 'Style'], cat: [0, 'Category'], metal: [0, 'Metal'], shopFor: [0, 'Shop for'], price: [0, 'Price'], colour: [0, 'Colour'] };
 function pillSlots() {
   const b = base(); if (b.length < 2) return [];
   const quick = filterGroups().filter(g => PILL[g.key] && (g.key === 'price' || g.vals.length > 1)).slice(0, 2).map(g => g.key);
@@ -173,7 +171,7 @@ function renderPill() {
   $('#pill').innerHTML = slots.map((s, i) => (i ? '<span class="sep" aria-hidden="true"></span>' : '') + (s === 'filter' ?
     '<button data-act="m-filter">' + ic('tune', 'sm') + 'Filter' + (n ? '<span class="n">' + n + '</span>' : '') + '</button>' : s === 'sort' ?
     '<button data-act="m-sort">' + ic('swap_vert', 'sm') + 'Sort' + (state.sort !== 'best' ? '<span class="dot" aria-label="applied"></span>' : '') + '</button>' :
-    '<button data-act="m-q" data-key="' + s + '">' + ic(PILL[s][0], 'sm') + PILL[s][1] + (groupCount(s, f) ? '<span class="dot" aria-label="applied"></span>' : '') + '</button>')).join('');
+    '<button data-act="m-q" data-key="' + s + '">' + PILL[s][1] + (groupCount(s, f) ? '<span class="dot" aria-label="applied"></span>' : '') + '</button>')).join('');
   $('#pill').classList.toggle('lift', state.variant === 'b' && !$('#atc-bar').hidden);
 }
 
@@ -206,11 +204,11 @@ function storeLine(p) {
 }
 function imgSrc(p, i) { return state.broken.has(p.id) ? 'broken://' + p.id + i : p.imgs[i]; }
 function tileHTML(p) {
-  const store = p.stock === 'store', imgs = p.imgs.length ? p.imgs : [null];
+  const store = p.stock === 'store', imgs = p.imgs.length ? p.imgs.slice(0, 4) : [null];   /* max 4 photos per tile */
   const slides = imgs.map((src, i) => src ? '<img src="' + imgSrc(p, i) + '" alt="' + (i ? '' : esc(p.name)) + '" loading="lazy" decoding="async">' : '<div class="ph-img">' + ic(p.kind === 'giftcard' ? 'redeem' : 'diamond') + '</div>').join('');
-  const alt = imgs[1] && !state.broken.has(p.id) ? '<div class="alt has"><img src="' + imgs[1] + '" alt="" loading="lazy" decoding="async"></div>' : '';
   const media = '<div class="media">' + ribbonOf(p) +
-    '<div class="slides" data-slides="' + p.id + '" data-act="pdp" data-id="' + p.id + '">' + slides + '</div>' + alt +
+    '<div class="slides" data-slides="' + p.id + '" data-act="pdp" data-id="' + p.id + '">' + slides + '</div>' +
+    (imgs.length > 1 ? '<button class="snav prev" data-act="slide" data-dir="-1" aria-label="Previous photo">' + ic('chevron_left') + '</button><button class="snav next" data-act="slide" data-dir="1" aria-label="Next photo">' + ic('chevron_right') + '</button>' : '') +
     (imgs.length > 1 ? '<div class="dots" aria-hidden="true">' + imgs.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('') + '</div>' : '') +
     (p.kind === 'fine' ? '<button class="similar" data-act="similar" data-id="' + p.id + '" aria-label="Find similar designs" title="Find similar designs">' + SIMILAR_SVG + '</button>' : '') + '</div>';
   let info = '<div class="info"><h3 class="name"><a href="#" data-act="pdp" data-id="' + p.id + '">' + esc(p.name) + '</a></h3><p class="spec">' + esc(specOf(p)) + '</p>';

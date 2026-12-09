@@ -18,7 +18,7 @@ function setPair() {
 /* Section breakers: one job each. Eligibility is contextual; order is priority. Never before row 3. */
 const MODULES = [
   { id: 'store', code: 'S01', name: 'Store near you', goal: 'Lead · store visit', ok: () => base().some(p => p.kind === 'fine') },
-  { id: 'budget', code: 'S02', name: 'Shop by budget', goal: 'Conversion', ok: () => !state.f.price && pillSlots().indexOf('price') > -1, unfiltered: true },
+  { id: 'budget', code: 'S02', name: 'Shop by budget', goal: 'Conversion', ok: () => !state.f.price && filterGroups().some(g => g.key === 'price'), unfiltered: true },
   { id: 'set', code: 'S03', name: 'Complete the set', goal: 'AOV', ok: () => !!setPair() && !state.store },
   { id: 'plans', code: 'S04', name: 'Own it monthly', goal: 'Affordability', ok: () => results().some(p => p.kind === 'fine' && p.price >= 20000) },
   { id: 'exchange', code: 'S05', name: 'Gold exchange', goal: 'Lead · store visit', ok: () => base().some(p => p.metal === 'Gold') },
@@ -107,24 +107,36 @@ function renderGrid(opts) {
   const res = results(), shown = res.slice(0, state.page * pageSize());
   if (!res.length) { grid.innerHTML = emptyHTML(); tail.innerHTML = ''; return; }
   grid.innerHTML = tilesHTML(shown, 0, shown.length);
-  settleImages(grid);
+  settleImages(grid); measureGrid(); placeFbt();
   renderTail(res.length, shown.length);
 }
-/* Tiles for products [from, to) of the shown list, with section breakers at fixed positions:
-   first after row 2, then every 4 rows. Positions depend only on the product index, so appending a batch
-   never moves earlier modules and a page URL always holds the same products. */
-function moduleSlots() { const cols = state.view === 'one' && bp() === 'm' ? 1 : gridCols(); return { first: cols * 2, every: cols * 4 }; }
-const isSlot = (i, s) => i > 0 && (i === s.first || (i > s.first && (i - s.first) % s.every === 0));
+/* Grid plan: products + section breakers placed by layout.js (planGrid) for the live column count.
+   Modules follow MODULE_RHYTHM (grid row 2, then after every 4 product rows); eSpots use their own anchor + size.
+   Planned on the FULL result count, so loading another batch never moves what is already on screen,
+   and a ?page=N URL always holds the same products. */
+const liveCols = () => state.view === 'one' && bp() === 'm' ? 1 : gridCols();
+const sizeBp = () => bp() === 'm' ? 'm' : bp() === 't' ? 't' : 'd';
+function gridPlan(total) {
+  const cols = liveCols(), mods = eligibleModules(), list = [];
+  if (espotsOn()) ESPOTS.forEach(e => list.push({ id: e.id, kind: 'espot', ref: e, anchor: e.anchor, size: e.size, minRow: ESPOT_RULES.minRow }));
+  rhythmRows(MODULE_RHYTHM.firstRow, MODULE_RHYTHM.everyRows, mods.length).forEach((row, k) => list.push({ id: 'mod-' + mods[k], kind: 'module', ref: mods[k], row, size: MODULE_RHYTHM.size, minRow: MODULE_RHYTHM.firstRow }));
+  return planGrid(total, list, cols, sizeBp(), { minGapRows: ESPOT_RULES.minGapRows });
+}
+function breakerHTML(it) { return it.b.kind === 'module' ? moduleHTML(it.b.ref) : espotHTML(it.b.ref, 'grid', it); }
 function tilesHTML(list, from, to) {
-  const s = moduleSlots(), mods = eligibleModules(), size = pageSize();
-  let m = 0; for (let i = 1; i < from; i++) if (isSlot(i, s)) m++;
+  const plan = gridPlan(results().length), size = pageSize();
   let html = '';
-  for (let i = from; i < to; i++) {
-    if (isSlot(i, s) && m < mods.length) html += moduleHTML(mods[m++]); else if (isSlot(i, s)) m++;
-    html += espotsBefore(i);
+  plan.items.forEach(it => {
+    if (it.type === 'b') { if (it.at >= from && it.at < to) html += breakerHTML(it); return; }
+    const i = it.i; if (i < from || i >= to || !list[i]) return;
     html += tileHTML(list[i]).replace('<article class="tile', '<article' + (i % size === 0 ? ' data-page-start="' + (i / size + 1) + '"' : '') + ' class="tile');
-  }
+  });
   return html;
+}
+/* Solo breakers (full width, tile-sized) need an explicit height: no product beside them sets the row height. */
+function measureGrid() {
+  const g = $('#grid'), t = g && g.querySelector('.tile'); if (!t) return;
+  g.style.setProperty('--tile-h', t.offsetHeight + 'px'); g.style.setProperty('--row-gap', getComputedStyle(g).rowGap);
 }
 function emptyHTML() {
   const sc = SCEN[state.scen];

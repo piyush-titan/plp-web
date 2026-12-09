@@ -1,0 +1,508 @@
+# PLP features, modules and edge cases
+
+Everything built into the web PLP prototype, grouped by module, with every scenario the developer needs to handle. Generated from the explorer (`prototype/cases.js`), so it always matches what the explorer shows.
+
+**How to open any scenario:** open the explorer (site root), then either pick **Module → Scenario** in the bar at the top, search all scenarios by keyword, or click a module tab and a case. Each case loads that exact state on the right device; **Copy link** shares it.
+
+Section breaker layout, sizes and a placement simulator: `breakers.html`.
+
+**18 modules · 181 scenarios**
+
+## Feature inventory
+
+| # | Module | What it covers | Scenarios |
+|---|---|---|---:|
+| 1 | [Page & header](#1-page--header) | Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid | 10 |
+| 2 | [Filters · desktop](#2-filters--desktop) | Left rail, open by default at ≥1024 px | 13 |
+| 3 | [Filters · mobile & tablet](#3-filters--mobile--tablet) | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
+| 4 | [Smart filters](#4-smart-filters) | Smart filters (chip row): built per page from GA usage: the 10 most-used values available on the page, max 3 per filter group, one chip per label; values that keep ≥80% of the page (e.g | 11 |
+| 5 | [Sort & applied filters](#5-sort--applied-filters) | Sort = the live seven options, same labels and order | 4 |
+| 6 | [Product card](#6-product-card) | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 14 |
+| 7 | [Product photos](#7-product-photos) | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
+| 8 | [Add to bag](#8-add-to-bag) | One CTA slot per card: Add to bag → In bag (solid) | 17 |
+| 9 | [Frequently bought together](#9-frequently-bought-together) | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
+| 10 | [Wishlist](#10-wishlist) | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
+| 11 | [Omni · shop by store](#11-omni--shop-by-store) | Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header | 15 |
+| 12 | [Omni · product in store](#12-omni--product-in-store) | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
+| 13 | [Section breakers](#13-section-breakers) | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 11 |
+| 14 | [eSpots & trust strip](#14-espots--trust-strip) | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
+| 15 | [Grid layout engine](#15-grid-layout-engine) | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
+| 16 | [Exit intent](#16-exit-intent) | Desktop only (≥1024 px with a mouse) | 5 |
+| 17 | [Loading, empty & errors](#17-loading,-empty--errors) | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
+| 18 | [Responsive & accessibility](#18-responsive--accessibility) | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
+
+## 1. Page & header
+
+**Rules**
+
+- Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid.
+- Only a short top eSpot strip above the grid (height capped). The first row of products is visible without scrolling at 1440 × 900 and 390 × 844.
+- The count is the search API total. With filters applied it reads “x of y designs”.
+- Header = exact copy of the live site: ≥992 px a 70 px white bar (logo, search with rotating words, Gold Price, store, wishlist, cart with count, Login) + 44 px #D14A61 category bar; <992 px a single 70 px row (menu, logo, search, store, wishlist, cart). Header and toolbar are sticky.
+- Footer = exact copy of the live site: ≥768 px pink rounded card with link columns, app QR, social and currency; <768 px accordions (+/−), Contact and Social icon rows, currency, app badges. The mobile filter pill hides while the footer is on screen.
+- URL holds category, filters, sort and page (history.replaceState), so links, refresh and Back restore the exact view.
+- Track: plp_view {category, count, store_id} · category_click.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| H01 | All Jewellery | Default PLP: every card type, live count 2,726. | GET /plp?cgid=all-jewellery. Count from API total. | Any |
+| H02 | Earrings | Style facet appears after Metal; style quick chips. | Facet list differs per category; render whatever the API returns, in its order. | Any |
+| H03 | Rings | Size facet (MM). Add to bag opens the size picker. | Size values are strings (“16.00 MM”); don’t parse or re-sort them. | Any |
+| H04 | Silver Jewellery | No Karatage, Metal or Metal Colour on the live page, so the mobile pill drops the Metal slot. | Pill slots are derived from the facet list, not hard-coded per category. | Any |
+| H05 | Coins | Weight facet and quantity stepper. | Live facet title is lowercase “weight”; shown as “Weight”. Fix the label in the catalogue. | Any |
+| H06 | Gift Cards (single result) | One product: no rail, smart filters, sort or store row. | Hide controls when results ≤ 1 or the API returns no facets. | Any |
+| H07 | Scrolled | Sticky frosted header and toolbar; section breaker in view. | Toolbar is position: sticky under the header; add a shadow when stuck (IntersectionObserver). | Any |
+| H08 | Opened from a shared link | Reloads with ?karatage=14&price=10000-25000&sort=asc: same filters and sort. | Implemented: queryToState() on load, syncUrl() (replaceState) on every change. Open site.html on its own to see the address bar. | Any |
+| H10 | Footer | Live footer at the end of the page. On mobile, tap a heading to open its links. | Same links, order and assets as miabytanishq.com; currency toggle is visual only here. | Any |
+| H09 | Back from a product page | Reloads as if returning from a product: same filters and batches, the product back in view and outlined. | Implemented: saveReturn() on product click, tryRestore() on load (see L10 and the dev spec). | Any |
+
+## 2. Filters · desktop
+
+**Rules**
+
+- Left rail, open by default at ≥1024 px. “Hide” collapses it and the grid goes from 3 to 4 columns at every desktop width. The choice is kept for the session.
+- Groups, labels and values come from the search API, exactly as on the live site (facets.js is the 30 Nov snapshot). Presentation is data-led (GA4 filter events, 1 Jan – 4 Dec 2026; GA_USAGE in merch.js): groups ordered by use (Karatage 26.7% · Jewellery Type 23.5% · Style 12.8% · Category 11.9% · Metal 8.0% · Shop For 5.7% · Price 5.0% · Availability 2.9% …); the 3 most-used groups on each page open by default, the rest collapsed (any group with a selection opens).
+- Value order: scale groups (Karatage, Size, Weight, Price) keep their natural order; list groups sort by use, so the 6 shown before “Show all” are the 6 most used (Category: Earrings, Ring, Chain, Necklace, Bracelet, Bangle).
+- Retired: Quick Delivery and Try On are removed everywhere (filters, chips, tags). Availability = “Available only in store” (first: 80% of Availability use) + “Exclude Out Of Stock”; the two are mutually exclusive.
+- Checkbox and toggle filters apply instantly. Price applies on Apply or Enter. The grid shows a short skeleton and scrolls back to row 1 only if the shopper is below it.
+- Counts are for the current context. Values that would return 0 are disabled, not hidden, so the list never jumps.
+- Lists longer than 8 show 6 + “Show all N”. No search inside filters. Selected values always stay visible.
+- Filters sit in their own white card on the #F7F5F6 page background (design-system neutral.page), with no inner scrollbar. The card is scroll-aware sticky: if it fits the screen it sticks under the toolbar; if it is taller, it travels with the page until its last group is in view and then stays (16 px above the bottom edge); scrolling up brings it back down, so every group is reachable at any depth. It leaves with the grid at the footer.
+- Track: filter_apply {group, value, results} · filter_remove · filter_clear_all · rail_toggle {open}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| D01 | Rail open (default) | Groups ordered by GA usage; the top 3 expanded, the rest collapsed. | Default-open = the page’s 3 most-used groups (All: Karatage, Jewellery Type, Product Category). groupOpen() in core.js; the shopper’s open/close choices win. | Desktop |
+| D02 | Rail hidden | Grid goes from 3 to 4 columns; “Show filters” keeps the applied count. | Persist in sessionStorage (“mia-rail”). Animate grid-template-columns; don’t re-fetch. | Desktop |
+| D03 | Values selected | Group badges, Clear per group, applied chips, “x of y designs”. | OR within a group, AND across groups (same as live). | Desktop |
+| D04 | Zero-result values | With Silver Jewellery selected, values that would return nothing are disabled. | Use API counts in the current context. Never hide them, so the list doesn’t jump. | Desktop |
+| D05 | Long list · collapsed | Product Category (19 values) shows the 6 most-used + “Show all 19”. No search box in filters. | Threshold: >8 collapses to 6. Selected values stay visible when collapsed. Filters have no search (removed Dec 2026). | Desktop |
+| D07 | Price · budget preset | ₹10K–25K preset applied; inputs show the range. | Presets are shortcuts that write to the existing Price facet (pmin/pmax). | Desktop |
+| D08 | Price · min above max | Inline error; nothing is applied. | Validate on Apply/Enter. Empty min = 0, empty max = no upper limit. | Desktop |
+| D09 | Price · not a number | “25k” is rejected with an example of what works. | Accept digits and commas only; strip commas before sending. | Desktop |
+| D10 | Dirty Style values (Earrings) | Live values like “Stud” and “Studs”, “Oreange Peel,Hoops” are shown as they are. | Don’t clean in the UI. Catalogue team to merge duplicates and fix spelling at source. | Desktop |
+| D11 | Availability: only in store | “Available only in store” on: only pieces sold in Mia stores show; “Exclude Out Of Stock” switches off. | Two switches, mutually exclusive (setFlag in events.js). URL: storeonly=1. Production: map to the store-availability refinement. | Desktop |
+| D12 | Retired filters | Quick Delivery and Try On no longer appear, even if the API still returns them. | RETIRED_GROUPS in core.js. Ask the search team to drop both refinements so counts and URLs stay clean. | Desktop |
+| D13 | Laptop (1280 px) | Narrower rail (248 px); still 3 columns, 4 when hidden. | CSS only: --rail-w and --cols per breakpoint. | Laptop |
+| D14 | Deep scroll (sticky rail) | Scrolled far down: the rail’s end stays in view; scroll up a little and the rail comes back down with the page. | position: sticky + `top` driven by scroll delta (events.js stickRail): clamp(innerHeight − railHeight − 16, top − dy, header + toolbar + 12). Re-clamp on resize and on rail size change (ResizeObserver). Desktop only; drawer/sheets untouched. Do NOT add align-self to .rail: it shrinks the fixed tablet drawer. | Desktop |
+
+## 3. Filters · mobile & tablet
+
+**Rules**
+
+- Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter. All/Earrings/Rings: Karat · Type; Silver: Category · Shop for; Coins: Karat · Metal. Each opens a quick sheet; a dot shows it’s applied.
+- Filter sheet: two panes (groups | values) on a draft. The button shows the live result count; at 0 it’s disabled with a hint.
+- Tablet (768–1023): the Filters button opens the same rail as a left drawer, with a draft and an Apply button.
+- The pill hides while a sheet is open and lifts above the sticky bag bar (variant B).
+- Track: as desktop + filter_sheet_open {entry: pill | chip}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| M01 | Pill | Sort · Karat · Type · Filter (the two most-used groups); dots and counts show what’s applied. | Fixed, bottom-centre, above the safe area. | Mobile |
+| M02 | Sort sheet | Radio list; applies on tap and closes. | — | Mobile |
+| M03 | Price sheet | Budget presets and min/max; live count on the button. | — | Mobile |
+| M04 | Karat quick sheet | The Karat slot in the pill opens just that group as a sheet. | Pill slots = the 2 most-used groups on the page (GA_USAGE); text only, no icons. | Mobile |
+| M05 | Silver: different slots | Pill shows Sort · Category · Shop for · Filter (Silver’s two most-used groups). | A group needs 2+ values to earn a slot. | Mobile |
+| M06 | Filter sheet | Two panes, live order of groups. | — | Mobile |
+| M07 | Filter sheet · selected | Group counts on the left, live total on the button. | The draft only applies on the button; closing the sheet discards it. | Mobile |
+| M08 | Filter sheet · zero results | Button disabled with a hint to remove a filter. | — | Mobile |
+| M09 | Tablet drawer | Filters button opens the rail as a left drawer. | Same component as the desktop rail with a draft and an Apply footer. | Tablet |
+| M10 | Tablet drawer · selected | Draft count on Apply; Clear all resets the draft only. | — | Tablet |
+
+## 4. Smart filters
+
+**Rules**
+
+- Smart filters (chip row): built per page from GA usage: the 10 most-used values available on the page, max 3 per filter group, one chip per label; values that keep ≥80% of the page (e.g. Women) are skipped. SMART_PIN in merch.js overrides a page for campaigns. A chip only shows if it returns designs. Desktop: ~650 px row centred between Filters and Sort, arrows + fade when it overflows. Unselected = white outlined pill; selected = solid #D14A61 with white text and a × (tap to remove; aria-label “Remove …”).
+- Selected chip = solid #D14A61 with a ×: tap to remove. Every chip writes to an existing facet (or a Price preset / Availability), so it also shows in the rail, the applied row and the URL.
+- Desktop: ~650 px row centred between Filters and Sort; arrows + edge fade when it overflows. Mobile: edge-to-edge swipe, no arrows.
+- Off switch per listing (CMS): hides the row; desktop keeps Filters + Sort, mobile drops the strip.
+- Track: quick_chip_click {chip, kind, on}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| Q03 | Chip selected | Selected chips turn solid pink with a × to remove; tap again to clear. | .chip.is-on + ic(close). Same treatment for the Price bands in the rail. | Any |
+| Q04 | Budget chip | ₹10K–25K applied from the chip row. | Writes pmin/pmax. Only bands with results are shown. | Any |
+| Q05 | Chips overflow | Arrows appear at the ends; edges fade. | Arrows only on pointer devices; hidden at each end. | Laptop |
+| Q11 | Smart filters off | Quick-filter chips switched off: desktop keeps Filters + Sort; mobile drops the chip strip (pill still has Sort / Filter). | CMS/config flag per listing (toggle “Smart filters” in the explorer). Hide the whole mobile toolbar when there are no chips. | Any |
+| Q07 | Empty chips hide | A smart filter that would return nothing is not shown (e.g. no “For men” where there are none). | chipHas(): facet value present in the listing, or band/flag has results. | Any |
+| Q12 | Remove with × | Two chips on; the × on each removes just that filter. | aria-label “Remove 18 KT”. Same as removing it in the rail or applied row. | Any |
+| Q13 | In store only chip | Availability as a chip: only pieces sold in Mia stores. | Flag storeOnly; turns off “Exclude Out Of Stock”. | Any |
+| Q14 | Silver page chips | Category-led chips on Silver (Earrings, Rings, Chains…). | smartFor('silver') | Any |
+| Q15 | Coins page chips | Metal, karat and price chips. | smartFor('coins') | Any |
+| Q08 | Smart filters · Earrings | Earrings pulls in Style: 18 KT, Gold, Diamond, Studs, 22 KT, 14 KT, Hoops, Drops, Silver, In store only. | smartFor('earrings') | Any |
+| Q09 | Smart filters · Rings | Rings: 18 KT, Gold, Diamond, 22 KT, 14 KT, Silver, In store only, Under ₹10K, ₹10K–25K, For men. | smartFor('rings') | Any |
+
+## 5. Sort & applied filters
+
+**Rules**
+
+- Sort = the live seven options, same labels and order. Default: Best Matches.
+- Filters and Sort buttons are tinted light pink so they read as controls, and a shade deeper while open.
+- Desktop/tablet: dropdown (↑ ↓ to move, Enter to pick, Esc to close). Mobile: sheet.
+- Every active filter, including chip ones, shows in the applied row with ✕ and “Clear all”.
+- Track: sort_change {from, to} · filter_remove · filter_clear_all.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| Q01 | Sort menu open | Seven live options; current one ticked. | role=listbox, arrow keys, Esc returns focus to the button. | Desktop |
+| Q02 | Price (Low To High) | Sort label updates in the button. | — | Any |
+| Q06 | Applied row + Clear all | Every filter is removable; Clear all resets to the category. | — | Any |
+| Q10 | Filters & Sort tabs open | Rail open and Sort open: both tabs a shade deeper pink. | .tb-filter.is-open · .sort-btn.is-open | Desktop |
+
+## 6. Product card
+
+**Rules**
+
+- Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.
+- Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.
+- Tags: horizontal ribbon flush to the image’s top-left (16 px corner shared with the image, 12 px bottom-right), translucent (78% → 62% colour + 6 px backdrop blur) behind the label, then fading to clear over 34 px. Glyph + white Albert Sans 700 uppercase 10 px, vertically centred, 12 px left inset (28 px tall; 24 px / 9 px / 10 px inset on mobile). Colour per type: Best Seller Mia pink, New violet, Offer green, Try On teal, In store blue. Max one; order Best Seller › New › Offer › Try On.
+- Spec line uses existing attributes only: Karatage + Metal Colour + Metal · Jewellery Type. No star ratings (Mia has no review data).
+- Price = final price. Any offer shows the struck-out pre-offer price. Flat offers add a green “% off”; making-charge offers add the green “% off making charges” note instead.
+- Scarcity = only the real “Only 1 left” (stock = 1). No viewer counts, no timers.
+- Store-only pieces: no price, CTA “I’m interested” (lead).
+- Whole card opens the PDP. Wishlist, Similar, store line and CTA are separate targets of at least 40 px.
+- Images sit in a fixed 1:1 box (no layout shift), lazy-load and fade in; a broken image shows a placeholder.
+- Track: product_click {sku, position, list} · similar_open · store_line_click.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| C01 | Default cards | Spec line, price, note, store line, CTA. | Spec = karatage + metal colour + metal · stone, from the search index. | Any |
+| C02 | Hover | Hover a card: photo arrows appear, photos auto-advance, Similar button stays. | Only on (hover: hover) devices; touch uses swipe + always-visible small arrows. | Desktop |
+| C03 | Ribbons | Horizontal fading ribbon on the image, colour per type. | RIBBONS in merch.js: ordered rules, first match wins, one per card. In SFCC: product attribute or price-book promo. | Any |
+| C04 | Only 1 left | Real low stock only. | Show only when online ATS = 1. Never in store mode. | Any |
+| C05 | Flat offer | Strike-through price and % off. | — | Any |
+| C06 | Making-charge offer | Struck-out pre-offer price + green “% off making charges” note. | — | Any |
+| C07 | Store-only piece | No price; “I’m interested” starts the store flow. | — | Any |
+| C08 | Gift card | Price range; Choose amount. | — | Any |
+| C09 | Coin | Spec shows weight and purity. | — | Any |
+| C10 | Broken images | Placeholder keeps the card’s shape. | onerror → placeholder per photo; arrows and dots stay so the slot count is honest. | Any |
+| C11 | Long name | Two lines, then an ellipsis. Spec hugs the name (4 px); CTA rows stay aligned. | line-clamp: 2, no reserved min-height (a 1-line name must not leave a blank line). Alignment comes from the tile footer: margin-top: auto. | Any |
+| C12 | Similar designs | Visual search results in a drawer. | Existing Syte “View similar” API. | Any |
+| C13 | Similar · searching | Skeleton while results load. | — | Any |
+| C14 | One per row (mobile) | Bigger pictures on a phone. | Toggle beside the count; kept for the session. | Mobile |
+
+## 7. Product photos
+
+**Rules**
+
+- Up to 4 photos per card (first 4 from the catalogue order). Fixed 1:1 box, lazy-loaded, fade in; no layout shift.
+- Arrows on both sides: 30 px frosted circles, vertically centred. Pointer devices: appear on hover / keyboard focus. Touch: always visible but quieter (26 px, 78% opacity) — swipe works too.
+- Arrows wrap around (4 → 1, 1 → 4). Dots under the photo show position on every device.
+- Auto-advance only on pointer hover: first step after 0.8 s, then every 1.8 s; stops when the pointer leaves or an arrow is pressed. No autoplay on touch or with reduced motion.
+- Arrows and dots are separate tap targets from the card link; the photo itself opens the product page.
+- Track: image_nav {sku, from, to, method: arrow | swipe | auto}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| G01 | Four photos | Dots show 4 photos on every card; first photo shown. | p.imgs.slice(0, 4) | Any |
+| G02 | Arrows on hover | Hover any card photo: arrows fade in and photos start to auto-advance. | pointerover (mouse only) → 0.8 s → step, then every 1.8 s. | Desktop |
+| G03 | Second photo | Next arrow pressed once on the first cards. | stepSlides(slides, +1): scrollTo next snap point. | Any |
+| G04 | Wrap around | On the 4th photo, Next goes back to the 1st. | (i + dir + n) % n | Any |
+| G05 | Touch: always-visible arrows | Small, quieter arrows on every card; swipe still works. No autoplay. | @media (hover: none) | Mobile |
+| G06 | Fewer than 4 photos | Cards with 2–3 photos show that many dots; 1 photo = no arrows, no dots. | Arrows render only when imgs.length > 1. | Any |
+| G07 | One per row (mobile) | Big photos with the same arrows and dots. | — | Mobile |
+| G08 | Broken photos | Placeholder keeps the shape; arrows still step through the slots. | onerror → placeholder per slide. | Any |
+
+## 8. Add to bag
+
+**Rules**
+
+- One CTA slot per card: Add to bag → In bag (solid). Tapping In bag says it’s already there; it never adds a second fine-jewellery piece.
+- Rings: pick a size first (in-stock sizes only, in MM as on the live site). A missing size becomes a lead, never a dead end.
+- Coins: stepper, max 10 per order (confirm with business). Gift cards: amount + quantity.
+- After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with Checkout.
+- Variant B (agency’s sticky bar) stays until dismissed. Ship A and B as an A/B test and drop B if it doesn’t lift PLP → checkout.
+- If adding fails, the CTA stays as it was and a warning toast offers Retry.
+- Track: add_to_cart {sku, size, qty, list, position} · atc_feedback_click {variant, action}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| B01 | Added · mini-bag (A) | Desktop: mini-bag under the bag icon, 6 s, pauses on hover. | Anchored to the bag icon so it’s clear where the item went. | Desktop |
+| B02 | Added · toast (A) | Mobile: toast with thumbnail and Checkout. | — | Mobile |
+| B03 | Added · sticky bar (B) | Agency variant: bar stays until dismissed. | A/B against A. Success = PLP → checkout starts. | Desktop |
+| B04 | Sticky bar on mobile (B) | The pill lifts above the bar. Two stacked bars cost about 140 px of screen. | The main reason A is recommended on mobile. | Mobile |
+| B05 | Already in bag | Tapping In bag explains instead of adding again. | — | Any |
+| B06 | Ring · select size | In-stock sizes only. | Sizes from the variation API; hide out-of-stock sizes. | Any |
+| B07 | Ring · size selected | Button shows the price. | — | Any |
+| B08 | Ring · one size left | “Only one size left in stock.” | — | Any |
+| B09 | Request a size | Missing sizes become a callback lead. | POST /leads {type: size, sku, size, name, mobile}. | Any |
+| B10 | Request a size · errors | Size, name and mobile validated inline. | Mobile: 10 digits, starts with 6–9. | Any |
+| B11 | Size request sent | Confirmation with what happens next. | — | Any |
+| B12 | Ring in bag | CTA shows the size: “In bag · 16.40 MM”. | — | Any |
+| B13 | Coin stepper | Quantity in the CTA; bin icon at 1. | — | Any |
+| B14 | Coin limit | Plus disabled at 10; warning toast. | Limit to be confirmed by business. | Any |
+| B15 | Gift card amount | Presets, custom amount, quantity. | — | Any |
+| B16 | Gift card · invalid | Custom amount out of range. | ₹1,000 to ₹1,00,000. | Any |
+| B17 | Add to bag fails | CTA unchanged; warning toast with Retry. | Retry re-sends the same request; no duplicate lines. | Any |
+
+## 9. Frequently bought together
+
+**Rules**
+
+- After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it. It pushes the products below down; nothing is covered.
+- Content: “Frequently bought together” + “Goes well with {product}”, up to 8 cards (photo, price, struck price, spec, offer, Add). Desktop: arrows + scroll; mobile: swipe.
+- Source order: co-purchase data (orders, last 180 days) → same collection → complementary or stackable category in the same metal colour and a lower “add-on” price band. Prototype uses the last two (SAMPLE).
+- Excludes: the product itself, store-only pieces, gift cards, coins; in store mode only pieces in that store’s stock. Shown only with 2+ matches.
+- Add inside the panel: same rules as Add to bag (ring size sheet, already-in-bag); the panel stays and the card turns “In bag”. Adding a different product from the grid moves the panel to that product.
+- Closes with ×; one panel at a time. Re-placed after any grid re-render (resize, filters panel, load more); removed if that product is filtered out.
+- Track: fbt_view {sku, items} · fbt_add {sku, source_sku, position} · fbt_close.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| F01 | Opens under the row | Earrings added: panel opens below that row with 8 suggestions; notch points at the product. | placeFbt(): after the last grid item that starts on the same row. | Desktop |
+| F02 | Mobile | Full-width panel under the 2-tile row; swipe the cards. Toast still confirms the add. | Arrows hidden on mobile. | Mobile |
+| F03 | Tablet | Panel under a 3-tile row. | — | Tablet |
+| F04 | Added from the panel | First suggestion added: card turns “In bag”, panel stays open. | fbtAfterAdd: product already in the open list → refreshFbt(). | Desktop |
+| F05 | Last column | Product in the last column: notch moves to the right, panel still under the row. | --nx = tile centre − panel left. | Desktop |
+| F06 | Ring from the panel | A ring suggestion needs a size first: size sheet opens. | fbt-add → onAdd(): same rules as the grid CTA. | Desktop |
+| F07 | Another product added | Adding a different product from the grid moves the panel to that product’s row. | One panel at a time. | Desktop |
+| F08 | No panel: coins | Coins and gift cards don’t get suggestions; only the normal add confirmation. | fbtFor() returns [] for non-fine; FBT_MIN = 2. | Any |
+| F09 | Store mode | Suggestions only from the store’s own stock. | stockAt(x, store) > 0. | Desktop |
+| F10 | Add failed | No panel when the add fails; warning toast with Retry. | fbtAfterAdd runs only after a successful add. | Any |
+
+## 10. Wishlist
+
+**Rules**
+
+- Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads. Saved: light-pink fill, filled heart.
+- The heart toggles instantly (optimistic) with a toast. Removing offers Undo.
+- Logged out: ask to log in, then save the piece they tapped.
+- Header wishlist icon stays as on the live site (no count); the saved count is announced to screen readers.
+- Wishlist is the shortlist tool (compare was dropped: no evidence it works for jewellery).
+- Track: wishlist_add / wishlist_remove {sku, list, logged_in}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| W01 | Saved | Filled heart, toast with View. | — | Any |
+| W02 | Removed · Undo | Red toast with Undo. | — | Any |
+| W03 | Logged out | Log in to save; the tapped piece is saved after login. | Keep the pending sku through the login redirect. | Any |
+| W04 | Several saved | Hearts filled on each saved card; header icon unchanged, as live. | Header matches the live site, which shows no wishlist count. | Any |
+
+## 11. Omni · shop by store
+
+**Rules**
+
+- Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header.
+- Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.
+- Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.
+- Filters still work inside a store; counts become the store’s counts.
+- ✕ exits the store, so online is always one tap away.
+- Track: store_mode_enter {store_id, source} · store_mode_exit · store_search {q, results}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| O01 | Entry points | “Shop by store” beside the title and the S01 module in the grid. | — | Any |
+| O02 | Store search · loading | Skeleton rows while GET /stores loads. | Cache the store master for the session. | Any |
+| O03 | Store search | Recent + near you. | — | Any |
+| O04 | No location | “Use my current location” first. | Ask for geolocation only on tap. | Any |
+| O05 | Search · city | “Beng” groups stores by city. | — | Any |
+| O06 | Search · state | “Maha” groups by state. | — | Any |
+| O07 | Search · pincode | “560038” exact, then close by. | — | Any |
+| O08 | Search · store name | “phoenix”. | — | Any |
+| O09 | Search · no match | Plain message and city suggestions. | — | Any |
+| O10 | Unserved pincode | “No Mia store at 799001 yet.” | — | Any |
+| O11 | Opening a store | Skeleton and “Loading store stock…”. | GET /plp?storeId= | Any |
+| O12 | Browsing a store | Title names the store; tile lines show shelf stock. | — | Any |
+| O13 | Store · filtered | Filters work on store stock; counts are the store’s. | — | Any |
+| O14 | Store · empty category | Nothing in this category at this store; try another or shop online. | — | Any |
+| O15 | Store · failed to load | Try again or shop online. | — | Any |
+
+## 12. Omni · product in store
+
+**Rules**
+
+- Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink). After a check it shows the result, e.g. “In 3 stores near you”.
+- Flow: details (name, mobile, pincode; prefilled where known) → POST /store-availability (creates the lead) → stores with stock, call and directions → Book a visit or Bring it near me.
+- Details are asked once per session; later checks go straight to results.
+- If the stock lookup fails, the lead is still saved and the shopper can retry.
+- Track: store_check_start · store_check_result {near, far} · lead_submit {type, sku}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| P01 | Store lines on tiles | Pink = only in stores; grey = online and in stores. | — | Any |
+| P02 | Details · prefilled | Logged in: name and mobile from the profile, pincode from location. | — | Any |
+| P03 | Details · empty | Logged out, no location. | — | Any |
+| P04 | Details · errors | Name, mobile and pincode validated inline. | Pincode: 6 digits, doesn’t start with 0. | Any |
+| P05 | I’m interested | Store-only piece; same flow, callback promised. | — | Any |
+| P06 | Checking stores | POST /store-availability in flight. | — | Any |
+| P07 | Stores near you | Lead saved, stock per store, call and directions. | — | Any |
+| P08 | Not near you | Other cities + Bring it near me. | POST /store-transfers. | Any |
+| P09 | Not in any store | Lead still captured; buy online. | — | Any |
+| P10 | Store API failed | Lead saved; Try again for stock. | — | Any |
+| P11 | Repeat check | Details remembered; straight to results. | — | Any |
+| P12 | Book a visit | Store and time only (contact known). | POST /store-visits. | Any |
+| P13 | Visit booked | Confirmation. | — | Any |
+| P14 | Tiles after checking | “In 3 stores near you” is cached on the tile. | Cache results per sku for the session. | Any |
+| P15 | Visit booked on tile | Green line names the store. | — | Any |
+
+## 13. Section breakers
+
+**Rules**
+
+- Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).
+- Order = priority. Each shows only when eligible. Budget, Recently viewed and Gifting hide once any filter is applied.
+- Each has one job and one primary action. Copy and offers marked “sample” need business sign-off.
+- Track: module_view {id, position} · module_click {id, action}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| S01 | Store near you | Goal: Lead · store visit. Forced into the first slot (after row 2). | Eligibility: category has fine jewellery. In store mode it becomes “Book a visit”. | Any |
+| S02 | Shop by budget | Goal: Conversion. Forced into the first slot (after row 2). | Eligibility: no price filter and the category has a price spread. Hidden when filtered. | Any |
+| S03 | Complete the set | Goal: AOV. Forced into the first slot (after row 2). | Eligibility: a matching pair exists in the catalogue; not in store mode. | Any |
+| S04 | Own it monthly | Goal: Affordability. Forced into the first slot (after row 2). | Eligibility: a result is ₹20K or more. Copy is sample; confirm the Mia plans terms. | Any |
+| S05 | Gold exchange | Goal: Lead · store visit. Forced into the first slot (after row 2). | Eligibility: category has gold. | Any |
+| S06 | Talk to an expert | Goal: Lead. Forced into the first slot (after row 2). | Eligibility: always. | Any |
+| S07 | Recently viewed | Goal: Conversion. Forced into the first slot (after row 2). | Eligibility: at least 2 recently viewed; not in store mode. Hidden when filtered. | Any |
+| S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (after row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
+| S09 | Spend-more offer | Goal: AOV. Forced into the first slot (after row 2). | Eligibility: an active spend-more offer exists. Threshold and reward are sample. | Any |
+| S10 | The Mia promise | Goal: Trust. Forced into the first slot (after row 2). | Eligibility: always. Copy needs legal sign-off. | Any |
+| S11 | Filtered: fewer modules | With a filter on, Budget, Recently viewed and Gifting step aside. | — | Any |
+
+## 14. eSpots & trust strip
+
+**Rules**
+
+- Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1). Height is capped by the viewport so the first product row is always fully visible. Hidden in store mode. Content from the CMS.
+- Grid eSpots: placed BEFORE a product index with a tile footprint per breakpoint (1×1, 2×1, 2×2 … 4×2) or a full-row banner. They never count as products and never change what ?page=N contains.
+- No dense packing: products never reorder. The layout engine snaps an eSpot forward until it fits (full spec and simulator: breakers.html).
+- Grid eSpots hide in store mode and when 2 or more filters are applied (content stops being relevant).
+- Trust strip: “Lifetime exchange*” (₹ icon) and “Easy Returns*” (return icon) carry asterisks: each needs a T&C line/link. Seamless auto-scrolling marquee under the top eSpot (under the header in store mode). Soft neutral wash, thin pink line icons, no border. Pauses on hover/focus; static and swipeable with reduced motion.
+- Copy and claims on eSpots and the trust strip need marketing and legal sign-off.
+- Track: espot_view {slot, position} · espot_click {slot, position, target}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| E01 | Top eSpot | Finished banner artwork above the trust strip. | Content slot plp-top: finished strip artwork only (text in the image), <picture> with desktop 2752×400 and mobile 1074×450. Rule: first product row images must be fully in the first viewport. Height = natural ratio, capped at max(140px, 100svh − 664px) desktop / max(118px, 100svh − 520px) mobile, object-fit: cover centre. Creative brief: keep text, logo and legal copy in the middle 60% of the height (it may be cropped top/bottom on short screens). | Any |
+| E02 | 1×1 eSpot | Sits in the grid like a product, before product 6 (snaps if spacing needs it). | ESPOTS[{anchor: 5, size: '1x1'}] | Any |
+| E03 | 2×1 / 2×2 eSpot | Before product 16: 2×1 on mobile and tablet, 2×2 on desktop with products beside it. | ESPOTS[{anchor: 15, size: {m: '2x1', t: '2x1', d: '2x2'}}]. On mobile it fills the row (solo) and takes one tile-row of height. | Any |
+| E04 | Full-row eSpot | A full-width banner before product 35; this one applies a price preset. | ESPOTS[{anchor: 34, size: 'row', act: 'band'}] | Any |
+| E05 | Labels off (as shoppers see it) | Turns off the eSpot labels. | Toggle “Show eSpot labels” in Context. | Any |
+| E06 | Trust strip | Auto-scrolling marquee under the top banner; pauses on hover. | .trust > ul.tr-track: items rendered twice (2nd copy aria-hidden), CSS translateX(-50%) loop, 40s desktop / 30s mobile. Reduced motion: static, swipeable. | Any |
+| E07 | Store mode | eSpots step aside while browsing one store’s stock. | — | Any |
+
+## 15. Grid layout engine
+
+**Rules**
+
+- One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden.
+- Position: eSpots = before product N; modules = grid row. Size: W×H tiles per breakpoint, clamped to the columns; full-width blocks get an explicit height (rows × measured tile height).
+- Snap forward only: products keep flowing until the breaker fits; never backwards, never reordered, never a hole. ≥ 1 product row between breakers; never in row 1.
+- Tail: dropped if not enough products follow to fill beside it plus one row. Planned on the full result count so Load more never moves anything on screen.
+- Re-plan on any column change: resize, rotation, filters open/closed, list view. Developer page with live renders and a simulator: breakers.html.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| K01 | Mobile · 2 columns | Modules on rows; 1×1 eSpot beside a product; 2×1 fills the row with tile height. | planGrid(total, breakers, 2, 'm') | Mobile |
+| K02 | Mobile · list view | One column: every breaker becomes full width, one row. | cols = 1 | Mobile |
+| K03 | Tablet · 3 columns | 2×1 eSpot beside one product. | size key 't' | Tablet |
+| K04 | Desktop · filters open | 3 columns: 2×2 eSpot with one product column beside it. | size key 'd', cols 3 | Desktop |
+| K05 | Desktop · filters hidden | 4 columns: the plan is recalculated; 2×2 with two columns beside it. | Re-plan on rail toggle. | Desktop |
+| K06 | Snapped forward | The 1×1 eSpot asked for “before product 6” but waits one product for spacing (mobile). | Notes from planGrid(): “snapped 1 product later”. | Mobile |
+| K07 | Filters applied | 2 filters: eSpots step aside, modules that need the unfiltered list too. | espotsOn(): not in store mode and < 2 filters. | Any |
+| K08 | After Load more | Second batch appended: nothing above moved; the full-row eSpot lands in batch 2. | Plan on the full result count; emit only items of the new batch. | Desktop |
+
+## 16. Exit intent
+
+**Rules**
+
+- Desktop only (≥1024 px with a mouse). Never on touch devices, and never by hijacking the Back button.
+- Fires once per session when the pointer leaves through the top edge, after at least 30 s on the page, and only if nothing was added, saved or requested.
+- Three paths: Talk to an expert (lead) · Try it on at a store (store search) · Best sellers (sort). Dismiss with ✕, Esc, the scrim or “Keep browsing”.
+- No discount code, no email gate. Run as an A/B test; keep it only if leads rise without hurting bounce.
+- Track: exit_intent_shown · exit_intent_click {path} · exit_intent_dismiss.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| X01 | Shown | Three paths, product image from best sellers. | — | Desktop |
+| X02 | Path: expert callback | Lead form in the same dialog size. | POST /leads {type: exit-expert}. | Desktop |
+| X03 | Live trigger (armed) | Timer already past 30 s: move the mouse out through the top of the page. | mouseout with no relatedTarget and clientY ≤ 4. | Desktop |
+| X04 | Suppressed: item in bag | Shoppers who added something never see it. | Also suppressed after a save, a store check or any lead. | Desktop |
+| X05 | Suppressed: mobile | No exit intent on touch devices. | Don’t use back-button or tab-switch triggers. | Mobile |
+
+## 17. Loading, empty & errors
+
+**Rules**
+
+- Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md).
+- Batch size is fixed per width so ?page=N is stable: 24 (<768) · 36 (768–1023) · 48 (1024–1279) · 60 (≥1280). Each divides evenly by the column counts used at that width.
+- Mobile: batches 2 and 3 auto-load when the shopper is ~600 px from the end (IntersectionObserver). From batch 4 a “Show 24 more” button takes over, so the footer is always reachable.
+- Tablet & desktop: “Show N more” button from the start, plus page links (1 … 3 4 5 … 9) underneath.
+- Button and page links are real <a href="?page=N"> links (crawlable); JS intercepts and appends. Progress: “Showing 48 of 537 designs” + bar.
+- URL is rewritten with replaceState on every change (category, sort, filters, store, page). Opening a URL with ?page=3 loads batches 1–3 and scrolls to the start of batch 3.
+- Back from a product page returns to the same product: sessionStorage record + manual scroll restoration (and bfcache when the browser keeps the page).
+- After a button press, focus moves to the first new product; every batch is announced in a polite live region. Auto-load never moves focus.
+- Batches append; earlier tiles and section breakers never re-render or move. First load and filter changes show skeletons in the real grid shape.
+- No results: suggest the one removal that brings back the most designs. Errors keep loaded products and filters, with an inline Try again.
+- Track: plp_load_more {page, mode: auto|button, shown, total} · plp_page_jump {page} · plp_restore {page, sku} · zero_results {filters} · plp_error {type}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| L01 | First load | Skeleton tiles in the grid’s shape. | — | Any |
+| L02 | Mobile · auto-load | Scroll down: batches 2 and 3 load on their own about 600 px before the end. | IntersectionObserver on #auto-sentinel, rootMargin 0 0 600px 0. Disconnect after it fires; re-arm after render. | Mobile |
+| L03 | Mobile · button takes over | After 2 auto batches (72 designs): “Show 24 more” button, footer reachable. | autoMode = mobile && page ≤ 2. From page 3 the tail renders the button. | Mobile |
+| L04 | Desktop · Load more + page links | “Show 60 more” button with “Showing 60 of 2,726” and page links underneath. | Button = <a href="?page=2" rel="next">. Page links show 1, last, and current ±1. | Desktop |
+| L05 | Loading a batch | Spinner in the tail; progress stays visible. | aria-busy on the tail while loading. | Any |
+| L06 | Batch failed | Inline “Try again”; products already loaded stay. | Announced in the live region. Retry re-requests the same page. | Any |
+| L07 | Focus after Load more | Button pressed: focus lands on the first new product (pink outline) and the batch is announced. | focus({preventScroll:true}) on [data-page-start=N] .name a; live region: “60 more designs loaded…”. | Desktop |
+| L08 | Deep link ?page=3 | Opening a page-3 link loads batches 1–3 and scrolls to where batch 3 starts. | Parse query on load → state.page = 3 → render → scroll to [data-page-start="3"]. | Desktop |
+| L09 | Jump with page links | Page link 2 shows batches 1–2 and scrolls to batch 2. | Load-more model: page k = batches 1…k. Each link is a real href for crawlers. | Desktop |
+| L10 | Back from a product page | Reloads the page as if returning from a product: same batches, same product in view, briefly outlined. | sessionStorage {search, page, y, sku, at}; restore if same URL and < 30 min; history.scrollRestoration = manual. | Any |
+| L11 | End of list | Calm end note and Back to top; page links stay on desktop. | — | Any |
+| L12 | No results | Suggests the one removal that brings designs back. | Compute with the facet counts already returned; no extra call. | Any |
+| L13 | Network error | Try again keeps filters. | — | Any |
+| L14 | Slow network | Turns on Slow network; Load more takes longer and shows the spinner. | — | Any |
+
+## 18. Responsive & accessibility
+
+**Rules**
+
+- Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1).
+- Touch targets at least 40 px. Visible focus rings. Overlays trap focus, close on Esc and return focus to the trigger.
+- Respects prefers-reduced-motion and prefers-reduced-transparency.
+- Prices use tabular figures and en-IN formatting (₹1,00,000).
+- Fonts: Albert Sans for text, Fraunces for display. Primary #D14A61.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| R01 | Desktop 1440 | Rail + 4 columns. | — | Desktop |
+| R02 | Laptop 1280 | Rail + 3 columns. | — | Laptop |
+| R03 | Tablet 820 | Filters drawer, 3 columns, sort dropdown. | — | Tablet |
+| R04 | Mobile 390 | Pill, 2 columns, sheets. | — | Mobile |
+| R05 | Keyboard | Sort menu focused; arrows move, Esc closes and returns focus. | — | Desktop |

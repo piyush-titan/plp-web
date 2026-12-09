@@ -63,26 +63,35 @@ function ribbonOf(p) {
 const IMG = id => (BYID[id] && BYID[id].imgs[1]) || (BYID[id] && BYID[id].imgs[0]);
 /* Top eSpot = short strip artwork only (text in the image), recomposed from the live homepage hero. Height capped so row 1 stays in view. */
 const ESPOT_TOP = { title: 'Gifts for the wedding & beyond · natural diamond jewellery from ₹4,999', desk: 'assets/wedding-gift-strip-desktop.jpg', mob: 'assets/wedding-gift-strip-mobile.jpg' };
+/* Grid eSpots. anchor = insert before this product (0-based). size = tile footprint per breakpoint (m · t · d),
+   or 'row' for a full-width banner. layout.js resolves the real size and position for the live column count. */
 const ESPOTS = [
-  { at: 5, span: 1, kicker: 'New in', title: 'The Cupid Edit', cta: 'Explore', img: () => IMG('p9') },
-  { at: 15, span: 2, kicker: 'Mia Fiora', title: 'Stack it, gift it, keep it', cta: 'Shop the collection', img: () => IMG('p12') },
-  { at: 34, span: 'full', kicker: 'Gifting', title: 'Gifts under ₹10K, ready to wrap', cta: 'Shop gifts', img: () => IMG('p20'), act: 'band', v: 'u10' }
+  { id: 'es-cupid', anchor: 5, size: '1x1', kicker: 'New in', title: 'The Cupid Edit', cta: 'Explore', img: () => IMG('p9') },
+  { id: 'es-fiora', anchor: 15, size: { m: '2x1', t: '2x1', d: '2x2' }, kicker: 'Mia Fiora', title: 'Stack it, gift it, keep it', cta: 'Shop the collection', img: () => IMG('p12') },
+  { id: 'es-gifts', anchor: 34, size: 'row', kicker: 'Gifting', title: 'Gifts under ₹10K, ready to wrap', cta: 'Shop gifts', img: () => IMG('p20'), act: 'band', v: 'u10' }
 ];
-function espotHTML(e, where) {
+/* Content modules (section breakers) use a row rhythm: first after row 2, then every 4 rows, full-width. */
+const MODULE_RHYTHM = { firstRow: 2, everyRows: 4, size: 'row' };
+const ESPOT_RULES = { minGapRows: 1, minRow: 1 };
+const espotsOn = () => !state.store && appliedCount() < 2;
+/* cell = the placement from planGrid(): { w, h, solo, banner, req } */
+function espotHTML(e, where, cell) {
   if (where === 'top') {
     const tag = state.espotLabels ? '<span class="es-tag">eSpot · top banner</span>' : '';
     return '<a href="#" class="espot es-top es-art" data-act="toast" data-msg="Opens the wedding gifts edit" aria-label="' + esc(e.title) + '"><picture><source media="(max-width: 767px)" srcset="' + e.mob + '"><img src="' + e.desk + '" alt="' + esc(e.title) + '" decoding="async"></picture>' + tag + '</a>';
   }
-  const label = state.espotLabels ? '<span class="es-tag">eSpot · ' + (where === 'top' ? 'top banner' : (e.span === 'full' ? 'full row' : e.span + ' tile' + (e.span > 1 ? 's' : ''))) + '</span>' : '';
+  cell = cell || { w: 1, h: 1, solo: false, banner: false, req: '1x1' };
+  const got = cell.banner ? 'row' : cell.w + 'x' + cell.h;
+  const label = state.espotLabels ? '<span class="es-tag">eSpot · ' + (cell.banner ? 'full row' : got) + (cell.req !== got && !cell.banner ? ' (set ' + cell.req + ')' : '') + '</span>' : '';
   const act = e.act === 'band' ? ' data-act="espot-band" data-band="' + e.v + '"' : ' data-act="toast" data-msg="Opens ' + esc(e.title) + '"';
-  const cls = where === 'top' ? 'espot es-top' : 'espot es-' + (e.span === 'full' ? 'full full' : 's' + e.span);
-  return '<a href="#" class="' + cls + '"' + act + '><img src="' + e.img() + '" alt="" loading="lazy" decoding="async"><span class="es-txt"><small>' + esc(e.kicker) + '</small><b>' + esc(e.title) + '</b><em>' + esc(e.cta) + ' →</em></span>' + label + '</a>';
+  const cls = 'espot bk ' + (cell.banner ? 'es-full' : 'es-tile') + (cell.solo ? ' is-solo' : '');
+  const style = cell.solo ? 'grid-column:1/-1;' : 'grid-column:span ' + cell.w + ';';
+  return '<a href="#" class="' + cls + '" data-espot="' + e.id + '" style="' + style + (cell.h > 1 ? 'grid-row:span ' + cell.h + ';' : '') + '--rows:' + cell.h + '"' + act + '><img src="' + e.img() + '" alt="" loading="lazy" decoding="async"><span class="es-txt"><small>' + esc(e.kicker) + '</small><b>' + esc(e.title) + '</b><em>' + esc(e.cta) + ' →</em></span>' + label + '</a>';
 }
-function espotsBefore(i) { return state.store || appliedCount() > 1 ? '' : ESPOTS.filter(e => e.at === i).map(e => espotHTML(e, 'grid')).join(''); }
 
 /* ---------------- Trust strip (auto-scrolling marquee) ----------------
    Items are rendered twice so the CSS loop is seamless; the second copy is hidden from screen readers. */
-const TRUST = [['verified', 'BIS hallmarked gold'], ['diamond', 'Certified natural diamonds'], ['workspace_premium', 'A Tata product'], ['currency_rupee', 'Lifetime exchange*'], ['local_shipping', 'Free shipping'], ['storefront', 'Try it at a Mia store']];
+const TRUST = [['verified', 'BIS hallmarked gold'], ['diamond', 'Certified natural diamonds'], ['workspace_premium', 'A Tata product'], ['currency_rupee', 'Lifetime exchange*'], ['assignment_return', 'Easy Returns*'], ['local_shipping', 'Free shipping'], ['storefront', 'Try it at a Mia store']];
 function trustHTML() {
   const items = hide => TRUST.map(t => '<li class="tr-item"' + (hide ? ' aria-hidden="true"' : '') + '>' + ic(t[0], 'sm') + '<span>' + t[1] + '</span></li>').join('');
   return '<div class="trust" role="region" aria-label="Why shop with Mia" tabindex="0"><ul class="tr-track">' + items(false) + items(true) + '</ul></div>';

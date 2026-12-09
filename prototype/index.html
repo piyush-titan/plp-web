@@ -26,6 +26,12 @@
     <button class="tbtn reset" id="reset"><span class="ms">restart_alt</span>Reset</button>
   </div>
 </header>
+<div class="picker" aria-label="Jump to a scenario">
+  <label class="pk"><span>Module</span><select id="pick-mod"></select></label>
+  <label class="pk grow"><span>Scenario</span><select id="pick-case"></select></label>
+  <div class="pk-search"><span class="ms">search</span><input id="pick-q" type="search" placeholder="Search all scenarios (e.g. ring size, offline, 2×2)" autocomplete="off" aria-label="Search all scenarios"><ul id="pick-res" role="listbox" hidden></ul></div>
+  <a class="tbtn" href="breakers.html"><span class="ms">dashboard</span><span class="lbl">Section breakers</span></a>
+</div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Modules"></nav>
 <div class="main">
   <section class="stage" id="stage" aria-label="Preview">

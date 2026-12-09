@@ -81,3 +81,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .etoast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 1000px) { .panel { width: 360px; } .panel-in { min-width: 360px; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+
+/* Quick picker: Module + Scenario dropdowns and a search across every scenario */
+.picker { flex: none; display: flex; align-items: flex-end; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: #fff; }
+.pk { display: flex; flex-direction: column; gap: 3px; min-width: 200px; }
+.pk.grow { flex: 1; min-width: 220px; max-width: 420px; }
+.pk span { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3, #8F8589); }
+.pk select { height: 36px; border: 0; border-radius: 10px; background: #F4F1F2; padding: 0 10px; font: inherit; font-size: 14px; color: inherit; }
+.pk-search { position: relative; flex: 1; min-width: 220px; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: #F4F1F2; }
+.pk-search .ms { font-size: 18px; color: #8F8589; }
+.pk-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; }
+.pk-search ul { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; background: #fff; border-radius: 14px; box-shadow: 0 0 0 .5px #DCD2D3, 0 12px 32px rgba(47,42,44,.10); max-height: 380px; overflow-y: auto; }
+.pk-search li button { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 8px; text-align: left; font-size: 14px; }
+.pk-search li button:hover, .pk-search li button:focus-visible { background: #FDF3F5; }
+.pk-search li b { color: #9E2F44; font-weight: 600; flex: none; }
+.pk-search li small { margin-left: auto; color: #8F8589; font-size: 12px; white-space: nowrap; }
+.pk-search li.none { padding: 10px; color: #8F8589; font-size: 14px; }
+@media (max-width: 900px) { .picker { flex-wrap: wrap; } .picker .tbtn .lbl { display: none; } }
