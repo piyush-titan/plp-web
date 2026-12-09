@@ -67,7 +67,7 @@ const TABS = [
     'Track: product_click {sku, position, list} · similar_open · store_line_click.'] },
   { id: 'media', label: 'Product photos', rules: [
     'Up to 4 photos per card (first 4 from the catalogue order). Fixed 1:1 box, lazy-loaded, fade in; no layout shift.',
-    'Arrows on both sides: 30 px frosted circles, vertically centred. Pointer devices: appear on hover / keyboard focus. Touch: always visible but quieter (26 px, 78% opacity) — swipe works too.',
+    'Arrows on both sides: 30 px frosted circles, vertically centred. Desktop (mouse): arrows only, no swipe/trackpad scroll, no zoom; one clean 0.45 s slide per step. Touch: swipe, plus always-visible quieter arrows (26 px, 78% opacity).',
     'Arrows wrap around (4 → 1, 1 → 4). Dots under the photo show position on every device.',
     'Auto-advance only on pointer hover: first step after 0.8 s, then every 1.8 s; stops when the pointer leaves or an arrow is pressed. No autoplay on touch or with reduced motion.',
     'Arrows and dots are separate tap targets from the card link; the photo itself opens the product page.',
@@ -283,7 +283,7 @@ const CASES = [
   { tab: 'media', id: 'G01', t: 'Four photos', d: 'Dots show 4 photos on every card; first photo shown.', dev: 'p.imgs.slice(0, 4)', run: () => go('all') },
   { tab: 'media', id: 'G02', t: 'Arrows on hover', d: 'Hover any card photo: arrows fade in and photos start to auto-advance.', dev: 'pointerover (mouse only) → 0.8 s → step, then every 1.8 s.', device: 'd', run: () => { go('all'); at('#grid .tile', { top: 200 }); } },
   { tab: 'media', id: 'G03', t: 'Second photo', d: 'Next arrow pressed once on the first cards.', dev: 'stepSlides(slides, +1): scrollTo next snap point.', run: () => { go('all'); setTimeout(() => $$('#grid .tile .slides').slice(0, 4).forEach(s => stepSlides(s, 1)), 120); } },
-  { tab: 'media', id: 'G04', t: 'Wrap around', d: 'On the 4th photo, Next goes back to the 1st.', dev: '(i + dir + n) % n', run: () => { go('all'); setTimeout(() => $$('#grid .tile .slides').slice(0, 4).forEach(s => { s.style.scrollBehavior = 'auto'; s.scrollLeft = s.clientWidth * 3; s.style.scrollBehavior = ''; }), 120); } },
+  { tab: 'media', id: 'G04', t: 'Wrap around', d: 'On the 4th photo, Next goes back to the 1st.', dev: '(i + dir + n) % n', run: () => { go('all'); setTimeout(() => $$('#grid .tile .slides').slice(0, 4).forEach(s => stepSlides(s, -1)), 120); } },
   { tab: 'media', id: 'G05', t: 'Touch: always-visible arrows', d: 'Small, quieter arrows on every card; swipe still works. No autoplay.', dev: '@media (hover: none)', device: 'm', run: () => go('all') },
   { tab: 'media', id: 'G06', t: 'Fewer than 4 photos', d: 'Cards with 2–3 photos show that many dots; 1 photo = no arrows, no dots.', dev: 'Arrows render only when imgs.length > 1.', run: () => { go('all'); const p = results().find(x => x.imgs.length < 4); if (p) at(tileOf(p), { top: 200 }); } },
   { tab: 'media', id: 'G07', t: 'One per row (mobile)', d: 'Big photos with the same arrows and dots.', dev: '', device: 'm', run: () => { state.view = 'one'; go('all'); } },

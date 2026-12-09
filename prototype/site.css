@@ -276,7 +276,7 @@ a { color: inherit; }
 .media .slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .media .slides::-webkit-scrollbar { display: none; }
 .media .slides > * { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
-.media img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s var(--ease), transform .6s var(--ease); }
+.media img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s var(--ease); }
 .media img.is-in { opacity: 1; }
 .media .ph-img { display: grid; place-items: center; color: var(--ink-3); background: var(--tint); }
 .media .ph-img .ms { font-size: 40px; }
@@ -290,7 +290,13 @@ a { color: inherit; }
 .snav:focus-visible { opacity: 1; }
 @media (hover: hover) { .tile:hover .snav { opacity: .92; } .snav:hover { opacity: 1 !important; background: #fff; } }
 @media (hover: none) { .snav { opacity: .78; width: 26px; height: 26px; margin-top: -13px; } .snav .ms { font-size: 16px; } .snav.prev { left: 6px; } .snav.next { right: 6px; } }
-@media (hover: hover) and (min-width: 1024px) { .tile:hover .media .slides img { transform: scale(1.02); } }
+/* Desktop / mouse: no swipe, no zoom. Arrows only; the track slides one full photo with a single clean ease.
+   overflow hidden stops trackpad swiping; whole-pixel steps (100%) so no neighbouring photo peeks at the edges. */
+@media (hover: hover) and (pointer: fine) {
+  .media .slides { overflow: hidden; scroll-snap-type: none; scroll-behavior: auto; }
+  .media .slides > * { transform: translate3d(calc(var(--i, 0) * -100%), 0, 0); transition: transform .45s cubic-bezier(.4, 0, .2, 1); backface-visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .media .slides > * { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .snav { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .dots { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .6); transition: width .2s, background .2s; }
@@ -771,7 +777,6 @@ mark { background: var(--p-100); color: inherit; border-radius: 3px; padding: 0 
 .espot { position: relative; display: block; overflow: hidden; border-radius: var(--r-lg); background: var(--tint); text-decoration: none; color: var(--ink); isolation: isolate; }
 .espot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s var(--ease); }
 .espot::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .72) 42%, rgba(255, 255, 255, 0) 72%); }
-.espot:hover img { transform: scale(1.03); }
 .es-txt { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; max-width: 70%; }
 .es-txt small { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink); }
 .es-txt b { font: 500 22px/1.2 var(--f-disp); letter-spacing: -.01em; }

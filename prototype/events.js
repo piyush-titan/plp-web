@@ -241,9 +241,16 @@ addEventListener('resize', () => {
 });
 /* Tile photos (max 4): arrows step and wrap around; on pointer devices, hovering a photo auto-advances
    (first step after 0.8 s, then every 1.8 s) and stops when the pointer leaves. Touch: swipe or arrows, no autoplay. */
+/* Mouse devices: index-based slide (no scrolling, so no swipe). Touch: native swipe + scroll to the next snap point. */
+const clickSlides = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+function setSlide(s, j) {
+  s.dataset.i = j; s.style.setProperty('--i', j);
+  $$('.dots i', s.parentNode).forEach((d, k) => d.classList.toggle('on', k === j));
+}
 function stepSlides(s, dir) {
   if (!s) return; const n = s.children.length, w = s.clientWidth; if (n < 2 || !w) return;
-  const i = Math.round(s.scrollLeft / w), j = (i + dir + n) % n; s.scrollTo({ left: j * w });
+  if (clickSlides()) return setSlide(s, ((+s.dataset.i || 0) + dir + n) % n);
+  const i = Math.round(s.scrollLeft / w), j = (i + dir + n) % n; s.scrollTo({ left: j * w, behavior: 'smooth' });
 }
 let autoT = null, autoEl = null;
 function stopAutoSlide() { clearTimeout(autoT); clearInterval(autoT); autoT = null; autoEl = null; }
