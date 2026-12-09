@@ -223,7 +223,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
 - Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first). Same flow as the live site.
 - Upload: drop, browse, or on mobile “Take a photo” (camera). JPG, PNG, HEIC, WEBP up to 5 MB (live limit). Checked before upload with a clear inline message; nothing is sent until it passes.
-- While matching: the photo shows with a match frame and a soft scan line; result cards show as skeletons. Then “Best matches N” + category chips when results span more than one category, and a “{Category} detected” tag on the photo.
+- While matching: the photo shows with a match frame and a soft scan line; result cards show as skeletons. Then “Best matches N” + category chips when results span more than one category.
 - Results are full product cards in an equal grid (fixed 1:1 photo, 2-line name slot, CTA row pinned to the bottom): price, struck price, name, spec, Add to bag + wishlist. Desktop 3 across with the photo column sticky on the left; tablet 3 across with a photo strip on top; mobile 2 across in a full-height sheet.
 - No horizontal scroll anywhere: every grid column is minmax(0, 1fr) and the panel clips overflow.
 - Search area: a frame on the photo (white wash outside it, no dark scrim). Drag inside to move, drag a corner to resize, drag on the photo to draw a new area; min 16% of the photo, always inside it. Keyboard: arrows move, Shift + arrows resize. Results refresh when the pointer is released. Several pieces found → white dots; tap one to frame it. Mobile: “Adjust area” enlarges the photo for thumb use.
@@ -237,7 +237,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | V01 | Similar designs (from a tile) | Image-search icon on a card: panel opens with that product and 3-up best matches. | openVisual({ product }). POST /visual-search { sku }. | Desktop |
 | V02 | Searching | Match frame with a soft scan line; skeleton cards. | Show within 100 ms; keep the photo visible. | Desktop |
 | V03 | Search by photo (header camera) | Upload state: drop zone, formats + 5 MB, tips, sample photos. | openVisual(). Accept image/*; desktop drag and drop. | Desktop |
-| V04 | Photo results | A sample photo searched: “Earrings detected”, best matches. | Uploaded photo → object URL preview; API returns category + SKUs. | Desktop |
+| V04 | Photo results | A sample photo searched: framed area and best matches. | Uploaded photo → object URL preview; API returns category + SKUs. | Desktop |
 | V05 | Photo too big | A 7.2 MB file is refused before upload with the size and the limit. | Check file.size client-side; never send. | Desktop |
 | V06 | Not a photo | A PDF is refused: “Use JPG, PNG or HEIC.” | Check file.type against image/jpeg/png/webp/heic. | Desktop |
 | V07 | No match | Tips, Try another photo, Ask a Mia expert. | API returns 0 results or low confidence. | Desktop |
@@ -246,7 +246,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | V10 | Tablet | Photo strip on top, 3 matches across. | — | Tablet |
 | V11 | Mobile · similar | Full-height sheet, photo strip, 2 across, equal cards. | — | Mobile |
 | V12 | Mobile · search by photo | Upload photo + Take a photo (camera). | <input type=file accept=image/* capture=environment> | Mobile |
-| V13 | Several pieces in a photo | Earrings detected and framed; white dots mark the necklace and ring. Tap a dot to search that piece. | API returns regions [{x,y,w,h,category}]; the first (most confident) is pre-selected. | Desktop |
+| V13 | Several pieces in a photo | Earrings framed; white dots mark the necklace and ring. Tap a dot to search that piece. | API returns regions [{x,y,w,h,category}]; the first (most confident) is pre-selected. | Desktop |
 | V14 | Area moved and resized | Frame dragged to the top-left and made smaller: results refresh for that area only. | Send crop {x,y,w,h} in % with the image (or crop client-side). Re-search on pointer release, debounced 280 ms. | Desktop |
 | V15 | Mobile · adjust area | Adjust area opens the photo big so the frame is easy to drag with a thumb; Done collapses it. | Small photo strip is not interactive; edit mode enlarges it (touch-action: none on the photo). | Mobile |
 | V16 | Similar designs · area | From a tile, the frame covers the piece; tighten it to focus on one motif. | Same frame on product images; spots only when the API finds more than one piece. | Desktop |

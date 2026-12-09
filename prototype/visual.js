@@ -73,12 +73,10 @@ function vsEmpty() {
 const boxStyle = b => 'left:' + b.x + '%;top:' + b.y + '%;width:' + b.w + '%;height:' + b.h + '%';
 function vsSource(p) {
   const c = sheetCtx, img = c.photo ? c.photo.url : p.imgs[0], busy = c.phase === 'loading', si = vsSpotAt(c.box);
-  const label = si != null ? c.spots[si].cat : (p ? p.cat : 'Area');
-  const tag = c.phase === 'results' ? '<span class="vs-tag">' + ic('auto_awesome', 'xs') + esc(label) + (si != null || p ? ' detected' : ' selected') + '</span>' : '';
   const spots = c.phase !== 'empty' ? (c.spots || []).map((s, i) => i === si ? '' : '<button class="vs-spot" style="left:' + (s.x + s.w / 2) + '%;top:' + (s.y + s.h / 2) + '%" data-vs-spot="' + i + '" aria-label="Search the ' + esc(s.cat.toLowerCase()) + ' in this photo"><span></span></button>').join('') : '';
   const frame = '<div class="vs-frame" style="' + boxStyle(c.box) + '" tabindex="0" role="group" aria-label="Search area. Drag to move, drag a corner to resize. Arrow keys move it; Shift + arrows resize.">' +
     ['nw', 'ne', 'sw', 'se'].map(h => '<i data-h="' + h + '"></i>').join('') + (busy ? '<span class="vs-scan" aria-hidden="true"></span>' : '') + '</div>';
-  return '<aside class="vs-src' + (c.edit ? ' is-edit' : '') + '"><div class="vs-photo' + (busy ? ' is-busy' : '') + '" data-vs-photo><img src="' + img + '" alt="' + (p ? esc(p.name) : 'Your photo') + '" draggable="false">' + frame + spots + tag + '</div>' +
+  return '<aside class="vs-src' + (c.edit ? ' is-edit' : '') + '"><div class="vs-photo' + (busy ? ' is-busy' : '') + '" data-vs-photo><img src="' + img + '" alt="' + (p ? esc(p.name) : 'Your photo') + '" draggable="false">' + frame + spots + '</div>' +
     '<div class="vs-src-i"><p class="vs-src-k">' + (p ? 'This design' : 'Your photo') + '</p><p class="vs-src-n">' + (p ? esc(p.name) : esc(c.photo.name || 'Uploaded photo')) + '</p>' +
     '<p class="vs-hint">' + ic('crop_free', 'xs') + 'Drag the frame or its corners to focus on one piece' + ((c.spots || []).length > 1 ? ', or tap a dot' : '') + '.</p>' +
     '<div class="vs-src-acts"><button class="vs-edit" data-vs-edit>' + ic(c.edit ? 'check' : 'crop', 'xs') + (c.edit ? 'Done' : 'Adjust area') + '</button>' +
