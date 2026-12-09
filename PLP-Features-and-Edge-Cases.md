@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
-**19 modules · 191 scenarios**
+**19 modules · 195 scenarios**
 
 ## Feature inventory
 
@@ -19,7 +19,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | 5 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
 | 6 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
 | 7 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
-| 8 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 12 |
+| 8 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 16 |
 | 9 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 17 |
 | 10 | Frequently bought together | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
 | 11 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
@@ -226,6 +226,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 - While matching: the photo shows with a match frame and a soft scan line; result cards show as skeletons. Then “Best matches N” + category chips when results span more than one category, and a “{Category} detected” tag on the photo.
 - Results are full product cards in an equal grid (fixed 1:1 photo, 2-line name slot, CTA row pinned to the bottom): price, struck price, name, spec, Add to bag + wishlist. Desktop 3 across with the photo column sticky on the left; tablet 3 across with a photo strip on top; mobile 2 across in a full-height sheet.
 - No horizontal scroll anywhere: every grid column is minmax(0, 1fr) and the panel clips overflow.
+- Search area: a frame on the photo (white wash outside it, no dark scrim). Drag inside to move, drag a corner to resize, drag on the photo to draw a new area; min 16% of the photo, always inside it. Keyboard: arrows move, Shift + arrows resize. Results refresh when the pointer is released. Several pieces found → white dots; tap one to frame it. Mobile: “Adjust area” enlarges the photo for thumb use.
 - Change photo / Search with a photo any time; no match → tips + “Try another photo” + Ask a Mia expert; failure → Try again, photo kept. The photo is used only for this search (say so).
 - Track: visual_search_open {entry} · visual_search_upload {size_kb, type} · visual_search_results {n, category} · visual_search_click {sku, position}.
 
@@ -245,6 +246,10 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | V10 | Tablet | Photo strip on top, 3 matches across. | — | Tablet |
 | V11 | Mobile · similar | Full-height sheet, photo strip, 2 across, equal cards. | — | Mobile |
 | V12 | Mobile · search by photo | Upload photo + Take a photo (camera). | <input type=file accept=image/* capture=environment> | Mobile |
+| V13 | Several pieces in a photo | Earrings detected and framed; white dots mark the necklace and ring. Tap a dot to search that piece. | API returns regions [{x,y,w,h,category}]; the first (most confident) is pre-selected. | Desktop |
+| V14 | Area moved and resized | Frame dragged to the top-left and made smaller: results refresh for that area only. | Send crop {x,y,w,h} in % with the image (or crop client-side). Re-search on pointer release, debounced 280 ms. | Desktop |
+| V15 | Mobile · adjust area | Adjust area opens the photo big so the frame is easy to drag with a thumb; Done collapses it. | Small photo strip is not interactive; edit mode enlarges it (touch-action: none on the photo). | Mobile |
+| V16 | Similar designs · area | From a tile, the frame covers the piece; tighten it to focus on one motif. | Same frame on product images; spots only when the API finds more than one piece. | Desktop |
 
 ## 9. Add to bag
 

@@ -937,14 +937,31 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
 .vs-src { position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .vs-photo { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; background: var(--tint); }
 .vs-photo img { width: 100%; height: 100%; object-fit: cover; }
-.vs-frame { position: absolute; inset: 12%; pointer-events: none; }
-.vs-frame i { position: absolute; width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, .95); }
-.vs-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
-.vs-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
-.vs-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
-.vs-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
-.vs-scan { position: absolute; left: 12%; right: 12%; top: 12%; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent); animation: vs-scan 1.6s ease-in-out infinite alternate; }
-@keyframes vs-scan { to { top: 88%; } }
+.vs-photo { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.vs-photo img { pointer-events: none; }
+/* Search area: outside is washed white (no dark scrim), inside stays crisp. Corners are the resize handles. */
+.vs-frame { position: absolute; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .7); cursor: move; outline: none; transition: left .25s var(--ease), top .25s var(--ease), width .25s var(--ease), height .25s var(--ease); }
+.vs-frame.is-drag { transition: none; }
+.vs-frame:focus-visible { box-shadow: 0 0 0 9999px rgba(255, 255, 255, .45), inset 0 0 0 2px var(--p); }
+.vs-frame i { position: absolute; width: 22px; height: 22px; border: 3px solid #fff; filter: drop-shadow(0 0 1px rgba(47, 42, 44, .35)); }
+.vs-frame i::after { content: ""; position: absolute; inset: -12px; }
+.vs-frame i[data-h="nw"] { top: -3px; left: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; cursor: nwse-resize; }
+.vs-frame i[data-h="ne"] { top: -3px; right: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; cursor: nesw-resize; }
+.vs-frame i[data-h="sw"] { bottom: -3px; left: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; cursor: nesw-resize; }
+.vs-frame i[data-h="se"] { bottom: -3px; right: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; cursor: nwse-resize; }
+.vs-scan { position: absolute; left: 6%; right: 6%; top: 6%; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent); animation: vs-scan 1.6s ease-in-out infinite alternate; }
+@keyframes vs-scan { to { top: 94%; } }
+/* Other pieces found in the photo: tap to move the area there */
+.vs-spot { position: absolute; z-index: 2; width: 32px; height: 32px; margin: -16px 0 0 -16px; display: grid; place-items: center; border-radius: 50%; }
+.vs-spot span { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .45); transition: transform .15s var(--ease); }
+.vs-spot:hover span, .vs-spot:focus-visible span { transform: scale(1.25); }
+.vs-photo.is-drag .vs-spot, .vs-photo.is-drag .vs-tag { opacity: 0; }
+.vs-tag { z-index: 2; pointer-events: none; transition: opacity .15s; }
+.vs-hint { margin-top: 8px; display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+.vs-hint .ms { color: var(--ink-3); margin-top: 1px; }
+.vs-src-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vs-src-acts .vs-change { margin-top: 0; }
+.vs-edit { display: none; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-pill); background: var(--fill); font-size: 13.5px; font-weight: 600; }
 .vs-photo.is-busy img { filter: saturate(.85) brightness(.97); }
 .vs-tag { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); background: var(--material); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 12px; font-weight: 600; color: var(--ink); }
 .vs-tag .ms { color: var(--p); }
@@ -998,7 +1015,15 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
   .vs-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .vs-src { position: static; flex-direction: row; align-items: center; gap: 14px; }
   .vs-photo { width: 96px; flex: none; border-radius: var(--r-md); }
-  .vs-frame i { width: 12px; height: 12px; }
+  .vs-frame i { width: 12px; height: 12px; border-width: 2px; }
+  .vs-src:not(.is-edit) .vs-photo { pointer-events: none; }
+  .vs-src:not(.is-edit) .vs-spot { display: none; }
+  .vs-src:not(.is-edit) .vs-hint { display: none; }
+  .vs-edit { display: inline-flex; height: 32px; }
+  /* Adjust mode: photo goes big so the frame is easy to handle with a thumb */
+  .vs-src.is-edit { flex-direction: column; align-items: stretch; }
+  .vs-src.is-edit .vs-photo { width: 100%; max-width: 420px; align-self: center; border-radius: var(--r-lg); }
+  .vs-src.is-edit .vs-frame i { width: 22px; height: 22px; border-width: 3px; }
   .vs-tag { display: none; }
   .vs-src-i { min-width: 0; }
   .vs-change { margin-top: 6px; height: 32px; }
