@@ -1035,3 +1035,18 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
   .vs-state { padding: 24px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .vs-scan { animation: none; top: 50%; } }
+
+/* ---------------- Product names in compact places: fixed width, truncate with … ----------------
+   Card width is set by the card, never by its text. One line + ellipsis in rails and lists; 2 lines where there's room. */
+.rail-mini { gap: 12px; }
+.mini-card { flex: 0 0 var(--mini-w, 140px); width: var(--mini-w, 140px); min-width: 0; max-width: var(--mini-w, 140px); overflow: hidden; }
+.mini-card img { width: 100%; height: auto; aspect-ratio: 1; }
+.mini-card span, .mini-card small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 767px) { .mini-card { --mini-w: 112px; } }
+.sim-grid .mini-card, .vs-samples .mini-card { --mini-w: 100%; }
+.set-item { min-width: 0; }
+.set-item b, .set-item span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.minibag .mb-item > div, .mini-p > div, .atc-bar .t, .store-row .sr-t, .pstore .sr-t { min-width: 0; flex: 1; }
+.minibag .mb-item b, .mini-p b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.toast .msg { min-width: 0; }
+.toast .msg small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }

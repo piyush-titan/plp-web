@@ -399,6 +399,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 **Rules**
 
 - Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).
+- Product names in compact places (Recently viewed, Complete the set, mini-bag, sticky bag bar, toasts, sheets) never set the width: cards have a fixed width (Recently viewed 140 px desktop / 112 px mobile, 12 px gaps) and names truncate with “…” (1 line in rails, 2 lines in lists).
 - Order = priority. Each shows only when eligible. Budget, Recently viewed and Gifting hide once any filter is applied.
 - Each has one job and one primary action. Copy and offers marked “sample” need business sign-off.
 - Track: module_view {id, position} · module_click {id, action}.
