@@ -86,6 +86,7 @@ const TABS = [
     'One CTA slot per card: Add to bag → In bag (solid). Tapping In bag says it’s already there; it never adds a second fine-jewellery piece.',
     'Rings: pick a size first (in-stock sizes only, in MM as on the live site). A missing size becomes a lead, never a dead end.',
     'Coins: stepper, max 10 per order (confirm with business). Gift cards: amount + quantity.',
+    'A shopper’s Add to bag (grid, Frequently bought together, Visual search, size sheet, gift card, Add set) adds the piece AND opens the bag page (bag.html) in a new tab named “mia-bag”, so repeat adds reuse one tab. The tab opens inside the click (no popup blocker), shows “Adding…” for that piece, then the real bag; a failed add shows an error there and Retry stays on the PLP. The PLP tab keeps its state (In bag, Frequently bought together panel, offer progress). Bag changes in either tab sync both ways. Context toggle: “Add to bag opens the bag in a new tab”.',
     'After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with Checkout.',
     'Variant B (agency’s sticky bar) stays until dismissed. Ship A and B as an A/B test and drop B if it doesn’t lift PLP → checkout.',
     'If adding fails, the CTA stays as it was and a warning toast offers Retry.',
@@ -353,7 +354,7 @@ const CASES = [
   { tab: 'fbt', id: 'F01', t: 'Opens under the row', d: 'Earrings added: panel opens below that row with 8 suggestions; notch points at the product.', dev: 'placeFbt(): after the last grid item that starts on the same row.', device: 'd', run: () => { go('all'); const p = results()[1]; addToBag(p, { instant: true }); } },
   { tab: 'fbt', id: 'F02', t: 'Mobile', d: 'Full-width panel under the 2-tile row; swipe the cards. Toast still confirms the add.', dev: 'Arrows hidden on mobile.', device: 'm', run: () => { go('all'); addToBag(results()[1], { instant: true }); } },
   { tab: 'fbt', id: 'F03', t: 'Tablet', d: 'Panel under a 3-tile row.', dev: '', device: 't', run: () => { go('all'); addToBag(results()[1], { instant: true }); } },
-  { tab: 'fbt', id: 'F04', t: 'Added from the panel', d: 'First suggestion added: card turns “In bag”, panel stays open.', dev: 'fbtAfterAdd: product already in the open list → refreshFbt().', device: 'd', run: () => { go('all'); const p = results()[1]; addToBag(p, { instant: true }); setTimeout(() => addToBag(BYID[state.fbtList[0]], { instant: true }), 60); } },
+  { tab: 'fbt', id: 'F04', t: 'Added from the panel', d: 'First suggestion added: its button turns the same solid pink “In bag” as the grid; panel stays open.', dev: 'fbtAfterAdd: product already in the open list → refreshFbt().', device: 'd', run: () => { go('all'); const p = results()[1]; addToBag(p, { instant: true }); setTimeout(() => addToBag(BYID[state.fbtList[0]], { instant: true }), 60); } },
   { tab: 'fbt', id: 'F05', t: 'Last column', d: 'Product in the last column: notch moves to the right, panel still under the row.', dev: '--nx = tile centre − panel left.', device: 'd', run: () => { go('all'); addToBag(results().filter(x => x.kind === 'fine' && x.stock !== 'store' && !needsSize(x))[gridCols() - 1], { instant: true }); } },
   { tab: 'fbt', id: 'F06', t: 'Ring from the panel', d: 'A ring suggestion needs a size first: size sheet opens.', dev: 'fbt-add → onAdd(): same rules as the grid CTA.', device: 'd', run: () => { go('rings'); const r = results().find(x => x.kind === 'fine' && x.stock === 'in'); state.bag[r.id] = 1; fbtAfterAdd(r); const s = BYID[(state.fbtList || []).find(id => needsSize(BYID[id]))]; if (s) setTimeout(() => onAdd(s), 80); } },
   { tab: 'fbt', id: 'F07', t: 'Another product added', d: 'Adding a different product from the grid moves the panel to that product’s row.', dev: 'One panel at a time.', device: 'd', run: () => { go('all'); addToBag(results()[0], { instant: true }); setTimeout(() => addToBag(results()[7], { instant: true }), 80); } },
@@ -410,8 +411,8 @@ const CASES = [
 ]);
 
 /* ---------------- Explorer bridge ---------------- */
-const TOGGLES = [['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['ctaLight', 'CTA test: light pink Add to bag'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)']];
-function toggles() { return { loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', ctaLight: !!state.ctaLight, smartChips: state.smartChips !== false, returningOn: !!state.returningOn }; }
+const TOGGLES = [['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['ctaLight', 'CTA test: light pink Add to bag'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)'], ['bagTab', 'Add to bag opens the bag in a new tab']];
+function toggles() { return { loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', ctaLight: !!state.ctaLight, smartChips: state.smartChips !== false, returningOn: !!state.returningOn, bagTab: !!state.bagTab }; }
 function setToggle(k, v) {
   if (k === 'returningOn') { const s = state.scen; fresh(['variant', 'ctaLight', 'smartChips', 'loggedIn', 'loc']); state.returningOn = v; state.recent = v ? RECENT_SAMPLE() : []; state.wish.clear(); persoSeed(v); state.scen = s; render(); return; }
   if (k === 'loc') state.loc = v ? LOC_DEFAULT : null;
@@ -430,7 +431,7 @@ function announce() {
 function cleanSlate() { closeOverlay(); hideMinibag(); hideAtcBar(); hideToast(); clearTimeout(reloadT); }
 function runCase(id) {
   const c = CASES.find(x => x.id === id); if (!c) return;
-  cleanSlate(); fresh(['variant', 'ctaLight', 'smartChips', 'returningOn']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
+  cleanSlate(); fresh(['variant', 'ctaLight', 'smartChips', 'returningOn', 'bagTab']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
 }
 function hardReset() { cleanSlate(); try { sessionStorage.clear(); } catch (e) { } fresh(); syncCtaStyle(); scrollTo(0, 0); render(); post({ type: 'state', toggles: toggles() }); }
 addEventListener('message', e => {

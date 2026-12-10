@@ -104,6 +104,11 @@ const nearStores = () => state.loc ? STORES.filter(s => kmOf(s) <= NEAR_KM).sort
 function kmLabel(s) { const k = kmOf(s); return k < 300 ? (k < 10 ? k.toFixed(1) : Math.round(k)) + ' km' : s.city; }
 const storeShort = s => s.name.replace('Mia · ', '');
 
+/* ---------------- Bag storage (shared by the PLP tab and the bag tab, kept in sync via the storage event) ---------------- */
+const BAG_KEY = 'mia-bag', BAG_PENDING = 'mia-bag-pending', BAG_ERROR = 'mia-bag-error';
+function saveBag() { try { const v = JSON.stringify({ bag: state.bag, size: state.bagSize, amt: state.giftAmt || null }); if (localStorage.getItem(BAG_KEY) !== v) localStorage.setItem(BAG_KEY, v); } catch (e) { } }
+function loadBag() { try { const v = JSON.parse(localStorage.getItem(BAG_KEY) || 'null'); if (v) return { bag: v.bag || {}, size: v.size || {}, amt: v.amt || null }; } catch (e) { } return { bag: {}, size: {}, amt: null }; }
+
 /* ---------------- State ---------------- */
 let state;
 const emptyF = () => ({ type: new Set(), cat: new Set(), shopFor: new Set(), karat: new Set(), metal: new Set(), style: new Set(), clarity: new Set(), colour: new Set(), rsize: new Set(), weight: new Set(), price: null, storeOnly: false, inStock: false, onOffer: false });
@@ -117,7 +122,7 @@ function fresh(keep) {
     loggedIn: true, loc: LOC_DEFAULT, slow: false, error: false, moreFail: false, atcFail: false, storeApiFail: false, variant: 'a',
     store: null, storeLoading: false, storeError: false, storesLoaded: false, recentStores: ['s02'], storeLeads: {}, contact: null, checked: {},
     forceModule: null, railOpen: new Set(), railClosed: new Set(), railMore: new Set(), priceErr: null,
-    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, fbt: null, fbtList: null, smartChips: true
+    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, bagTab: true, fbt: null, fbtList: null, smartChips: true
   };
   (keep || []).forEach(k => { if (k in prev) state[k] = prev[k]; });
   state.recent = state.returningOn ? RECENT_SAMPLE() : [];

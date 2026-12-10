@@ -160,7 +160,7 @@ function pageLinks(pages) {
 function render(opts) {
   renderTop();
   renderCats(); renderHead(); renderToolbar(); renderApplied(); renderRail(); renderGrid(opts); renderPill(); renderCounts();
-  if (!opts || !opts.skeleton) syncUrl();
+  if (!opts || !opts.skeleton) { syncUrl(); saveBag(); }
   if (window.post) post({ type: 'state', toggles: toggles() });
 }
 function renderTop() {

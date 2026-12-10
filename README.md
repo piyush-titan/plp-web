@@ -4,6 +4,7 @@ Prototype of the revamped product listing page (desktop, laptop, tablet, mobile)
 
 - **Explorer** (`prototype/index.html`, the site root on Netlify): pick a module from the pill tabs, switch device, toggle context (logged in, slow network, API failures…), open any edge case with its dev notes. **Reset** clears everything; **Copy link** shares the exact state.
 - **Site only** (`prototype/site.html`): the responsive PLP on its own.
+- **Bag** (`prototype/bag.html`): opens in a new tab after Add to bag (items, making-charges offer, payment details); stays in sync with the PLP tab.
 - **Section breakers** (`prototype/breakers.html`): every section breaker and eSpot size rendered at real device widths, the placement rules, a sizes × columns table, a live simulator and the CMS config schema. Placement engine: `prototype/layout.js`.
 
 No build step: plain HTML, CSS and JS. To run locally:

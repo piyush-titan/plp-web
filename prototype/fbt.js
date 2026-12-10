@@ -37,12 +37,12 @@ function fbtFor(p) {
     })
     .filter(o => o.s >= 4).sort((a, b) => b.s - a.s || ALL.indexOf(a.x) - ALL.indexOf(b.x)).slice(0, FBT_MAX).map(o => o.x);
 }
+/* Card = a compact PLP tile: same ribbon, name/spec/price order, and the SAME Add to bag · In bag · wishlist controls
+   (ctaHTML / wishHTML), so states, colours and behaviour match the grid exactly. */
 function fbtCard(x) {
-  const inBag = !!state.bag[x.id], was = wasOf(x);
-  return '<li class="fbt-card"><button class="fbt-img" data-act="pdp" data-id="' + x.id + '" aria-label="' + esc(x.name) + '"><img src="' + x.imgs[0] + '" alt="" loading="lazy" decoding="async"></button>' +
-    '<div class="fbt-i"><p class="fbt-price"><b>' + inr(priceOf(x)) + '</b>' + (was ? '<s>' + inr(was) + '</s>' : '') + '</p><p class="fbt-name">' + esc(x.name) + '</p><p class="fbt-spec">' + esc(specOf(x)) + '</p>' +
-    (x.offer ? '<p class="fbt-off">' + (x.offer.type === 'flat' ? x.offer.pct + '% off' : x.offer.pct + '% off making charges') + '</p>' : '') + '</div>' +
-    (inBag ? '<button class="fbt-add is-done" data-act="bag">' + ic('check', 'sm') + 'In bag</button>' : '<button class="fbt-add" data-act="fbt-add" data-id="' + x.id + '">' + ic('shopping_bag', 'sm') + 'Add</button>') + '</li>';
+  return '<li class="fbt-card" data-fbt="' + x.id + '"><button class="fbt-img" data-act="pdp" data-id="' + x.id + '" aria-label="' + esc(x.name) + '">' + ribbonOf(x) + '<img src="' + x.imgs[0] + '" alt="" loading="lazy" decoding="async"></button>' +
+    '<div class="fbt-i"><p class="fbt-name">' + esc(x.name) + '</p><p class="fbt-spec">' + esc(specOf(x)) + '</p>' + priceHTML(x) + '</div>' +
+    '<div class="cta-row">' + ctaHTML(x) + wishHTML(x) + '</div></li>';
 }
 function fbtHTML(p, list) {
   return '<section class="full fbt" id="fbt" aria-label="Frequently bought together with ' + esc(p.name) + '">' +

@@ -4,7 +4,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 **How to open any scenario:** open the explorer (site root), then either pick **Module → Scenario** in the bar at the top, search all scenarios by keyword, or click a module tab and a case. Each case loads that exact state on the right device; **Copy link** shares it.
 
-Section breaker layout, sizes and a placement simulator: `breakers.html`.
+Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page opened after Add to bag: `bag.html`.
 
 **21 modules · 213 scenarios**
 
@@ -261,6 +261,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 - One CTA slot per card: Add to bag → In bag (solid). Tapping In bag says it’s already there; it never adds a second fine-jewellery piece.
 - Rings: pick a size first (in-stock sizes only, in MM as on the live site). A missing size becomes a lead, never a dead end.
 - Coins: stepper, max 10 per order (confirm with business). Gift cards: amount + quantity.
+- A shopper’s Add to bag (grid, Frequently bought together, Visual search, size sheet, gift card, Add set) adds the piece AND opens the bag page (bag.html) in a new tab named “mia-bag”, so repeat adds reuse one tab. The tab opens inside the click (no popup blocker), shows “Adding…” for that piece, then the real bag; a failed add shows an error there and Retry stays on the PLP. The PLP tab keeps its state (In bag, Frequently bought together panel, offer progress). Bag changes in either tab sync both ways. Context toggle: “Add to bag opens the bag in a new tab”.
 - After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with Checkout.
 - Variant B (agency’s sticky bar) stays until dismissed. Ship A and B as an A/B test and drop B if it doesn’t lift PLP → checkout.
 - If adding fails, the CTA stays as it was and a warning toast offers Retry.
@@ -307,7 +308,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | F01 | Opens under the row | Earrings added: panel opens below that row with 8 suggestions; notch points at the product. | placeFbt(): after the last grid item that starts on the same row. | Desktop |
 | F02 | Mobile | Full-width panel under the 2-tile row; swipe the cards. Toast still confirms the add. | Arrows hidden on mobile. | Mobile |
 | F03 | Tablet | Panel under a 3-tile row. | — | Tablet |
-| F04 | Added from the panel | First suggestion added: card turns “In bag”, panel stays open. | fbtAfterAdd: product already in the open list → refreshFbt(). | Desktop |
+| F04 | Added from the panel | First suggestion added: its button turns the same solid pink “In bag” as the grid; panel stays open. | fbtAfterAdd: product already in the open list → refreshFbt(). | Desktop |
 | F05 | Last column | Product in the last column: notch moves to the right, panel still under the row. | --nx = tile centre − panel left. | Desktop |
 | F06 | Ring from the panel | A ring suggestion needs a size first: size sheet opens. | fbt-add → onAdd(): same rules as the grid CTA. | Desktop |
 | F07 | Another product added | Adding a different product from the grid moves the panel to that product’s row. | One panel at a time. | Desktop |

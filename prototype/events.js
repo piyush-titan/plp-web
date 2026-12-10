@@ -97,7 +97,7 @@ document.addEventListener('click', e => {
     case 'more-retry': state.moreFail = false; loadMore(); break;
     case 'page': goPage(+d.p); break;
     case 'top': scrollTo({ top: 0, behavior: 'smooth' }); break;
-    case 'add': if (p) onAdd(p, el); break;
+    case 'add': if (p) onAdd(p, el, true); break;
     case 'inc': if (state.bag[p.id] >= MAX_MULTI) return toast('That’s the maximum of ' + MAX_MULTI + ' per order', { tone: 'warning' }); state.bag[p.id]++; refreshTile(p.id); bumpBag(); if (state.bag[p.id] >= MAX_MULTI) toast('That’s the maximum of ' + MAX_MULTI + ' per order', { tone: 'warning' }); break;
     case 'dec': state.bag[p.id]--; if (!state.bag[p.id]) { delete state.bag[p.id]; toast('Removed from bag', { tone: 'danger', icon: 'remove_shopping_cart', action: 'Undo', fn: () => { state.bag[p.id] = 1; refreshTile(p.id); } }); } refreshTile(p.id); break;
     case 'wish': if (p) toggleWish(p); break;
@@ -110,11 +110,10 @@ document.addEventListener('click', e => {
     case 'resume-hide': state.persoDismissed = true; renderGrid(); toast('Okay, we won’t show that again this visit'); break;
     case 'insize-all': state.scen = 'rings'; state.f = emptyF(); state.f.rsize.add(state.perso.ringSize); state.page = 1; scrollTo(0, 0); render(); break;
     case 'newsince-all': state.sort = 'new'; applyAndReload(); break;
-    case 'fbt-add': if (p) onAdd(p, el); break;
     case 'fbt-close': closeFbt(); break;
     case 'fbt-scroll': { const r = $('#fbt .fbt-row'); r.scrollBy({ left: r.clientWidth * 0.8 * +d.dir, behavior: 'smooth' }); break; }
     case 'slide': stopAutoSlide(); stepSlides(el.closest('.media').querySelector('.slides'), +el.dataset.dir); break;
-    case 'size-add': { const c = sheetCtx, pp = BYID[c.id]; closeOverlay(); addToBag(pp, { size: c.size, instant: true }); break; }
+    case 'size-add': { const c = sheetCtx, pp = BYID[c.id]; closeOverlay(); addToBag(pp, { size: c.size, instant: true, user: true }); break; }
     case 'size-lead': sheetCtx.mode = 'lead'; drawSize(); break;
     case 'size-back': sheetCtx.mode = 'pick'; drawSize(); break;
     case 'size-lead-submit': {
@@ -123,12 +122,12 @@ document.addEventListener('click', e => {
       if (L.errs.size || L.errs.name || L.errs.phone) { drawSize(); return; }
       state.sizeLeads[sheetCtx.id] = L.size; sheetCtx.mode = 'done'; drawSize(); break;
     }
-    case 'gift-add': { const c = sheetCtx, amount = c.custom ? Number(String(c.custom).replace(/\D/g, '')) : c.amt, gp = BYID[c.id]; closeOverlay(); addToBag(gp, { qty: c.qty, amt: amount, instant: true }); break; }
-    case 'bag': hideMinibag(); toast('Opens your bag'); break;
+    case 'gift-add': { const c = sheetCtx, amount = c.custom ? Number(String(c.custom).replace(/\D/g, '')) : c.amt, gp = BYID[c.id]; closeOverlay(); addToBag(gp, { qty: c.qty, amt: amount, instant: true, user: true }); break; }
+    case 'bag': hideMinibag(); openBagTab(); break;
     case 'checkout': hideMinibag(); toast('Opens checkout'); break;
     case 'mb-close': hideMinibag(); break;
     case 'atc-close': state.atcBarOff = true; hideAtcBar(); break;
-    case 'add-set': { const pr = setPair(); pr.forEach(x => { if (!state.bag[x.id]) state.bag[x.id] = 1; }); afterAdd(pr[1], 'Set of 2'); break; }
+    case 'add-set': { const pr = setPair(); pr.forEach(x => { if (!state.bag[x.id]) state.bag[x.id] = 1; }); if (state.bagTab) openBagTab(); afterAdd(pr[1], 'Set of 2'); break; }
     case 'gift-go': if (d.k === 'band') { const b = bandById(d.v); state.f.price = { min: b.min, max: b.max }; } else state.f[d.k].add(d.v); applyAndReload(); break;
     case 'store-search': openStoreSearch(); break;
     case 'store-q': setStoreQuery(d.q, true); break;
@@ -285,3 +284,6 @@ document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <
 
 /* Mobile pill steps aside once the footer is on screen, so it never covers footer links */
 if (window.IntersectionObserver) new IntersectionObserver(es => es.forEach(x => $('#pill').classList.toggle('at-foot', x.isIntersecting)), { rootMargin: '0px 0px -40px 0px' }).observe($('.ft'));
+
+/* Bag changed in the bag tab (quantity / remove): mirror it here. */
+addEventListener('storage', e => { if (e.key !== BAG_KEY) return; const b = loadBag(); state.bag = b.bag; state.bagSize = b.size; state.giftAmt = b.amt; render(); });

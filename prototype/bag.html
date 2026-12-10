@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bag · Mia by Tanishq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="bagpg">
+<!-- Bag page opened in a new tab after Add to bag on the PLP (same structure as the live /cart: items · offer · payment details).
+     Bag is shared with the PLP tab through localStorage key "mia-bag" and kept in sync both ways (storage event). -->
+<header class="bg-hdr"><div class="bg-hdr-in">
+  <a href="site.html" class="bg-logo" aria-label="Mia by Tanishq, continue shopping"><img src="assets/logo.png" alt="Mia by Tanishq"></a>
+  <ol class="bg-steps" aria-label="Checkout steps"><li class="is-on">Bag</li><li>Order details</li><li>Payment</li></ol>
+  <a href="site.html" class="bg-back" data-back>Continue shopping</a>
+</div></header>
+<main class="bg-main" id="bag" aria-live="polite"></main>
+<div class="toast-wrap" id="toast" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="facets.js"></script>
+<script src="stores.js"></script>
+<script src="core.js"></script>
+<script src="offer.js"></script>
+<script src="perso.js"></script>
+<script src="bag.js"></script>
+</body>
+</html>

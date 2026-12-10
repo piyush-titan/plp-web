@@ -150,16 +150,19 @@ function addToBag(p, o) {
   o = o || {};
   const btn = o.btn;
   if (btn) btn.classList.add('busy');
+  if (o.user && state.bagTab) openBagTab(p.id);
   later(() => {
     if (btn) btn.classList.remove('busy');
-    if (state.atcFail) { toast('Couldn’t add to bag', { tone: 'warning', sub: 'Check your connection and try again.', action: 'Retry', fn: () => { state.atcFail = false; addToBag(p, o); } }); return; }
+    if (state.atcFail) { if (o.user) try { localStorage.removeItem(BAG_PENDING); localStorage.setItem(BAG_ERROR, JSON.stringify({ id: p.id, at: Date.now() })); } catch (e) { } toast('Couldn’t add to bag', { tone: 'warning', sub: 'Check your connection and try again.', action: 'Retry', fn: () => { state.atcFail = false; addToBag(p, o); } }); return; }
     state.bag[p.id] = (state.bag[p.id] || 0) + (o.qty || 1);
     if (o.size) state.bagSize[p.id] = o.size;
     if (o.amt) state.giftAmt = o.amt;
+    try { localStorage.removeItem(BAG_PENDING); } catch (e) { }
     afterAdd(p, o.size ? 'Size ' + o.size : null);
   }, o.instant ? 0 : 450);
 }
 function afterAdd(p, sub) {
+  saveBag();
   state.lastAdded = { id: p.id, sub };
   refreshTile(p.id); bumpBag(); refreshModule('offer'); refreshModule('set');
   fbtAfterAdd(p);
@@ -191,12 +194,19 @@ function showAtcBar() {
 }
 function hideAtcBar() { $('#atc-bar').hidden = true; renderPill(); }
 
-function onAdd(p, btn) {
+/* user = a real click (needed to open a tab without the popup blocker). Explorer cases call without it. */
+function onAdd(p, btn, user) {
   if (p.kind === 'giftcard') return openGift(p);
-  if (state.bag[p.id] && p.kind !== 'coin') return toast('Already in your bag', { tone: 'warning', action: 'View bag', fn: () => toast('Opens your bag') });
+  if (state.bag[p.id] && p.kind !== 'coin') return toast('Already in your bag', { tone: 'warning', action: 'View bag', fn: () => openBagTab() });
   if (needsSize(p)) return openSize(p);
   if (p.kind === 'coin') { if ((state.bag[p.id] || 0) >= MAX_MULTI) return toast('That’s the maximum of ' + MAX_MULTI + ' per order', { tone: 'warning' }); }
-  addToBag(p, { btn });
+  addToBag(p, { btn, user });
+}
+/* After a user's Add to bag: open (or reuse) ONE bag tab named "mia-bag", synchronously in the click so it isn't blocked.
+   It shows “Adding…” until the add lands, then updates live from localStorage. */
+function openBagTab(pendingId) {
+  try { if (pendingId) localStorage.setItem(BAG_PENDING, JSON.stringify({ id: pendingId, at: Date.now() })); localStorage.removeItem(BAG_ERROR); } catch (e) { }
+  saveBag(); window.open('bag.html', 'mia-bag');
 }
 function toggleWish(p) {
   if (!state.loggedIn) return openLogin(p.id);
