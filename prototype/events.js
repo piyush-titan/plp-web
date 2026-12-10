@@ -104,6 +104,12 @@ document.addEventListener('click', e => {
     case 'login': { const pid = sheetCtx.pending; state.loggedIn = true; closeOverlay(); if (pid) { state.wish.add(pid); refreshTile(pid); toast('Logged in and saved', { tone: 'success', icon: 'heart' }); } post({ type: 'state', toggles: toggles() }); break; }
     case 'similar': if (p) openSimilar(p); break;
     case 'visual': openVisual(); break;
+    case 'offer-info': openOfferInfo(); break;
+    case 'offer-shop': closeOverlay(); state.f = emptyF(); state.f.onOffer = true; applyAndReload(); break;
+    case 'resume-apply': state.f = lfToF(lastFilters()); applyAndReload(); break;
+    case 'resume-hide': state.persoDismissed = true; renderGrid(); toast('Okay, we won’t show that again this visit'); break;
+    case 'insize-all': state.scen = 'rings'; state.f = emptyF(); state.f.rsize.add(state.perso.ringSize); state.page = 1; scrollTo(0, 0); render(); break;
+    case 'newsince-all': state.sort = 'new'; applyAndReload(); break;
     case 'fbt-add': if (p) onAdd(p, el); break;
     case 'fbt-close': closeFbt(); break;
     case 'fbt-scroll': { const r = $('#fbt .fbt-row'); r.scrollBy({ left: r.clientWidth * 0.8 * +d.dir, behavior: 'smooth' }); break; }

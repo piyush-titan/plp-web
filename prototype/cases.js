@@ -106,7 +106,7 @@ const TABS = [
     'Wishlist is the shortlist tool (compare was dropped: no evidence it works for jewellery).',
     'Track: wishlist_add / wishlist_remove {sku, list, logged_in}.'] },
   { id: 'store', label: 'Omni · shop by store', rules: [
-    'Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header.',
+    'Entry points: the “Shop by store” control beside the title, and Stores in the header.',
     'Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.',
     'Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.',
     'Filters still work inside a store; counts become the store’s counts.',
@@ -121,9 +121,25 @@ const TABS = [
   { id: 'mods', label: 'Section breakers', rules: [
     'Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).',
     'Product names in compact places (Recently viewed, Complete the set, mini-bag, sticky bag bar, toasts, sheets) never set the width: cards have a fixed width (Recently viewed 140 px desktop / 112 px mobile, 12 px gaps) and names truncate with “…” (1 line in rails, 2 lines in lists).',
-    'Order = priority. Each shows only when eligible. Budget, Recently viewed and Gifting hide once any filter is applied.',
-    'Each has one job and one primary action. Copy and offers marked “sample” need business sign-off.',
+    'Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.',
+    'Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.',
+    'Each has one job and one primary action. All copy is customer-facing (no internal notes on screen); offer terms need business/legal sign-off.',
     'Track: module_view {id, position} · module_click {id, action}.'] },
+  { id: 'offer', label: 'Offer · making charges', rules: [
+    'Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off. Only eligible designs count; quantity counts.',
+    'Tiles: “On offer” ribbon (top priority) + “Buy 2, get 100% off making” line that opens How it works. No price change on the tile (applied in the bag).',
+    'S09 breaker: state headline, saving in green, a progress bar and one slot per tier that fills with the bag’s offer pieces. Actions: Shop offer designs (filters to On offer) and How it works (tier table + terms).',
+    'Once an offer design is in the bag, S09 jumps to the first breaker slot. After Add to bag: progress line in the mini-bag (desktop) or toast (mobile).',
+    'Empty bag copy says “Add an offer design…” (the live cart says “Add 1 more item” at 0, a copy bug to fix there too).',
+    'Production: eligibility, tiers and making charges from the promotion engine / price breakup. Making charges in the prototype are a sample 14% of price.',
+    'Track: offer_view · offer_progress {items, tier} · offer_shop_click · offer_info_open.'] },
+  { id: 'perso', label: 'Personalisation', rules: [
+    'Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit. No new data collection.',
+    'S11 Pick up where you left off · S12 Wishlist nudges (now on offer / price dropped / only 1 left) · S13 Picked for you (top viewed category, karat, typical price) · S14 In your ring size · S15 New since your last visit.',
+    'Order by priority: offer in bag 1 · S11 5 · S12 10 · S13 15 · S14 20 · S15 25 · Recently viewed 30 · offer 35 · budget 40 · set 45 · exchange 50 · gifting 55 · expert 70. Each shows only when eligible; the next one takes the slot.',
+    'Copy speaks to the shopper (“you viewed”, “you saved”), never exposes internals. Each has a way out (Not now) or is passive; never more than one personalised breaker in a row.',
+    'Privacy: everything stays on Mia (profile / local storage); a new shopper sees only generic breakers.',
+    'Track: module_view {id, signal} · module_click {id, action} · perso_dismiss {id}.'] },
   { id: 'merch', label: 'eSpots & trust strip', rules: [
     'Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1). Height is capped by the viewport so the first product row is always fully visible. Hidden in store mode. Content from the CMS.',
     'Grid eSpots: placed BEFORE a product index with a tile footprint per breakpoint (1×1, 2×1, 2×2 … 4×2) or a full-row banner. They never count as products and never change what ?page=N contains.',
@@ -247,7 +263,7 @@ const CASES = [
   { tab: 'wish', id: 'W03', t: 'Logged out', d: 'Log in to save; the tapped piece is saved after login.', dev: 'Keep the pending sku through the login redirect.', run: () => { state.loggedIn = false; go('all'); openLogin(results()[0].id); } },
   { tab: 'wish', id: 'W04', t: 'Several saved', d: 'Hearts filled on each saved card; header icon unchanged, as live.', dev: 'Header matches the live site, which shows no wishlist count.', run: () => { results().slice(0, 4); ALL.filter(SCEN.all.base).slice(0, 3).forEach(p => state.wish.add(p.id)); go('all'); } },
   /* Shop by store */
-  { tab: 'store', id: 'O01', t: 'Entry points', d: '“Shop by store” beside the title and the S01 module in the grid.', dev: '', run: () => { go('all'); at('#store-ctx'); } },
+  { tab: 'store', id: 'O01', t: 'Entry points', d: '“Shop by store” beside the title and Stores in the header.', dev: '', run: () => { go('all'); at('#store-ctx'); } },
   { tab: 'store', id: 'O02', t: 'Store search · loading', d: 'Skeleton rows while GET /stores loads.', dev: 'Cache the store master for the session.', run: () => { go('all'); openStoreSearch('', { hold: true }); } },
   { tab: 'store', id: 'O03', t: 'Store search', d: 'Recent + near you.', dev: '', run: () => { state.storesLoaded = true; go('all'); openStoreSearch(); } },
   { tab: 'store', id: 'O04', t: 'No location', d: '“Use my current location” first.', dev: 'Ask for geolocation only on tap.', run: () => { state.storesLoaded = true; state.loc = null; go('all'); openStoreSearch(); } },
@@ -279,10 +295,29 @@ const CASES = [
   { tab: 'pstore', id: 'P14', t: 'Tiles after checking', d: '“In 3 stores near you” is cached on the tile.', dev: 'Cache results per sku for the session.', run: () => { CONTACT(); ALL.filter(SCEN.all.base).slice(0, 4).forEach(p => { state.checked[p.id] = { near: storesWith(p, true), far: storesWith(p, false) }; }); go('all'); } },
   { tab: 'pstore', id: 'P15', t: 'Visit booked on tile', d: 'Green line names the store.', dev: '', run: () => { const p = ALL.filter(SCEN.all.base)[0]; state.storeLeads[p.id] = 's01'; go('all'); } },
   /* Section breakers */
-].concat(MODULES.map((m, i) => ({ tab: 'mods', id: m.code, t: m.name, d: 'Goal: ' + m.goal + '. Forced into the first slot (after row 2).', dev: 'Eligibility: ' + {
-  store: 'category has fine jewellery. In store mode it becomes “Book a visit”.', budget: 'no price filter and the category has a price spread. Hidden when filtered.', set: 'a matching pair exists in the catalogue; not in store mode.', plans: 'a result is ₹20K or more. Copy is sample; confirm the Mia plans terms.', exchange: 'category has gold.', expert: 'always.', recent: 'at least 2 recently viewed; not in store mode. Hidden when filtered.', gift: 'not Coins or Gift Cards. Hidden when filtered.', offer: 'an active spend-more offer exists. Threshold and reward are sample.', promise: 'always. Copy needs legal sign-off.'
-}[m.id], run: () => { state.forceModule = m.id; if (m.id === 'offer') { const a = ALL.find(p => p.kind === 'fine' && p.stock !== 'store' && p.price > 20000 && p.price < 40000); state.bag[a.id] = 1; } go('all'); at('#grid [data-mod="' + m.id + '"]', { quiet: true, top: 160 }); } }))).concat([
-  { tab: 'mods', id: 'S11', t: 'Filtered: fewer modules', d: 'With a filter on, Budget, Recently viewed and Gifting step aside.', dev: '', run: () => { state.f.karat.add('14'); go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+].concat(MODULES.map((m, i) => ({ tab: PERSO_MODULES.indexOf(m) > -1 ? 'perso' : 'mods', id: m.code, t: m.name, d: 'Goal: ' + m.goal + '. Forced into the first slot (row 2).', dev: 'Eligibility: ' + {
+  budget: 'no price filter and the category has a price spread. Hidden when filtered.', set: 'a matching pair exists in the catalogue; not in store mode.', exchange: 'category has gold.', expert: 'always (lowest priority).', recent: 'at least 2 recently viewed; not in store mode. Hidden when filtered.', gift: 'not Coins or Gift Cards. Hidden when filtered.', offer: 'the listing has offer designs. Jumps to the first slot once an offer design is in the bag.',
+  resume: 'returning shopper with saved filters for THIS listing that still return designs; not dismissed this visit. Hidden when filtered.', wishnews: 'logged in and a saved piece is now on offer, dropped in price or down to 1 left. Max 3, in that order.', picked: '3+ viewed products → most-viewed category, then karat, then nearest typical price; excludes viewed and in-bag. Hidden when filtered.', insize: 'a ring size is known (last size picked) on All Jewellery or Rings and no size filter is on; 3+ rings in stock in that size.', newsince: 'returning shopper (last visit known) and 2+ New designs since then, in their top category when possible. Hidden when filtered.'
+}[m.id], run: () => { state.forceModule = m.id; if (m.id === 'offer') { const a = ALL.find(p => isOfferItem(p) && !needsSize(p)); state.bag[a.id] = 1; } go(m.id === 'insize' ? 'rings' : 'all'); at('#grid [data-mod="' + m.id + '"]', { quiet: true, top: 160 }); } }))).concat([
+  { tab: 'mods', id: 'S20', t: 'Filtered: fewer modules', d: 'With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside.', dev: '', run: () => { state.f.karat.add('14'); go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+  /* Offer · making charges */
+  { tab: 'offer', id: 'T01', t: 'Tiles: On offer', d: 'Eligible designs carry an “On offer” ribbon and a “Buy 2, get 100% off making” line (opens How it works).', dev: 'OFFER.eligible (promotion engine). Ribbon priority: On offer first.', run: () => go('earrings') },
+  { tab: 'offer', id: 'T02', t: 'Breaker · nothing yet', d: '“Buy 1, get 50% off making charges. Buy 2, pay none.” Empty slots, Shop offer designs.', dev: 'offerCount() = 0. Copy fixes the live cart’s “Add 1 more item” wording for an empty bag.', run: () => { state.forceModule = 'offer'; go('all'); at('#grid [data-mod="offer"]', { quiet: true, top: 160 }); } },
+  { tab: 'offer', id: 'T03', t: 'Breaker · 1 in bag (50%)', d: 'First slot filled with the piece; saving shown; nudge to add one more.', dev: 'Breaker moves to the first slot once an offer design is in the bag (prio 1).', run: () => { const a = ALL.find(p => isOfferItem(p) && !needsSize(p)); state.bag[a.id] = 1; go('all'); at('#grid [data-mod="offer"]', { quiet: true, top: 160 }); } },
+  { tab: 'offer', id: 'T04', t: 'Breaker · 2 in bag (100%)', d: 'Both slots filled; “100% off making charges unlocked” and the saving.', dev: '2+ items, quantity counts.', run: () => { ALL.filter(p => isOfferItem(p) && !needsSize(p)).slice(0, 2).forEach(p => { state.bag[p.id] = 1; }); go('all'); at('#grid [data-mod="offer"]', { quiet: true, top: 160 }); } },
+  { tab: 'offer', id: 'T05', t: 'Added: mini-bag progress', d: 'Adding an offer design shows the offer progress inside the mini-bag.', dev: 'Desktop mini-bag line; mobile toast sub-line.', device: 'd', run: () => { go('all'); addToBag(ALL.find(p => isOfferItem(p) && !needsSize(p)), { instant: true }); } },
+  { tab: 'offer', id: 'T06', t: 'Added: mobile toast', d: 'Toast sub-line: “50% off making charges unlocked · add 1 more for 100% off”.', dev: '', device: 'm', run: () => { go('all'); addToBag(ALL.find(p => isOfferItem(p) && !needsSize(p)), { instant: true }); } },
+  { tab: 'offer', id: 'T07', t: 'How it works', d: 'Sheet with status, tier table (1 → 50%, 2+ → 100%) and terms.', dev: 'Terms are sample; legal to confirm.', run: () => { const a = ALL.find(p => isOfferItem(p) && !needsSize(p)); state.bag[a.id] = 1; go('all'); openOfferInfo(); } },
+  { tab: 'offer', id: 'T08', t: 'Shop offer designs', d: 'Filters the listing to offer designs; “On offer” chip in the applied row, URL ?onoffer=1.', dev: 'Same refinement as the live “Best Sellers: On offer” value.', run: () => { state.f.onOffer = true; go('all'); } },
+  { tab: 'offer', id: 'T09', t: 'Not eligible added', d: 'Silver piece added: no offer line, breaker unchanged.', dev: 'Only eligible items count (live: “Cart Value for Discount Applicable Products”).', device: 'd', run: () => { go('all'); addToBag(ALL.find(p => p.kind === 'fine' && p.metal === 'Silver' && p.stock !== 'store'), { instant: true }); } },
+  /* Personalisation */
+  { tab: 'perso', id: 'Z01', t: 'Returning shopper (default)', d: 'Pick up where you left off at row 2, then wishlist nudges, picked for you, new since last visit.', dev: 'Order by prio: offer-in-bag 1 · resume 5 · wishlist 10 · picked 15 · size 20 · new 25 · recent 30 · offer 35 · budget 40 …', run: () => { go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+  { tab: 'perso', id: 'Z02', t: 'New shopper', d: 'No history: only generic breakers (budget, set, offer, exchange, gifting, expert).', dev: 'Toggle “Returning shopper” off in Context.', run: () => { state.returningOn = false; state.recent = []; persoSeed(false); state.wish.clear(); go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+  { tab: 'perso', id: 'Z03', t: 'Resume applied', d: 'One tap re-applies last visit’s filters; the breaker disappears (filters on).', dev: 'Write the same refinements and URL as the rail.', run: () => { go('all'); state.f = lfToF(lastFilters()); go('all'); } },
+  { tab: 'perso', id: 'Z04', t: 'Resume dismissed', d: '“Not now” hides it for this visit; the next breaker moves up.', dev: 'Session flag; never show twice in a visit.', run: () => { state.persoDismissed = true; go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+  { tab: 'perso', id: 'Z05', t: 'Wishlist nudge · logged out', d: 'Not shown: wishlist needs login.', dev: '', run: () => { state.loggedIn = false; state.forceModule = 'wishnews'; go('all'); } },
+  { tab: 'perso', id: 'Z06', t: 'Ring size · all rings', d: '“See all rings in my size” opens Rings filtered to that size.', dev: 'rsize refinement; a ring matches if that size is in stock.', run: () => { state.scen = 'rings'; state.f.rsize.add(state.perso.ringSize); go('rings'); } },
+  { tab: 'perso', id: 'Z07', t: 'Mobile', d: 'Same breakers at 2 columns; fixed-width cards, names truncate.', dev: '', device: 'm', run: () => { go('all'); at('#grid .mod', { quiet: true, top: 120 }); } },
   /* Visual search */
   { tab: 'visual', id: 'V01', t: 'Similar designs (from a tile)', d: 'Image-search icon on a card: panel opens with that product and 3-up best matches.', dev: 'openVisual({ product }). POST /visual-search { sku }.', device: 'd', run: () => { go('all'); openSimilar(results()[1]); } },
   { tab: 'visual', id: 'V02', t: 'Searching', d: 'Match frame with a soft scan line; skeleton cards.', dev: 'Show within 100 ms; keep the photo visible.', device: 'd', run: () => { go('all'); openSimilar(results()[1], { hold: true }); } },
@@ -375,9 +410,10 @@ const CASES = [
 ]);
 
 /* ---------------- Explorer bridge ---------------- */
-const TOGGLES = [['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['ctaLight', 'CTA test: light pink Add to bag'], ['smartChips', 'Smart filters (quick chips)']];
-function toggles() { return { loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', ctaLight: !!state.ctaLight, smartChips: state.smartChips !== false }; }
+const TOGGLES = [['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['ctaLight', 'CTA test: light pink Add to bag'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)']];
+function toggles() { return { loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', ctaLight: !!state.ctaLight, smartChips: state.smartChips !== false, returningOn: !!state.returningOn }; }
 function setToggle(k, v) {
+  if (k === 'returningOn') { const s = state.scen; fresh(['variant', 'ctaLight', 'smartChips', 'loggedIn', 'loc']); state.returningOn = v; state.recent = v ? RECENT_SAMPLE() : []; state.wish.clear(); persoSeed(v); state.scen = s; render(); return; }
   if (k === 'loc') state.loc = v ? LOC_DEFAULT : null;
   else if (k === 'variantB') { state.variant = v ? 'b' : 'a'; if (!v) hideAtcBar(); else if (state.lastAdded) { state.atcBarOff = false; showAtcBar(); } }
   else state[k] = v;
@@ -394,7 +430,7 @@ function announce() {
 function cleanSlate() { closeOverlay(); hideMinibag(); hideAtcBar(); hideToast(); clearTimeout(reloadT); }
 function runCase(id) {
   const c = CASES.find(x => x.id === id); if (!c) return;
-  cleanSlate(); fresh(['variant', 'ctaLight', 'smartChips']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
+  cleanSlate(); fresh(['variant', 'ctaLight', 'smartChips', 'returningOn']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
 }
 function hardReset() { cleanSlate(); try { sessionStorage.clear(); } catch (e) { } fresh(); syncCtaStyle(); scrollTo(0, 0); render(); post({ type: 'state', toggles: toggles() }); }
 addEventListener('message', e => {

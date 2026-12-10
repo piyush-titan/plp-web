@@ -91,6 +91,7 @@ function appliedChips(f) {
   FACETS.forEach(fc => f[fc.key].forEach(v => out.push({ label: fc.key === 'karat' ? karatChip(v) : v, rm: () => f[fc.key].delete(v) })));
   if (f.price) out.push({ label: priceLabel(f.price), rm: () => { f.price = null; } });
   if (f.storeOnly) out.push({ label: 'Available only in store', rm: () => { f.storeOnly = false; } });
+  if (f.onOffer) out.push({ label: 'On offer', rm: () => { f.onOffer = false; } });
   if (f.inStock) out.push({ label: 'Exclude Out Of Stock', rm: () => { f.inStock = false; } });
   return out;
 }
@@ -180,7 +181,8 @@ function priceHTML(p) {
   if (p.kind === 'giftcard') return '<div class="price"><span class="now">' + inr(p.priceMin) + '–' + inr(p.priceMax) + '</span></div>';
   const was = wasOf(p);
   return '<div class="price"><span class="now">' + inr(p.price) + '</span>' + (was ? '<span class="was">' + inr(was) + '</span>' + (p.offer.type === 'flat' ? '<span class="off">' + p.offer.pct + '% off</span>' : '') : '') + '</div>' +
-    (p.offer && p.offer.type === 'making' ? '<p class="note-line offer">' + ic('sell') + p.offer.pct + '% off making charges</p>' : '');
+    (p.offer && p.offer.type === 'making' ? '<p class="note-line offer">' + ic('sell') + p.offer.pct + '% off making charges</p>' : '') +
+    (isOfferItem(p) ? '<button class="note-line offer of-line" data-act="offer-info">' + ic('sell') + 'Buy 2, get 100% off making</button>' : '');
 }
 function ctaHTML(p) {
   const q = state.bag[p.id] || 0, id = p.id;

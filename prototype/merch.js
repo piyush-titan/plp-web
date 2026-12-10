@@ -48,6 +48,7 @@ function smartFor(scen) {
    One ribbon per card, first match wins (order = priority). In production: a product attribute / price-book rule. */
 /* Tags: horizontal ribbon flush to the image's top-left, solid then fading right; glyph + uppercase label centred. Colour per type. */
 const RIBBONS = [
+  { id: 'mc', label: 'On offer', icon: 'sell', test: p => isOfferItem(p) },
   { id: 'bestseller', label: 'Best Seller', icon: 'star', test: p => p.badge === 'Bestseller' },
   { id: 'new', label: 'New', icon: 'auto_awesome', test: p => p.badge === 'New' },
   { id: 'offer', label: p => p.offer.type === 'flat' ? p.offer.pct + '% Off' : 'Making ' + p.offer.pct + '% Off', icon: 'sell', test: p => !!p.offer }

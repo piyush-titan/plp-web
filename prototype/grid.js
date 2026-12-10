@@ -15,33 +15,21 @@ function setPair() {
   }
   return null;
 }
-/* Section breakers: one job each. Eligibility is contextual; order is priority. Never before row 3. */
+/* Section breakers: one job each. Eligibility is contextual; prio orders them (lower = earlier). Never before row 2.
+   Personalised breakers (S11–S15, perso.js) and an active offer in the bag rank first; generic ones fill the rest. */
 const MODULES = [
-  { id: 'store', code: 'S01', name: 'Store near you', goal: 'Lead · store visit', ok: () => base().some(p => p.kind === 'fine') },
-  { id: 'budget', code: 'S02', name: 'Shop by budget', goal: 'Conversion', ok: () => !state.f.price && filterGroups().some(g => g.key === 'price'), unfiltered: true },
-  { id: 'set', code: 'S03', name: 'Complete the set', goal: 'AOV', ok: () => !!setPair() && !state.store },
-  { id: 'plans', code: 'S04', name: 'Own it monthly', goal: 'Affordability', ok: () => results().some(p => p.kind === 'fine' && p.price >= 20000) },
-  { id: 'exchange', code: 'S05', name: 'Gold exchange', goal: 'Lead · store visit', ok: () => base().some(p => p.metal === 'Gold') },
-  { id: 'expert', code: 'S06', name: 'Talk to an expert', goal: 'Lead', ok: () => true },
-  { id: 'recent', code: 'S07', name: 'Recently viewed', goal: 'Conversion', ok: () => !state.store && state.recent.length > 1, unfiltered: true },
-  { id: 'gift', code: 'S08', name: 'Gifting shortcuts', goal: 'Conversion', ok: () => ['coins', 'giftcards'].indexOf(state.scen) < 0, unfiltered: true },
-  { id: 'offer', code: 'S09', name: 'Spend-more offer', goal: 'AOV', ok: () => true },
-  { id: 'promise', code: 'S10', name: 'The Mia promise', goal: 'Trust', ok: () => true }
-];
+  { id: 'budget', code: 'S02', name: 'Shop by budget', goal: 'Conversion', prio: 40, ok: () => !state.f.price && filterGroups().some(g => g.key === 'price'), unfiltered: true },
+  { id: 'set', code: 'S03', name: 'Complete the set', goal: 'AOV', prio: 45, ok: () => !!setPair() && !state.store },
+  { id: 'exchange', code: 'S05', name: 'Gold exchange', goal: 'Lead · store visit', prio: 50, ok: () => base().some(p => p.metal === 'Gold') },
+  { id: 'expert', code: 'S06', name: 'Talk to an expert', goal: 'Lead', prio: 70, ok: () => true },
+  { id: 'recent', code: 'S07', name: 'Recently viewed', goal: 'Conversion', prio: 30, ok: () => !state.store && state.recent.length > 1, unfiltered: true },
+  { id: 'gift', code: 'S08', name: 'Gifting shortcuts', goal: 'Conversion', prio: 55, ok: () => ['coins', 'giftcards'].indexOf(state.scen) < 0, unfiltered: true },
+  { id: 'offer', code: 'S09', name: 'Making charges offer', goal: 'AOV · conversion', prio: () => offerCount() ? 1 : 35, ok: () => base().some(isOfferItem) }
+].concat(PERSO_MODULES);
+const modPrio = m => typeof m.prio === 'function' ? m.prio() : m.prio;
 function modShell(id, inner, cls) { return '<section class="full mod ' + (cls || '') + '" data-mod="' + id + '" aria-label="' + esc(MODULES.find(m => m.id === id).name) + '">' + inner + '</section>'; }
 function moduleHTML(id) {
   switch (id) {
-    case 'store': {
-      if (state.store) {
-        const st = STORE_BY[state.store];
-        return modShell(id, '<p class="ov">' + ic('storefront', 'xs') + 'Visit the store</p><h3>See these in person at ' + esc(storeShort(st)) + '</h3><p class="d">Tell us when you’ll come in. We’ll keep your picks ready at the counter.</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="visit">' + ic('event_available', 'sm') + 'Book a visit</button><button class="text-link" data-act="toast" data-msg="Opens directions in Maps">' + ic('directions', 'sm') + 'Directions</button></div>', 'store');
-      }
-      const near = nearStores().slice(0, 3);
-      return modShell(id, '<div class="mod-split"><div><p class="ov">' + ic('storefront', 'xs') + 'Shop by store</p><h3>Try it on before you buy, at a Mia store</h3><p class="d">Pick a store to see only what’s on its shelves, then book a visit. We’ll keep your picks ready.</p>' +
-        (near.length ? '<div class="pins">' + near.map(s => '<button class="pin" data-act="enter-store" data-sid="' + s.id + '">' + ic('location_on', 'xs') + '<b>' + esc(storeShort(s)) + '</b>' + kmLabel(s) + '</button>').join('') + '</div>' : '') +
-        '<div class="acts"><button class="btn btn-primary btn-sm" data-act="store-search">Find a store</button></div></div>' +
-        '<div class="art"><img src="' + ALL[3].imgs[1] + '" alt="" loading="lazy"></div></div>', 'store');
-    }
     case 'budget': {
       const bands = PRICE_BANDS.slice(0, 4).map(b => {
         const n = base().filter(p => match(p, state.f, 'price') && priceOf(p) >= b.min && priceOf(p) < b.max).length;
@@ -54,11 +42,6 @@ function moduleHTML(id) {
       return modShell(id, '<div class="mod-split"><div><p class="ov">Complete the set</p><h3>' + esc(pr[0].name.split(' ').slice(0, 3).join(' ')) + ', made to be worn together</h3><p class="d">Matching pieces from the same collection.</p><div class="acts"><button class="btn ' + (both ? 'btn-soft' : 'btn-primary') + ' btn-sm" data-act="add-set">' + (both ? ic('check', 'sm') + 'Set in bag' : 'Add set · ' + inr(tot)) + '</button></div></div>' +
         '<div class="set-row">' + pr.map((p, i) => (i ? '<span class="plus">' + ic('add') + '</span>' : '') + '<button class="set-item" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><b>' + esc(p.cat) + '</b><span>' + inr(p.price) + '</span></button>').join('') + '</div></div>');
     }
-    case 'plans': {
-      const hero = results().find(p => p.kind === 'fine' && p.price >= 20000), m = Math.round(hero.price / 10);
-      return modShell(id, '<div class="mod-split"><div><p class="ov">Mia plans · sample</p><h3>Own this for ' + inr(m) + '/month</h3><p class="d">' + esc(hero.name) + '. Pay 9 monthly instalments of ' + inr(m) + ' and we add the 10th.</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="toast" data-msg="Opens Mia plans with this design">Start a plan</button><button class="text-link" data-act="toast" data-msg="Explains how plans work">How it works' + ic('chevron_right', 'sm') + '</button></div></div>' +
-        '<div class="art"><img src="' + hero.imgs[0] + '" alt="" loading="lazy"></div></div>');
-    }
     case 'exchange':
       return modShell(id, '<p class="ov">Gold exchange</p><h3>Old gold, new design</h3><p class="d">Bring gold from any jeweller to a Mia store. We value it in front of you and put it towards anything here.</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="exchange">Book a free valuation</button></div>');
     case 'expert':
@@ -68,24 +51,18 @@ function moduleHTML(id) {
       return modShell(id, '<p class="ov">Recently viewed</p><h3>Still thinking about these?</h3><div class="rail-mini">' + rv.map(p => '<button class="mini-card" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><span>' + inr(priceOf(p)) + '</span><small>' + esc(p.name) + '</small></button>').join('') + '</div>');
     }
     case 'gift':
-      return modShell(id, '<p class="ov">' + ic('redeem', 'xs') + 'Gifting</p><h3>Who’s it for?</h3><p class="d">Shortcuts into the filters you already have.</p><div class="gift-chips">' +
+      return modShell(id, '<p class="ov">' + ic('redeem', 'xs') + 'Gifting</p><h3>Who’s it for?</h3><p class="d">Find something they’ll love, by who it’s for and what you’d like to spend.</p><div class="gift-chips">' +
         [['For her', 'shopFor', 'Women'], ['For him', 'shopFor', 'Men'], ['Under ₹10K', 'band', 'u10'], ['₹10K–25K', 'band', '10-25']].filter(g => g[1] === 'band' || baseValues('shopFor').indexOf(g[2]) > -1)
           .map(g => '<button class="chip" data-act="gift-go" data-k="' + g[1] + '" data-v="' + g[2] + '">' + g[0] + '</button>').join('') +
         '<button class="chip ghost" data-act="go" data-scen="giftcards">' + ic('card_giftcard') + 'Gift card</button></div>');
-    case 'offer': {
-      const t = bagTotal(), left = Math.max(0, OFFER_AT - t), pct = Math.min(100, t / OFFER_AT * 100);
-      return modShell(id, '<p class="ov">Offer · sample</p><h3>' + (left ? (t ? 'Add ' + inr(left) + ' more for a free silver charm' : 'Spend ' + inr(OFFER_AT) + ', get a free silver charm') : 'You’ve unlocked a free silver charm') + '</h3>' +
-        '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(pct) + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to offer"><span style="width:' + pct + '%"></span></div><p class="d">' + (t ? 'Bag ' + inr(t) + ' of ' + inr(OFFER_AT) : 'Applied automatically at checkout.') + '</p>');
-    }
-    case 'promise':
-      return modShell(id, '<p class="ov">The Mia promise</p><div class="promise">' +
-        [['verified', 'BIS hallmarked', 'Every gold piece'], ['diamond', 'Certified diamonds', 'Natural, graded'], ['currency_exchange', 'Lifetime exchange', 'On gold & diamonds'], ['storefront', 'Buy online, try in store', 'At any Mia store']].map(x => '<div>' + ic(x[0]) + '<b>' + x[1] + '</b><span>' + x[2] + '</span></div>').join('') + '</div>');
+    case 'offer':
+      return modShell(id, offerModuleHTML(), 'offer');
   }
-  return '';
+  return persoHTML(id);
 }
 function eligibleModules() {
   const filtered = appliedCount() > 0;
-  let list = MODULES.filter(m => m.ok() && !(filtered && m.unfiltered)).map(m => m.id);
+  let list = MODULES.filter(m => m.ok() && !(filtered && m.unfiltered)).sort((a, b) => modPrio(a) - modPrio(b)).map(m => m.id);
   if (state.forceModule) list = [state.forceModule].concat(list.filter(x => x !== state.forceModule));
   return list;
 }

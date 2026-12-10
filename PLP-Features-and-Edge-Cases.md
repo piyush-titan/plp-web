@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
-**19 modules · 195 scenarios**
+**21 modules · 213 scenarios**
 
 ## Feature inventory
 
@@ -23,14 +23,16 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | 9 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 17 |
 | 10 | Frequently bought together | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
 | 11 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
-| 12 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header | 15 |
+| 12 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, and Stores in the header | 15 |
 | 13 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
-| 14 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 11 |
-| 15 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
-| 16 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
-| 17 | Exit intent | Desktop only (≥1024 px with a mouse) | 5 |
-| 18 | Loading, empty & errors | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
-| 19 | Responsive & accessibility | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
+| 14 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 8 |
+| 15 | Offer · making charges | Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off | 9 |
+| 16 | Personalisation | Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit | 12 |
+| 17 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
+| 18 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
+| 19 | Exit intent | Desktop only (≥1024 px with a mouse) | 5 |
+| 20 | Loading, empty & errors | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
+| 21 | Responsive & accessibility | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
 
 ## 1. Page & header
 
@@ -337,7 +339,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
 **Rules**
 
-- Entry points: the “Shop by store” control beside the title, the S01 module in the grid and Stores in the header.
+- Entry points: the “Shop by store” control beside the title, and Stores in the header.
 - Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.
 - Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.
 - Filters still work inside a store; counts become the store’s counts.
@@ -348,7 +350,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
 | ID | Scenario | What happens | Developer notes | Device |
 |---|---|---|---|---|
-| O01 | Entry points | “Shop by store” beside the title and the S01 module in the grid. | — | Any |
+| O01 | Entry points | “Shop by store” beside the title and Stores in the header. | — | Any |
 | O02 | Store search · loading | Skeleton rows while GET /stores loads. | Cache the store master for the session. | Any |
 | O03 | Store search | Recent + near you. | — | Any |
 | O04 | No location | “Use my current location” first. | Ask for geolocation only on tap. | Any |
@@ -400,27 +402,79 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 
 - Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).
 - Product names in compact places (Recently viewed, Complete the set, mini-bag, sticky bag bar, toasts, sheets) never set the width: cards have a fixed width (Recently viewed 140 px desktop / 112 px mobile, 12 px gaps) and names truncate with “…” (1 line in rails, 2 lines in lists).
-- Order = priority. Each shows only when eligible. Budget, Recently viewed and Gifting hide once any filter is applied.
-- Each has one job and one primary action. Copy and offers marked “sample” need business sign-off.
+- Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.
+- Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.
+- Each has one job and one primary action. All copy is customer-facing (no internal notes on screen); offer terms need business/legal sign-off.
 - Track: module_view {id, position} · module_click {id, action}.
 
 **Scenarios**
 
 | ID | Scenario | What happens | Developer notes | Device |
 |---|---|---|---|---|
-| S01 | Store near you | Goal: Lead · store visit. Forced into the first slot (after row 2). | Eligibility: category has fine jewellery. In store mode it becomes “Book a visit”. | Any |
-| S02 | Shop by budget | Goal: Conversion. Forced into the first slot (after row 2). | Eligibility: no price filter and the category has a price spread. Hidden when filtered. | Any |
-| S03 | Complete the set | Goal: AOV. Forced into the first slot (after row 2). | Eligibility: a matching pair exists in the catalogue; not in store mode. | Any |
-| S04 | Own it monthly | Goal: Affordability. Forced into the first slot (after row 2). | Eligibility: a result is ₹20K or more. Copy is sample; confirm the Mia plans terms. | Any |
-| S05 | Gold exchange | Goal: Lead · store visit. Forced into the first slot (after row 2). | Eligibility: category has gold. | Any |
-| S06 | Talk to an expert | Goal: Lead. Forced into the first slot (after row 2). | Eligibility: always. | Any |
-| S07 | Recently viewed | Goal: Conversion. Forced into the first slot (after row 2). | Eligibility: at least 2 recently viewed; not in store mode. Hidden when filtered. | Any |
-| S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (after row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
-| S09 | Spend-more offer | Goal: AOV. Forced into the first slot (after row 2). | Eligibility: an active spend-more offer exists. Threshold and reward are sample. | Any |
-| S10 | The Mia promise | Goal: Trust. Forced into the first slot (after row 2). | Eligibility: always. Copy needs legal sign-off. | Any |
-| S11 | Filtered: fewer modules | With a filter on, Budget, Recently viewed and Gifting step aside. | — | Any |
+| S02 | Shop by budget | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: no price filter and the category has a price spread. Hidden when filtered. | Any |
+| S03 | Complete the set | Goal: AOV. Forced into the first slot (row 2). | Eligibility: a matching pair exists in the catalogue; not in store mode. | Any |
+| S05 | Gold exchange | Goal: Lead · store visit. Forced into the first slot (row 2). | Eligibility: category has gold. | Any |
+| S06 | Talk to an expert | Goal: Lead. Forced into the first slot (row 2). | Eligibility: always (lowest priority). | Any |
+| S07 | Recently viewed | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: at least 2 recently viewed; not in store mode. Hidden when filtered. | Any |
+| S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
+| S09 | Making charges offer | Goal: AOV · conversion. Forced into the first slot (row 2). | Eligibility: the listing has offer designs. Jumps to the first slot once an offer design is in the bag. | Any |
+| S20 | Filtered: fewer modules | With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside. | — | Any |
 
-## 15. eSpots & trust strip
+## 15. Offer · making charges
+
+**Rules**
+
+- Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off. Only eligible designs count; quantity counts.
+- Tiles: “On offer” ribbon (top priority) + “Buy 2, get 100% off making” line that opens How it works. No price change on the tile (applied in the bag).
+- S09 breaker: state headline, saving in green, a progress bar and one slot per tier that fills with the bag’s offer pieces. Actions: Shop offer designs (filters to On offer) and How it works (tier table + terms).
+- Once an offer design is in the bag, S09 jumps to the first breaker slot. After Add to bag: progress line in the mini-bag (desktop) or toast (mobile).
+- Empty bag copy says “Add an offer design…” (the live cart says “Add 1 more item” at 0, a copy bug to fix there too).
+- Production: eligibility, tiers and making charges from the promotion engine / price breakup. Making charges in the prototype are a sample 14% of price.
+- Track: offer_view · offer_progress {items, tier} · offer_shop_click · offer_info_open.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| T01 | Tiles: On offer | Eligible designs carry an “On offer” ribbon and a “Buy 2, get 100% off making” line (opens How it works). | OFFER.eligible (promotion engine). Ribbon priority: On offer first. | Any |
+| T02 | Breaker · nothing yet | “Buy 1, get 50% off making charges. Buy 2, pay none.” Empty slots, Shop offer designs. | offerCount() = 0. Copy fixes the live cart’s “Add 1 more item” wording for an empty bag. | Any |
+| T03 | Breaker · 1 in bag (50%) | First slot filled with the piece; saving shown; nudge to add one more. | Breaker moves to the first slot once an offer design is in the bag (prio 1). | Any |
+| T04 | Breaker · 2 in bag (100%) | Both slots filled; “100% off making charges unlocked” and the saving. | 2+ items, quantity counts. | Any |
+| T05 | Added: mini-bag progress | Adding an offer design shows the offer progress inside the mini-bag. | Desktop mini-bag line; mobile toast sub-line. | Desktop |
+| T06 | Added: mobile toast | Toast sub-line: “50% off making charges unlocked · add 1 more for 100% off”. | — | Mobile |
+| T07 | How it works | Sheet with status, tier table (1 → 50%, 2+ → 100%) and terms. | Terms are sample; legal to confirm. | Any |
+| T08 | Shop offer designs | Filters the listing to offer designs; “On offer” chip in the applied row, URL ?onoffer=1. | Same refinement as the live “Best Sellers: On offer” value. | Any |
+| T09 | Not eligible added | Silver piece added: no offer line, breaker unchanged. | Only eligible items count (live: “Cart Value for Discount Applicable Products”). | Desktop |
+
+## 16. Personalisation
+
+**Rules**
+
+- Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit. No new data collection.
+- S11 Pick up where you left off · S12 Wishlist nudges (now on offer / price dropped / only 1 left) · S13 Picked for you (top viewed category, karat, typical price) · S14 In your ring size · S15 New since your last visit.
+- Order by priority: offer in bag 1 · S11 5 · S12 10 · S13 15 · S14 20 · S15 25 · Recently viewed 30 · offer 35 · budget 40 · set 45 · exchange 50 · gifting 55 · expert 70. Each shows only when eligible; the next one takes the slot.
+- Copy speaks to the shopper (“you viewed”, “you saved”), never exposes internals. Each has a way out (Not now) or is passive; never more than one personalised breaker in a row.
+- Privacy: everything stays on Mia (profile / local storage); a new shopper sees only generic breakers.
+- Track: module_view {id, signal} · module_click {id, action} · perso_dismiss {id}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| S11 | Pick up where you left off | Goal: Conversion · returning. Forced into the first slot (row 2). | Eligibility: returning shopper with saved filters for THIS listing that still return designs; not dismissed this visit. Hidden when filtered. | Any |
+| S12 | Wishlist nudges | Goal: Conversion · saved. Forced into the first slot (row 2). | Eligibility: logged in and a saved piece is now on offer, dropped in price or down to 1 left. Max 3, in that order. | Any |
+| S13 | Picked for you | Goal: Discovery · browsing. Forced into the first slot (row 2). | Eligibility: 3+ viewed products → most-viewed category, then karat, then nearest typical price; excludes viewed and in-bag. Hidden when filtered. | Any |
+| S14 | In your ring size | Goal: Conversion · fit. Forced into the first slot (row 2). | Eligibility: a ring size is known (last size picked) on All Jewellery or Rings and no size filter is on; 3+ rings in stock in that size. | Any |
+| S15 | New since your last visit | Goal: Discovery · returning. Forced into the first slot (row 2). | Eligibility: returning shopper (last visit known) and 2+ New designs since then, in their top category when possible. Hidden when filtered. | Any |
+| Z01 | Returning shopper (default) | Pick up where you left off at row 2, then wishlist nudges, picked for you, new since last visit. | Order by prio: offer-in-bag 1 · resume 5 · wishlist 10 · picked 15 · size 20 · new 25 · recent 30 · offer 35 · budget 40 … | Any |
+| Z02 | New shopper | No history: only generic breakers (budget, set, offer, exchange, gifting, expert). | Toggle “Returning shopper” off in Context. | Any |
+| Z03 | Resume applied | One tap re-applies last visit’s filters; the breaker disappears (filters on). | Write the same refinements and URL as the rail. | Any |
+| Z04 | Resume dismissed | “Not now” hides it for this visit; the next breaker moves up. | Session flag; never show twice in a visit. | Any |
+| Z05 | Wishlist nudge · logged out | Not shown: wishlist needs login. | — | Any |
+| Z06 | Ring size · all rings | “See all rings in my size” opens Rings filtered to that size. | rsize refinement; a ring matches if that size is in stock. | Any |
+| Z07 | Mobile | Same breakers at 2 columns; fixed-width cards, names truncate. | — | Mobile |
+
+## 17. eSpots & trust strip
 
 **Rules**
 
@@ -444,7 +498,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | E06 | Trust strip | Auto-scrolling marquee under the top banner; pauses on hover. | .trust > ul.tr-track: items rendered twice (2nd copy aria-hidden), CSS translateX(-50%) loop, 40s desktop / 30s mobile. Reduced motion: static, swipeable. | Any |
 | E07 | Store mode | eSpots step aside while browsing one store’s stock. | — | Any |
 
-## 16. Grid layout engine
+## 18. Grid layout engine
 
 **Rules**
 
@@ -467,7 +521,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | K07 | Filters applied | 2 filters: eSpots step aside, modules that need the unfiltered list too. | espotsOn(): not in store mode and < 2 filters. | Any |
 | K08 | After Load more | Second batch appended: nothing above moved; the full-row eSpot lands in batch 2. | Plan on the full result count; emit only items of the new batch. | Desktop |
 
-## 17. Exit intent
+## 19. Exit intent
 
 **Rules**
 
@@ -487,7 +541,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | X04 | Suppressed: item in bag | Shoppers who added something never see it. | Also suppressed after a save, a store check or any lead. | Desktop |
 | X05 | Suppressed: mobile | No exit intent on touch devices. | Don’t use back-button or tab-switch triggers. | Mobile |
 
-## 18. Loading, empty & errors
+## 20. Loading, empty & errors
 
 **Rules**
 
@@ -522,7 +576,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`.
 | L13 | Network error | Try again keeps filters. | — | Any |
 | L14 | Slow network | Turns on Slow network; Load more takes longer and shows the spinner. | — | Any |
 
-## 19. Responsive & accessibility
+## 21. Responsive & accessibility
 
 **Rules**
 

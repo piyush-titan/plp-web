@@ -5,16 +5,18 @@ fresh();
 
 /* ---------------- Specs per breaker (what developers need beyond the render) ---------------- */
 const SPEC = {
-  store: { shows: 'Listing has fine jewellery. Uses the shopper’s location for the 3 nearest stores.', hides: 'Never; in store mode it turns into “Book a visit” for that store.', data: 'Store locator API (distance, hours), location / PIN.', cta: 'Find a store · store pins enter store mode', ev: 'module_view, module_click {cta, store_id}' },
   budget: { shows: 'Price filter not applied and the page has a Price facet.', hides: 'When any filter is applied (needs the unfiltered range).', data: 'Price facet counts per band (from the search response).', cta: 'Band card applies the Price preset (pmin/pmax).', ev: 'module_click {band}' },
   set: { shows: 'A same-collection pair exists (different categories).', hides: 'Store mode.', data: 'Collection attribute on products.', cta: 'Add set (both pieces; ring size sheet if needed).', ev: 'set_add {ids, total}' },
-  plans: { shows: 'Results include a fine piece ≥ ₹20,000.', hides: 'No eligible piece.', data: 'Plan terms from the Mia plans service (copy is a sample).', cta: 'Start a plan · How it works', ev: 'module_click {cta}' },
-  exchange: { shows: 'Listing has gold.', hides: 'Silver-only listings.', data: 'None (lead form).', cta: 'Book a free valuation → lead form (name, phone, store, time).', ev: 'lead_submit {type: exchange}' },
-  expert: { shows: 'Always eligible (lowest priority filler).', hides: '—', data: 'Expert hours (10 am – 9 pm).', cta: 'Request a call → lead · WhatsApp deep link.', ev: 'lead_submit {type: expert}' },
+  exchange: { shows: 'Listing has gold.', hides: 'Silver-only listings.', data: 'None (lead form).', cta: 'Book a free valuation → lead form.', ev: 'lead_submit {type: exchange}' },
+  expert: { shows: 'Always eligible (lowest priority filler).', hides: '—', data: 'Expert availability.', cta: 'Request a call → lead · WhatsApp deep link.', ev: 'lead_submit {type: expert}' },
   recent: { shows: '2+ recently viewed products.', hides: 'Store mode; any filter applied.', data: 'Recently viewed (local storage / profile).', cta: 'Card → product page.', ev: 'module_click {sku}' },
   gift: { shows: 'All pages except Coins and Gift cards.', hides: 'Any filter applied.', data: 'Shop For + Price facets present on the page.', cta: 'Chips apply existing filters; Gift card opens that PLP.', ev: 'module_click {chip}' },
-  offer: { shows: 'An offer with a spend threshold is live (sample: ₹50,000).', hides: 'No live offer.', data: 'Offer engine: threshold, reward; bag total.', cta: 'None (progress only); updates after every add.', ev: 'module_view {progress}' },
-  promise: { shows: 'Always (trust).', hides: '—', data: 'Static copy (needs legal sign-off).', cta: 'None.', ev: 'module_view' }
+  offer: { shows: 'Listing has offer designs. First slot once an offer design is in the bag.', hides: 'No live offer.', data: 'Promotion engine: eligible SKUs, tiers (1 → 50%, 2+ → 100% off making), making charges; bag.', cta: 'Shop offer designs (On offer filter) · How it works (tier sheet).', ev: 'offer_view, offer_progress {items, tier}, offer_shop_click' },
+  resume: { shows: 'Returning shopper with saved filters for this listing that still return designs.', hides: 'Any filter applied; dismissed this visit.', data: 'Last visit’s refinements per listing (profile / local storage).', cta: 'Show N designs (re-applies) · Not now.', ev: 'module_click {action}, perso_dismiss' },
+  wishnews: { shows: 'Logged in and a saved piece is now on offer, dropped in price or down to 1 left.', hides: 'Logged out; store mode; no news.', data: 'Wishlist + price when saved + stock + offer eligibility.', cta: 'Add to bag on each row (max 3).', ev: 'module_click {sku, reason}' },
+  picked: { shows: '3+ viewed products.', hides: 'Any filter applied; store mode.', data: 'Recently viewed → top category, karat, median price.', cta: 'Card → product page.', ev: 'module_click {sku, position}' },
+  insize: { shows: 'Ring size known (last picked), on All Jewellery or Rings, 3+ rings in that size.', hides: 'A size filter is already on.', data: 'Last size from the size step / bag; size stock.', cta: 'See all rings in my size (Rings + size filter).', ev: 'module_click {size}' },
+  newsince: { shows: 'Returning shopper with 2+ new designs since the last visit.', hides: 'Any filter applied; store mode.', data: 'Last visit date + New arrivals, top viewed category first.', cta: 'See all new arrivals (sort: New Arrivals).', ev: 'module_click {sku}' }
 };
 const ESPOT_TYPES = [
   { code: 'E1', size: '1x1', name: 'eSpot · 1 tile', use: 'A product-sized story: new drop, collection teaser, influencer pick.' },
@@ -47,7 +49,7 @@ function renderCards() {
   $('#dev').innerHTML = segHTML(DEV, dev, 'dev');
   const cols = { m: 2, m1: 1, t: 3, d3: 3, d4: 4 }[dev], key = dev === 't' ? 't' : dev.startsWith('d') ? 'd' : 'm';
   let html = '<h3 class="grp">Content modules <span>full-width · row rhythm: grid row ' + MODULE_RHYTHM.firstRow + ', then after every ' + MODULE_RHYTHM.everyRows + ' product rows · priority = order below</span></h3>';
-  html += MODULES.map(m => { const s = SPEC[m.id] || {}; return card(m.code, m.name, m.goal, [['Shows when', s.shows], ['Hidden', s.hides], ['Data', s.data], ['Actions', s.cta], ['Track', s.ev]], 'mod=' + m.id, m.id); }).join('');
+  html += MODULES.slice().sort((a, b) => modPrio(a) - modPrio(b)).map(m => { const s = SPEC[m.id] || {}; return card(m.code, m.name, m.goal, [['Shows when', s.shows], ['Hidden', s.hides], ['Data', s.data], ['Actions', s.cta], ['Track', s.ev]], 'mod=' + m.id, m.id); }).join('');
   html += '<h3 class="grp">eSpots <span>CMS image / banner · any product index · size per breakpoint</span></h3>';
   html += ESPOT_TYPES.map(e => {
     const plan = planGrid(cols * 6, [{ id: 'x', anchor: cols * 2, size: e.size }], cols, key, { minGapRows: 0 }), it = plan.items.find(i => i.type === 'b');
@@ -74,7 +76,7 @@ const RULES = [
   ['Snap forward', 'If it doesn’t fit in what’s left of the row (or its cells are taken), products keep flowing until it fits. It moves later by at most columns − 1 products. Never backwards, never reorders products, never leaves a hole. No CSS <code>dense</code> packing.'],
   ['Spacing', 'At least 1 full product row between two breakers, and never in row 1 (the first row is always products). A breaker that would break this waits, like rule 5.'],
   ['Tail', 'Only placed if enough products follow to fill the cells beside it plus one full row; otherwise dropped. A page never ends on a banner or a hole.'],
-  ['Visibility', 'eSpots hide in store mode and when 2+ filters are applied. Modules marked “unfiltered” hide when any filter is applied; the rest stay. Ineligible modules are skipped and the next one takes the slot.'],
+  ['Visibility', 'eSpots hide in store mode and when 2+ filters are applied. Modules marked “unfiltered” hide when any filter is applied; the rest stay. Modules are ranked by priority (personalised first); ineligible ones are skipped and the next one takes the slot.'],
   ['Re-plan', 'Same input → same output. Re-run on any column change: rotation, resize, filters panel open/closed, list/grid view. Plan on the FULL result count, so loading more never moves what is already on screen.']
 ];
 function renderRules() {
@@ -131,7 +133,7 @@ function renderConfig() {
   "breakers": [
     {
       "id": "es-fiora",
-      "type": "espot",                      // "espot" (CMS content) | "module" (built-in S01–S10)
+      "type": "espot",                      // "espot" (CMS content) | "module" (built-in S02–S15)
       "placement": { "mode": "index", "index": 15 },   // before product 16 (0-based)
       "size": { "m": "2x1", "t": "2x1", "d": "2x2" },  // WxH in product tiles, or "row"
       "content": { "image": { "m": "…/fiora-m.jpg", "d": "…/fiora-d.jpg" },
@@ -142,7 +144,7 @@ function renderConfig() {
       "priority": 10                        // tie-break when two land on the same index
     }
   ],
-  "moduleRhythm": { "firstRow": 2, "everyRows": 4, "order": ["store", "budget", "set", "plans", "exchange", "expert", "recent", "gift", "offer", "promise"] }
+  "moduleRhythm": { "firstRow": 2, "everyRows": 4, "order": "by priority: offer-in-bag, resume, wishnews, picked, insize, newsince, recent, offer, budget, set, exchange, gift, expert" }
 }`;
   $('#algo').innerHTML = [
     'Build the list: active eSpots (schedule, visibility) + one module per rhythm row, in priority order (skip ineligible modules).',

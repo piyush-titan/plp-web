@@ -106,7 +106,7 @@ const storeShort = s => s.name.replace('Mia · ', '');
 
 /* ---------------- State ---------------- */
 let state;
-const emptyF = () => ({ type: new Set(), cat: new Set(), shopFor: new Set(), karat: new Set(), metal: new Set(), style: new Set(), clarity: new Set(), colour: new Set(), rsize: new Set(), weight: new Set(), price: null, storeOnly: false, inStock: false });
+const emptyF = () => ({ type: new Set(), cat: new Set(), shopFor: new Set(), karat: new Set(), metal: new Set(), style: new Set(), clarity: new Set(), colour: new Set(), rsize: new Set(), weight: new Set(), price: null, storeOnly: false, inStock: false, onOffer: false });
 function cloneF(f) { const o = {}; Object.keys(f).forEach(k => { o[k] = f[k] instanceof Set ? new Set(f[k]) : (f[k] && typeof f[k] === 'object' ? Object.assign({}, f[k]) : f[k]); }); return o; }
 const RECENT_SAMPLE = () => ALL.filter(p => p.kind === 'fine' && p.stock !== 'store').slice(20, 26).map(p => p.id);
 function fresh(keep) {
@@ -117,9 +117,11 @@ function fresh(keep) {
     loggedIn: true, loc: LOC_DEFAULT, slow: false, error: false, moreFail: false, atcFail: false, storeApiFail: false, variant: 'a',
     store: null, storeLoading: false, storeError: false, storesLoaded: false, recentStores: ['s02'], storeLeads: {}, contact: null, checked: {},
     forceModule: null, railOpen: new Set(), railClosed: new Set(), railMore: new Set(), priceErr: null,
-    recent: RECENT_SAMPLE(), broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, fbt: null, fbtList: null, smartChips: true
+    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, fbt: null, fbtList: null, smartChips: true
   };
   (keep || []).forEach(k => { if (k in prev) state[k] = prev[k]; });
+  state.recent = state.returningOn ? RECENT_SAMPLE() : [];
+  persoSeed(state.returningOn);
 }
 
 /* ---------------- Filtering ---------------- */
@@ -130,13 +132,16 @@ function base() { const b = ALL.filter(SCEN[state.scen].base); return state.stor
 function match(p, f, skip) {
   for (const fc of FACETS) {
     if (fc.key === skip) continue;
-    const sel = f[fc.key]; if (sel.size && !sel.has(fc.get(p))) return false;
+    const sel = f[fc.key]; if (!sel.size) continue;
+    if (fc.key === 'rsize') { if (!needsSize(p) || !ringSizes(p).some(z => sel.has(z))) return false; continue; }   /* a ring matches if it's available in any picked size */
+    if (!sel.has(fc.get(p))) return false;
   }
   if (skip !== 'price' && f.price) {
     const lo = p.kind === 'giftcard' ? p.priceMin : p.price, hi = p.kind === 'giftcard' ? p.priceMax : p.price;
     if (hi < f.price.min || lo > f.price.max) return false;
   }
   if (f.storeOnly && p.stock !== 'store') return false;
+  if (f.onOffer && !isOfferItem(p)) return false;
   if (f.inStock && p.stock === 'store') return false;
   return true;
 }
@@ -157,8 +162,8 @@ function results(f) {
 }
 function facetCounts(key, f) { const c = {}; base().forEach(p => { if (!match(p, f, key)) return; const v = FACET[key].get(p); if (v) c[v] = (c[v] || 0) + 1; }); return c; }
 function baseValues(key) { const s = {}; base().forEach(p => { const v = FACET[key].get(p); if (v) s[v] = 1; }); return Object.keys(s); }
-function appliedCount(f) { f = f || state.f; let n = 0; FACETS.forEach(fc => { n += f[fc.key].size; }); return n + (f.price ? 1 : 0) + (f.storeOnly ? 1 : 0) + (f.inStock ? 1 : 0); }
-const othersFiltered = (f, key) => FACETS.some(fc => fc.key !== key && f[fc.key].size) || (key !== 'price' && !!f.price) || (key !== 'avail' && (f.inStock || f.storeOnly));
+function appliedCount(f) { f = f || state.f; let n = 0; FACETS.forEach(fc => { n += f[fc.key].size; }); return n + (f.price ? 1 : 0) + (f.storeOnly ? 1 : 0) + (f.inStock ? 1 : 0) + (f.onOffer ? 1 : 0); }
+const othersFiltered = (f, key) => FACETS.some(fc => fc.key !== key && f[fc.key].size) || (key !== 'price' && !!f.price) || (key !== 'avail' && (f.inStock || f.storeOnly)) || !!f.onOffer;
 /* Count the shopper sees. The live snapshot is exact for: no filters or one facet group.
    Combinations come from the search API in production; the prototype falls back to its sample. */
 function displayCount(f) {
@@ -166,7 +171,7 @@ function displayCount(f) {
   const l = live(), sample = results(f).length;
   if (!l) return sample;
   const groups = FACETS.filter(fc => f[fc.key].size);
-  const other = (f.price ? 1 : 0) + (f.inStock ? 1 : 0) + (f.storeOnly ? 1 : 0);
+  const other = (f.price ? 1 : 0) + (f.inStock ? 1 : 0) + (f.storeOnly ? 1 : 0) + (f.onOffer ? 1 : 0);
   if (!groups.length && !other) return l.count;
   if (groups.length === 1 && !other) {
     const g = liveGroup(groups[0].key); if (!g) return sample;

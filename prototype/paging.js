@@ -56,6 +56,7 @@ function stateToQuery() {
   Object.keys(URL_KEYS).forEach(k => { if (f[k].size) q.set(URL_KEYS[k], [...f[k]].join('|')); });
   if (f.price) q.set('price', f.price.min + '-' + (f.price.max === Infinity ? '' : f.price.max));
   if (f.storeOnly) q.set('storeonly', '1');
+  if (f.onOffer) q.set('onoffer', '1');
   if (f.inStock) q.set('instock', '1');
   if (state.page > 1) q.set('page', state.page);
   return q.toString();
@@ -72,7 +73,7 @@ function queryToState(search) {
   if (SORTS.some(s => s[0] === q.get('sort'))) state.sort = q.get('sort');
   Object.keys(URL_KEYS).forEach(k => { const v = q.get(URL_KEYS[k]); if (v) v.split('|').forEach(x => state.f[k].add(x)); });
   const pr = q.get('price'); if (pr && /^\d*-\d*$/.test(pr)) { const [a, b] = pr.split('-'); state.f.price = { min: +a || 0, max: b ? +b : Infinity }; }
-  state.f.storeOnly = q.get('storeonly') === '1'; state.f.inStock = state.f.storeOnly ? false : q.get('instock') === '1';
+  state.f.storeOnly = q.get('storeonly') === '1'; state.f.onOffer = q.get('onoffer') === '1'; state.f.inStock = state.f.storeOnly ? false : q.get('instock') === '1';
   const pg = parseInt(q.get('page'), 10); if (pg > 1) state.page = pg;
   return true;
 }

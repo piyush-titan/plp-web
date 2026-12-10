@@ -165,7 +165,7 @@ function afterAdd(p, sub) {
   fbtAfterAdd(p);
   if (state.variant === 'b') { state.atcBarOff = false; showAtcBar(); return; }
   if (bp() === 'd') showMinibag();
-  else toast('Added to bag', { tone: 'success', thumb: p.imgs[0], sub: sub || esc(p.name), action: 'Checkout', solid: true, fn: () => toast('Opens checkout') });
+  else toast('Added to bag', { tone: 'success', thumb: p.imgs[0], sub: offerAfterAddLine(p) ? esc(offerAfterAddLine(p)) : (sub || esc(p.name)), action: 'Checkout', solid: true, fn: () => toast('Opens checkout') });
 }
 function refreshModule(id) { const el = $('#grid [data-mod="' + id + '"]'); if (el) { const t = document.createElement('div'); t.innerHTML = moduleHTML(id); t.firstChild.style.animation = 'none'; el.replaceWith(t.firstChild); } }
 let mbT;
@@ -174,6 +174,7 @@ function showMinibag() {
   const n = bagCount();
   mb.innerHTML = '<div class="mb-head">' + ic('check_circle', 'sm fill') + 'Added to your bag<button class="ibtn sm" data-act="mb-close" aria-label="Close">' + ic('close', 'sm') + '</button></div>' +
     '<div class="mb-item"><img src="' + p.imgs[0] + '" alt=""><div><b>' + esc(p.name) + '</b><span>' + (L.sub ? esc(L.sub) + ' · ' : '') + inr(priceOf(p)) + '</span></div></div>' +
+    (isOfferItem(p) ? '<p class="mb-offer">' + ic('sell', 'xs') + esc(offerLine(offerCount())) + '</p>' : '') +
     '<div class="mb-sum"><span>Bag subtotal · ' + plural(n, 'item') + '</span><b>' + inr(bagTotal()) + '</b></div>' +
     '<div class="mb-acts"><button class="btn btn-secondary btn-sm" data-act="bag">View bag</button><button class="btn btn-primary btn-sm" data-act="checkout">Checkout</button></div>' +
     '<p class="mb-note">' + ic('local_shipping', 'xs') + 'Free shipping on every order</p>';
