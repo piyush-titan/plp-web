@@ -92,7 +92,7 @@ The chip rows per page are in §6.
 | 2 | **Skip values that don't narrow:** Shop For "Women", and the page's own category (e.g. "Bracelet" on Bracelets). | Women is 96.7% of Earrings, 89.2% of Rings, 86.6% of Silver and 88.7% of All Jewellery designs. As a chip it removes almost nothing. |
 | 3 | **One chip per label.** Jewellery Type "Gold Jewellery" is labelled **Plain gold** (as in the app), so it doesn't clash with Metal **Gold**. Metal "Silver" folds into Jewellery Type "Silver" when both pass. | Two chips that both say "Silver" read as a bug. |
 | 4 | **Max 8, ordered by usage.** | About 7 chips fit the ~650 px desktop row before the arrow, and about 4 show on a 390 px phone. Order puts the most-used first. The cap only bites on 3 pages: Earrings (cuts 14 KT, 5.1%), Silver and the two multi-category pages. Everything cut stays in the rail. |
-| 5 | **No chips** when a page has under 1,000 filtering users or no data. | All Jewellery has 22 filtering users, too few to rank. Coins and Gift Cards aren't in the export. |
+| 5 | A page with under 1,000 filtering users **borrows from the other pages**; a page with no data gets **no chips**. | All Jewellery has 22 filtering users, too few to rank on its own (§6.5). Coins and Gift Cards aren't in the export. |
 | 6 | A chip that returns no designs is hidden (existing `chipHas`). | Never lead to an empty grid. |
 
 ### 6.2 The chip row for every page
@@ -113,7 +113,7 @@ Percent = share of the page's filtering users. **Capture** = share of all filter
 | Bracelets & Bangles | 9,830 | 7 | 18 KT 44.2% · Diamond 22.9% · Gold 16.7% · Plain gold 12.6% · 14 KT 7.1% · 22 KT 6.4% · Bracelets 5.3% | 73% |
 | Collections | 5,059 | 8 | Plain gold 27.7% · Diamond 15.5% · 14 KT 13.9% · Earrings 13.5% · 18 KT 12.1% · Necklaces 9.9% · Gold 8.1% · Rings 7.4% | 62% |
 | Gifting | 1,053 | 8 | Gold 31.7% · Plain gold 25.6% · 18 KT 16.7% · Diamond 15.0% · 14 KT 11.1% · Earrings 10.8% · Gemstones 10.7% · Bracelets 9.2% | 54% |
-| All Jewellery | 22 | 0 | — (too few users to rank) | — |
+| All Jewellery | 22 (derived, §6.5) | 8 | 18 KT 33.8% · Plain gold 24.9% · Diamond 20.9% · Earrings 13.0% · Rings 11.6% · Gold 10.5% · Necklaces 9.6% · 14 KT 8.9% | — |
 | Coins · Gift Cards | not in export | 0 | — | — |
 
 **Optimal number:** this isn't one fixed number. It follows the data on each page and runs from **3 to 8**. Single-category pages land at 3–8 because usage is concentrated: Bangles is almost entirely 18 KT vs 22 KT, so 3 chips cover 84%. Category-led pages (Silver, Collections, Gifting) have flat usage. 12–15 values pass 5% there, so the cap of 8 applies and their capture is lower (54–63%). On these pages the rail's Product Category group carries the rest.
@@ -139,5 +139,24 @@ Values cut by the cap (still in the rail):
 1. **18 KT is the #1 value on 6 of 13 pages** (Earrings, Rings, Bracelets, Bangles, Mangalsutra, Bracelets & Bangles) and in the top 3 on 3 more. The live listing counts in `facets.js` show only 40 of 949 earrings and 38 of 537 rings at 18 KT, against 536 and 264 at 14 KT. Either 18 KT demand is far ahead of the range, or the karat value is mapped inconsistently. It's worth checking with merchandising.
 2. **The mobile pill's two quick slots could follow the page.** Earrings: Style (37% of selections) and Karatage (27%), against Karat · Type today. Rings: Type (43%) · Karatage (35%). Silver: Category (76%) · Shop For (22%), already so. Not changed in this round.
 3. **Gold vs Plain gold:** on 9 pages both Metal "Gold" and Jewellery Type "Gold Jewellery" pass 5%. These are different filters on the live site, so both are kept, with distinct labels.
+
+### 6.5 All Jewellery: borrowed from the other 12 pages
+
+All Jewellery has only 22 filtering users, so its own data can't rank chips. Its row is built from the other 12 pages instead: 442,583 filtering users in total.
+
+1. **The mix: 3 category chips and 5 material chips.** All Jewellery spans every category, like Collections and Gifting. On those mixed listings, Product Category is the most-used group. It takes about a third of selections among Category, Type, Karatage and Metal: Collections 40%, Gifting 32%, and All Jewellery's own 22 users 31%. A third of 8 chips is 3.
+2. **Material chips: the values that win on almost every page.** Percent is pooled filtering users across the 12 pages; the bracket shows on how many pages the value passes 5% by itself.
+   - 18 KT 33.8% (11 of 12)
+   - Plain gold 24.9% (10)
+   - Diamond 20.9% (11)
+   - Gold 10.5% (9)
+   - 14 KT 8.9% (9)
+   - 22 KT (8.0%, 9 pages) is next and is cut by the cap.
+   - Studs (7.1%) and Hoops are earring-only, passing on 1 of 12 pages, so they're left out.
+3. **Category chips: Earrings, Rings, Necklaces.** These are the three categories most used on the mixed listings (Collections + Gifting users: Earrings 13.0%, Ring 11.6%, Necklace 9.6%, then Pendant 7.1%). They're also the three category pages with the most filtering users: Earrings 106,882, Rings 99,981, Necklace 63,374 (plus Necklaces & Pendants 47,533). Rings counts both "Ring" and "Finger Ring".
+4. **Order:** chips are sorted by %. That interleaves categories with materials, so the first 4 on a phone (18 KT · Plain gold · Diamond · Earrings) cover both kinds of intent.
+5. **Live counts:** every chip narrows the listing. Earrings 931, Ring 536 and Necklace 256 of 2,726 designs; Metal Gold 1,841 of 2,726, which still removes about a third.
+
+Replace this with All Jewellery's own data once it reaches 1,000 filtering users. The GA page mapping for All Jewellery may also be worth checking: 22 users over 8 months is very low for the broadest listing.
 
 **Where it lives:** `SMART_FY` in `prototype/merch.js` (all 13 pages, with the % behind each chip), mapped to prototype pages by `SMART_PAGE`. Refresh quarterly from the same GA export.

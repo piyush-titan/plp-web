@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page opened after Add to bag: `bag.html`.
 
-**21 modules · 213 scenarios**
+**21 modules · 214 scenarios**
 
 ## Feature inventory
 
@@ -15,7 +15,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 1 | Page & header | Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid | 10 |
 | 2 | Filters · desktop | Left rail, open by default at ≥1024 px | 13 |
 | 3 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
-| 4 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026). A value earns a chip when ≥5% of that page’s filtering users pick it; Shop For “Women” (87–97% | 11 |
+| 4 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026). A value earns a chip when ≥5% of that page’s filtering users pick it; Shop For “Women” (87–97% | 12 |
 | 5 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
 | 6 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
 | 7 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
@@ -122,7 +122,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 **Rules**
 
-- Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026). A value earns a chip when ≥5% of that page’s filtering users pick it; Shop For “Women” (87–97% of designs everywhere) and the page’s own category are skipped; one chip per label; max 8, ordered by usage. Pages under 1,000 filtering users (All Jewellery: 22) or with no data (Coins, Gift Cards) show no chips. Config = SMART_FY in merch.js; SMART_PIN overrides a page for campaigns. A chip only shows if it returns designs. Desktop: ~650 px row centred between Filters and Sort, arrows + fade when it overflows. Unselected = white outlined pill; selected = solid #D14A61 with white text and a × (tap to remove; aria-label “Remove …”).
+- Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026). A value earns a chip when ≥5% of that page’s filtering users pick it; Shop For “Women” (87–97% of designs everywhere) and the page’s own category are skipped; one chip per label; max 8, ordered by usage. All Jewellery (only 22 filtering users) borrows from the other 12 pages: 3 category chips + 5 material chips. Pages with no data (Coins, Gift Cards) show no chips. Config = SMART_FY in merch.js; SMART_PIN overrides a page for campaigns. A chip only shows if it returns designs. Desktop: ~650 px row centred between Filters and Sort, arrows + fade when it overflows. Unselected = white outlined pill; selected = solid #D14A61 with white text and a × (tap to remove; aria-label “Remove …”).
 - Selected chip = solid #D14A61 with a ×: tap to remove. Every chip writes to an existing facet (or a Price preset / Availability), so it also shows in the rail, the applied row and the URL.
 - Desktop: ~650 px row centred between Filters and Sort; arrows + edge fade when it overflows. Mobile: edge-to-edge swipe, no arrows.
 - Off switch per listing (CMS): hides the row; desktop keeps Filters + Sort, mobile drops the strip.
@@ -140,7 +140,8 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | Q12 | Remove with × | Two chips on; the × on each removes just that filter. | aria-label “Remove 18 KT”. Same as removing it in the rail or applied row. | Any |
 | Q13 | No “In store only” chip | Store-only is under 5% of filtering users on every page (highest: Mangalsutra 4.8%), so it lives first in the rail’s Availability group, not in the chip row. | Flag storeOnly; turns off “Exclude Out Of Stock”. Add as a chip only via SMART_PIN (store campaigns). | Any |
 | Q14 | Silver page chips | For men (23.9%) · Bracelets · Earrings · Chains · Rings · Bangles · Earrings & Necklace Set · Necklaces. Category-led: 13 values clear 5%, the top 8 are kept; Anklets, Pendants, Kada… stay in the rail. | SMART_FY['Silver Jewellery'] | Any |
-| Q15 | No smart filters (Coins, All Jewellery) | Coins and Gift Cards have no FY filter data; All Jewellery has 22 filtering users. The row stays empty: desktop shows Filters + Sort, mobile drops the strip. | SMART_FY page with [] or no entry → chipList() empty. Revisit when the page has ≥1,000 filtering users. | Any |
+| Q15 | No smart filters (Coins, Gift Cards) | Coins and Gift Cards have no FY filter data, so the row stays empty: desktop shows Filters + Sort, mobile drops the strip. | No SMART_FY entry → chipList() empty. Add one once the page has ≥1,000 filtering users. | Any |
+| Q16 | Smart filters · All Jewellery | 18 KT · Plain gold · Diamond · Earrings · Rings · Gold · Necklaces · 14 KT. Only 22 filtering users here, so the row is borrowed: 5 materials that pass 5% on 9–11 of the other 12 pages, plus the 3 categories most used on mixed listings (Collections, Gifting). | SMART_FY['All Jewellery'] (derived; replace with its own data once it has ≥1,000 filtering users) | Any |
 | Q08 | Smart filters · Earrings | 18 KT (35.3%) · Studs (29.3%) · Diamond · Hoops · Gold · Drops · Plain gold · 22 KT. 9 values clear 5%; 14 KT (5.1%) is the one cut by the cap of 8. | SMART_FY.Earrings | Any |
 | Q09 | Smart filters · Rings | 18 KT (34.4%) · Plain gold (31.9%) · Diamond (29.6%) · 14 KT · Gold · Silver. Six values clear 5%; Women (6.8%) is skipped as it covers 89% of rings. | SMART_FY.Rings | Any |
 

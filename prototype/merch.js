@@ -26,7 +26,7 @@ const orderValues = (key, vals) => ORDINAL.has(key) ? vals : vals.slice().sort((
    · a value earns a chip when ≥5% of the page's filtering users pick it (the break in the data on every page);
    · skip values that don't narrow: Shop For “Women” (87–97% of designs on every listing) and the page's own category;
    · one chip per label (Metal “Silver” folds into Jewellery Type “Silver”), max 8, ordered by usage;
-   · pages under 1,000 filtering users (All Jewellery: 22) or with no data (Coins, Gift Cards) get no chips.
+   · All Jewellery (22 filtering users) borrows from the other pages (see its entry); no data (Coins, Gift Cards) → no chips.
    Row = [label, facet key, live value, % of filtering users]. Kinds: facet key · 'band' (Price preset) · 'flag' (storeOnly).
    SMART_PIN[page] overrides a page for campaigns. A chip only shows if it returns designs (chipHas). */
 const SMART_FY = {
@@ -40,7 +40,10 @@ const SMART_FY = {
   "Silver Jewellery": [["For men", "shopFor", "Men", 23.9], ["Bracelets", "cat", "Bracelet", 22.3], ["Earrings", "cat", "Earrings", 17.3], ["Chains", "cat", "Chain", 15.8], ["Rings", "cat", "Ring", 14.4], ["Bangles", "cat", "Bangle", 13.6], ["Earrings & Necklace Set", "cat", "Earrings & Necklace Set", 13.3], ["Necklaces", "cat", "Necklace", 13.0]],
   "Collections": [["Plain gold", "type", "Gold Jewellery", 27.7], ["Diamond", "type", "Diamond Jewellery", 15.5], ["14 KT", "karat", "14", 13.9], ["Earrings", "cat", "Earrings", 13.5], ["18 KT", "karat", "18", 12.1], ["Necklaces", "cat", "Necklace", 9.9], ["Gold", "metal", "Gold", 8.1], ["Rings", "cat", "Ring", 7.4]],
   "Gifting": [["Gold", "metal", "Gold", 31.7], ["Plain gold", "type", "Gold Jewellery", 25.6], ["18 KT", "karat", "18", 16.7], ["Diamond", "type", "Diamond Jewellery", 15.0], ["14 KT", "karat", "14", 11.1], ["Earrings", "cat", "Earrings", 10.8], ["Gemstones", "type", "Jewellery with Gemstones", 10.7], ["Bracelets", "cat", "Bracelet", 9.2]],
-  "All Jewellery": [],
+  /* All Jewellery has only 22 filtering users, so its row is derived from the other 12 pages (442,583 filtering users):
+     3 category chips (category = ~1/3 of selections on the mixed pages Collections, Gifting and All Jewellery; ranked by
+     Collections + Gifting use) + 5 material chips (pooled % across all pages; each passes 5% on 9–11 of 12 pages). */
+  "All Jewellery": [["18 KT", "karat", "18", 33.8], ["Plain gold", "type", "Gold Jewellery", 24.9], ["Diamond", "type", "Diamond Jewellery", 20.9], ["Earrings", "cat", "Earrings", 13.0], ["Rings", "cat", "Ring", 11.6], ["Gold", "metal", "Gold", 10.5], ["Necklaces", "cat", "Necklace", 9.6], ["14 KT", "karat", "14", 8.9]],
   "Bracelets & Bangles": [["18 KT", "karat", "18", 44.2], ["Diamond", "type", "Diamond Jewellery", 22.9], ["Gold", "metal", "Gold", 16.7], ["Plain gold", "type", "Gold Jewellery", 12.6], ["14 KT", "karat", "14", 7.1], ["22 KT", "karat", "22", 6.4], ["Bracelets", "cat", "Bracelet", 5.3]],
   "Necklaces & Pendants": [["Plain gold", "type", "Gold Jewellery", 43.0], ["18 KT", "karat", "18", 35.9], ["Diamond", "type", "Diamond Jewellery", 23.8], ["Gold", "metal", "Gold", 9.3], ["14 KT", "karat", "14", 5.4], ["Drops", "style", "Drops", 5.4], ["Necklaces", "cat", "Necklace", 5.3], ["22 KT", "karat", "22", 5.0]]
 };
