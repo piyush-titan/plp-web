@@ -4,35 +4,36 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 **How to open any scenario:** open the explorer (site root), then either pick **Module → Scenario** in the bar at the top, search all scenarios by keyword, or click a module tab and a case. Each case loads that exact state on the right device; **Copy link** shares it.
 
-Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page opened after Add to bag: `bag.html`.
+Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page (View bag): `bag.html`.
 
-**21 modules · 214 scenarios**
+**22 modules · 238 scenarios**
 
 ## Feature inventory
 
 | # | Module | What it covers | Scenarios |
 |---|---|---|---:|
 | 1 | Page & header | Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid | 10 |
-| 2 | Filters · desktop | Left rail, open by default at ≥1024 px | 13 |
-| 3 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
-| 4 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026). A value earns a chip when ≥5% of that page’s filtering users pick it; Shop For “Women” (87–97% | 12 |
-| 5 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
-| 6 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
-| 7 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
-| 8 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 16 |
-| 9 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 17 |
-| 10 | Frequently bought together | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
-| 11 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
-| 12 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, and Stores in the header | 15 |
-| 13 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
-| 14 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 8 |
-| 15 | Offer · making charges | Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off | 9 |
-| 16 | Personalisation | Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit | 12 |
-| 17 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
-| 18 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
-| 19 | Exit intent | Desktop only (≥1024 px with a mouse) | 5 |
-| 20 | Loading, empty & errors | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
-| 21 | Responsive & accessibility | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
+| 2 | Category pages | Every category with decided smart filters has its own PLP: Earrings, Rings, Bracelets & Bangles (Bracelets, Bangles), Necklaces & Pendants (Necklaces, Pendants), Mangalsutra, Silver Jewellery, Collections, Gifting, plus All Jewellery, Coins and Gift Cards | 15 |
+| 3 | Filters · desktop | Left rail, open by default at ≥1024 px | 12 |
+| 4 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
+| 5 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026) | 12 |
+| 6 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
+| 7 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
+| 8 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
+| 9 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 16 |
+| 10 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 23 |
+| 11 | Frequently bought together | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
+| 12 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
+| 13 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, and Stores in the header | 15 |
+| 14 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
+| 15 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 12 |
+| 16 | Offer · making charges | Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off | 9 |
+| 17 | Personalisation | Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit | 12 |
+| 18 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
+| 19 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
+| 20 | Exit intent | Desktop only (≥1024 px with a mouse) | 5 |
+| 21 | Loading, empty & errors | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
+| 22 | Responsive & accessibility | Breakpoints: ≥1280 desktop (rail 272 px + 3 columns, 4 when hidden) · 1024–1279 laptop (rail 248 px + 3, 4 when hidden) · 768–1023 tablet (drawer, 3 columns) · <768 mobile (pill, 2 columns or 1) | 5 |
 
 ## 1. Page & header
 
@@ -61,7 +62,37 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | H10 | Footer | Live footer at the end of the page. On mobile, tap a heading to open its links. | Same links, order and assets as miabytanishq.com; currency toggle is visual only here. | Any |
 | H09 | Back from a product page | Reloads as if returning from a product: same filters and batches, the product back in view and outlined. | Implemented: saveReturn() on product click, tryRestore() on load (see L10 and the dev spec). | Any |
 
-## 2. Filters · desktop
+## 2. Category pages
+
+**Rules**
+
+- Every category with decided smart filters has its own PLP: Earrings, Rings, Bracelets & Bangles (Bracelets, Bangles), Necklaces & Pendants (Necklaces, Pendants), Mangalsutra, Silver Jewellery, Collections, Gifting, plus All Jewellery, Coins and Gift Cards.
+- Data for the 9 newer pages comes from the live site (pages-data.js, 11 Dec 2026): the live filter groups, values and counts, and the first 48 designs in live Best Matches order with name, price, photos, stock, attributes and real size variants. The design count in the title is the live total.
+- Header category bar opens each page; Bracelets & Bangles and Necklaces & Pendants show their sub-categories as tabs under the title and in the breadcrumb (live mega menu). Mobile: the menu lists all pages.
+- Smart filters per page follow SMART_FY (see Smart filters). A chip whose value has no designs among the loaded ones stays hidden.
+- Track: plp_view {category, count}.
+
+**Scenarios**
+
+| ID | Scenario | What happens | Developer notes | Device |
+|---|---|---|---|---|
+| N01 | All Jewellery | 2,726 designs live · smart filters: 18 KT · Plain gold · Diamond · Earrings · Rings · Gold · Necklaces · 14 KT | ?cat=all | Any |
+| N02 | Earrings | 949 designs live · smart filters: 18 KT · Studs · Diamond · Hoops · Gold · Drops · Plain gold · 22 KT | ?cat=earrings | Any |
+| N03 | Rings | 537 designs live · smart filters: 18 KT · Plain gold · Diamond · 14 KT · Gold · Silver | ?cat=rings | Any |
+| N04 | Bracelets & Bangles | 267 designs live · smart filters: 18 KT · Diamond · Gold · Plain gold · 14 KT · 22 KT · Bracelets | cgid mi-bracelets-and-bangles · ?cat=bb | Any |
+| N05 | Bracelets (in Bracelets & Bangles) | 165 designs live · smart filters: 18 KT · Diamond · Gold · Plain gold · Silver · 14 KT · 22 KT | cgid mi-bracelets · ?cat=bracelets | Any |
+| N06 | Bangles (in Bracelets & Bangles) | 93 designs live · smart filters: 18 KT · 22 KT · Diamond | cgid mi-bangles · ?cat=bangles | Any |
+| N07 | Necklaces & Pendants | 628 designs live · smart filters: Plain gold · 18 KT · Diamond · Gold · 14 KT · Drops · Necklaces · 22 KT | cgid mi-necklaces-and-pendants · ?cat=np | Any |
+| N08 | Necklaces (in Necklaces & Pendants) | 259 designs live · smart filters: Plain gold · 18 KT · Diamond · 9 KT · Gold · 14 KT | cgid mi-necklaces-and-pendants-necklaces · ?cat=necklace | Any |
+| N09 | Pendants (in Necklaces & Pendants) | 242 designs live · smart filters: Plain gold · 14 KT · Gemstones · Silver · Gold · 18 KT · Diamond · 22 KT | cgid mi-pendants · ?cat=pendants | Any |
+| N10 | Mangalsutra | 71 designs live · smart filters: 18 KT · 22 KT · Plain gold · Diamond | cgid mi-mangalsutra · ?cat=mangalsutra | Any |
+| N11 | Silver Jewellery | 848 designs live · smart filters: For men · Bracelets · Earrings · Chains · Rings · Bangles · Earrings & Necklace Set · Necklaces | ?cat=silver | Any |
+| N12 | Collections | 2,324 designs live · smart filters: Plain gold · Diamond · 14 KT · Earrings · 18 KT · Necklaces · Gold · Rings | cgid mi-collections · ?cat=collections | Any |
+| N13 | Gifting | 2,731 designs live · smart filters: Gold · Plain gold · 18 KT · Diamond · 14 KT · Earrings · Gemstones · Bracelets | cgid mi-mia-gifting · ?cat=gifting | Any |
+| N14 | Coins | 73 designs live · no smart filters | ?cat=coins | Any |
+| N15 | Gift Cards | no smart filters | ?cat=giftcards | Any |
+
+## 3. Filters · desktop
 
 **Rules**
 
@@ -86,14 +117,13 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | D05 | Long list · collapsed | Product Category (19 values) shows the 6 most-used + “Show all 19”. No search box in filters. | Threshold: >8 collapses to 6. Selected values stay visible when collapsed. Filters have no search (removed Dec 2026). | Desktop |
 | D07 | Price · budget preset | ₹10K–25K preset applied; inputs show the range. | Presets are shortcuts that write to the existing Price facet (pmin/pmax). | Desktop |
 | D08 | Price · min above max | Inline error; nothing is applied. | Validate on Apply/Enter. Empty min = 0, empty max = no upper limit. | Desktop |
-| D09 | Price · not a number | “25k” is rejected with an example of what works. | Accept digits and commas only; strip commas before sending. | Desktop |
 | D10 | Dirty Style values (Earrings) | Live values like “Stud” and “Studs”, “Oreange Peel,Hoops” are shown as they are. | Don’t clean in the UI. Catalogue team to merge duplicates and fix spelling at source. | Desktop |
 | D11 | Availability: only in store | “Available only in store” on: only pieces sold in Mia stores show; “Exclude Out Of Stock” switches off. | Two switches, mutually exclusive (setFlag in events.js). URL: storeonly=1. Production: map to the store-availability refinement. | Desktop |
 | D12 | Retired filters | Quick Delivery and Try On no longer appear, even if the API still returns them. | RETIRED_GROUPS in core.js. Ask the search team to drop both refinements so counts and URLs stay clean. | Desktop |
 | D13 | Laptop (1280 px) | Narrower rail (248 px); still 3 columns, 4 when hidden. | CSS only: --rail-w and --cols per breakpoint. | Laptop |
 | D14 | Deep scroll (sticky rail) | Scrolled far down: the rail’s end stays in view; scroll up a little and the rail comes back down with the page. | position: sticky + `top` driven by scroll delta (events.js stickRail): clamp(innerHeight − railHeight − 16, top − dy, header + toolbar + 12). Re-clamp on resize and on rail size change (ResizeObserver). Desktop only; drawer/sheets untouched. Do NOT add align-self to .rail: it shrinks the fixed tablet drawer. | Desktop |
 
-## 3. Filters · mobile & tablet
+## 4. Filters · mobile & tablet
 
 **Rules**
 
@@ -118,7 +148,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | M09 | Tablet drawer | Filters button opens the rail as a left drawer. | Same component as the desktop rail with a draft and an Apply footer. | Tablet |
 | M10 | Tablet drawer · selected | Draft count on Apply; Clear all resets the draft only. | — | Tablet |
 
-## 4. Smart filters
+## 5. Smart filters
 
 **Rules**
 
@@ -145,7 +175,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | Q08 | Smart filters · Earrings | 18 KT (35.3%) · Studs (29.3%) · Diamond · Hoops · Gold · Drops · Plain gold · 22 KT. 9 values clear 5%; 14 KT (5.1%) is the one cut by the cap of 8. | SMART_FY.Earrings | Any |
 | Q09 | Smart filters · Rings | 18 KT (34.4%) · Plain gold (31.9%) · Diamond (29.6%) · 14 KT · Gold · Silver. Six values clear 5%; Women (6.8%) is skipped as it covers 89% of rings. | SMART_FY.Rings | Any |
 
-## 5. Sort & applied filters
+## 6. Sort & applied filters
 
 **Rules**
 
@@ -164,7 +194,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | Q06 | Applied row + Clear all | Every filter is removable; Clear all resets to the category. | — | Any |
 | Q10 | Filters & Sort tabs open | Rail open and Sort open: both tabs a shade deeper pink. | .tb-filter.is-open · .sort-btn.is-open | Desktop |
 
-## 6. Product card
+## 7. Product card
 
 **Rules**
 
@@ -196,7 +226,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | C11 | Long name | Two lines, then an ellipsis. Spec hugs the name (4 px); CTA rows stay aligned. | line-clamp: 2, no reserved min-height (a 1-line name must not leave a blank line). Alignment comes from the tile footer: margin-top: auto. | Any |
 | C14 | One per row (mobile) | Bigger pictures on a phone. | Toggle beside the count; kept for the session. | Mobile |
 
-## 7. Product photos
+## 8. Product photos
 
 **Rules**
 
@@ -220,7 +250,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | G07 | One per row (mobile) | Big photos with the same arrows and dots. | — | Mobile |
 | G08 | Broken photos | Placeholder keeps the shape; arrows still step through the slots. | onerror → placeholder per slide. | Any |
 
-## 8. Visual search
+## 9. Visual search
 
 **Rules**
 
@@ -243,7 +273,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | V03 | Search by photo (header camera) | Upload state: drop zone, formats + 5 MB, tips, sample photos. | openVisual(). Accept image/*; desktop drag and drop. | Desktop |
 | V04 | Photo results | A sample photo searched: framed area and best matches. | Uploaded photo → object URL preview; API returns category + SKUs. | Desktop |
 | V05 | Photo too big | A 7.2 MB file is refused before upload with the size and the limit. | Check file.size client-side; never send. | Desktop |
-| V06 | Not a photo | A PDF is refused: “Use JPG, PNG or HEIC.” | Check file.type against image/jpeg/png/webp/heic. | Desktop |
+| V06 | Not a photo | A PDF is refused: “Use JPG, PNG or HEIC.” | Check file.type against image/jpeg\|png\|webp\|heic. | Desktop |
 | V07 | No match | Tips, Try another photo, Ask a Mia expert. | API returns 0 results or low confidence. | Desktop |
 | V08 | Search failed | Try again; the photo stays. | Timeout 8 s → failed state. | Desktop |
 | V09 | Add to bag from results | First match added: card turns “In bag”, panel stays. | Same add rules as the grid (ring size, already in bag). | Desktop |
@@ -255,14 +285,14 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | V15 | Mobile · adjust area | Adjust area opens the photo big so the frame is easy to drag with a thumb; Done collapses it. | Small photo strip is not interactive; edit mode enlarges it (touch-action: none on the photo). | Mobile |
 | V16 | Similar designs · area | From a tile, the frame covers the piece; tighten it to focus on one motif. | Same frame on product images; spots only when the API finds more than one piece. | Desktop |
 
-## 9. Add to bag
+## 10. Add to bag
 
 **Rules**
 
 - One CTA slot per card: Add to bag → In bag (solid). Tapping In bag says it’s already there; it never adds a second fine-jewellery piece.
-- Rings: pick a size first (in-stock sizes only, in MM as on the live site). A missing size becomes a lead, never a dead end.
+- Sized pieces (rings, bangles, bracelets, mangalsutra, chains): Add to bag opens Select size. Every size Mia sells shows in one view; in-stock sizes are white, the rest grey with “Request” (tap → request form with that size). Size and weight are tied: each in-stock size is a variant with its own gross weight and price, so choosing a weight chooses its size and the price follows. Size guide (live content) opens inside the same sheet.
 - Coins: stepper, max 10 per order (confirm with business). Gift cards: amount + quantity.
-- A shopper’s Add to bag (grid, Frequently bought together, Visual search, size sheet, gift card, Add set) adds the piece AND opens the bag page (bag.html) in a new tab named “mia-bag”, so repeat adds reuse one tab. The tab opens inside the click (no popup blocker), shows “Adding…” for that piece, then the real bag; a failed add shows an error there and Retry stays on the PLP. The PLP tab keeps its state (In bag, Frequently bought together panel, offer progress). Bag changes in either tab sync both ways. Context toggle: “Add to bag opens the bag in a new tab”.
+- Add to bag keeps the shopper on the PLP (no redirect, no new tab): the CTA turns to In bag and the post-add feedback below confirms it. View bag / Checkout are explicit taps.
 - After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with Checkout.
 - Variant B (agency’s sticky bar) stays until dismissed. Ship A and B as an A/B test and drop B if it doesn’t lift PLP → checkout.
 - If adding fails, the CTA stays as it was and a warning toast offers Retry.
@@ -289,8 +319,14 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | B15 | Gift card amount | Presets, custom amount, quantity. | — | Any |
 | B16 | Gift card · invalid | Custom amount out of range. | ₹1,000 to ₹1,00,000. | Any |
 | B17 | Add to bag fails | CTA unchanged; warning toast with Retry. | Retry re-sends the same request; no duplicate lines. | Any |
+| B18 | Size + weight, many sizes | All sizes in one view; in-stock ones white, the rest grey with “Request”. Weight chips are the in-stock variants: picking 3.74 g selects 17.20 MM and the price follows. | variants(p) = [{size, weight, price}] (live: Tile-LowestGrossWeight per size). Weight chip carries data-size, so one handler keeps both rows in sync. | Any |
+| B19 | One size in stock (live norm) | Most live designs have one size in stock: it is pre-selected with its weight and price; every other size is requestable. | Real data: 22 of 24 bangles and every mangalsutra sampled have one in-stock size. | Any |
+| B20 | Tap a size not in stock | Opens the request form with that size already chosen. | size-req → lead mode, lead.size preset. | Any |
+| B21 | Size guide · rings | Live guide content (how to measure, size ↔ diameter table, tolerance) inside the same sheet. Rows this design has in stock are marked and tappable; others say Request. | MIA_SIZE_GUIDES[sizeChart] (live sizeGuideTemplateHtml). Row ↔ size matched on the unit column (diameter / cm / inches). | Any |
+| B22 | Size guide · bracelets (cm) | Bracelet guide: CMS ↔ inches; the bracelet’s in-stock length is marked. | size-chart-bracelets | Any |
+| B23 | Size guide · mangalsutra (inches) | Mangalsutra length guide: CMs ↔ inches (no measuring steps on the live guide). | size-chart-Mangalsutra | Mobile |
 
-## 10. Frequently bought together
+## 11. Frequently bought together
 
 **Rules**
 
@@ -317,7 +353,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | F09 | Store mode | Suggestions only from the store’s own stock. | stockAt(x, store) > 0. | Desktop |
 | F10 | Add failed | No panel when the add fails; warning toast with Retry. | fbtAfterAdd runs only after a successful add. | Any |
 
-## 11. Wishlist
+## 12. Wishlist
 
 **Rules**
 
@@ -337,7 +373,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | W03 | Logged out | Log in to save; the tapped piece is saved after login. | Keep the pending sku through the login redirect. | Any |
 | W04 | Several saved | Hearts filled on each saved card; header icon unchanged, as live. | Header matches the live site, which shows no wishlist count. | Any |
 
-## 12. Omni · shop by store
+## 13. Omni · shop by store
 
 **Rules**
 
@@ -368,7 +404,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | O14 | Store · empty category | Nothing in this category at this store; try another or shop online. | — | Any |
 | O15 | Store · failed to load | Try again or shop online. | — | Any |
 
-## 13. Omni · product in store
+## 14. Omni · product in store
 
 **Rules**
 
@@ -398,12 +434,14 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | P14 | Tiles after checking | “In 3 stores near you” is cached on the tile. | Cache results per sku for the session. | Any |
 | P15 | Visit booked on tile | Green line names the store. | — | Any |
 
-## 14. Section breakers
+## 15. Section breakers
 
 **Rules**
 
 - Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).
-- Product names in compact places (Recently viewed, Complete the set, mini-bag, sticky bag bar, toasts, sheets) never set the width: cards have a fixed width (Recently viewed 140 px desktop / 112 px mobile, 12 px gaps) and names truncate with “…” (1 line in rails, 2 lines in lists).
+- Product rails in breakers show 5½ cards on desktop, 4½ on tablet and 2½ on mobile (card width = (rail − gaps) ÷ 5.5), so pieces read at a useful size and the half card signals scroll. Names never set the width: 1 line, then “…”.
+- Every breaker sits on its own surface colour so it reads as a distinct section. Copy (kicker, title, description, CTA), background colour, accent and art are CMS fields per breaker (BREAKER_CMS in merch.js); text breakers (Gold exchange, Expert, Gifting) take an art photo beside the copy (on top on mobile).
+- Seasons (BREAKER_SEASONS): a date range that re-skins every breaker (surface, accent, art) and can rewrite copy for named breakers, e.g. Wedding season, Diwali & Dhanteras, Valentine’s. Production: active season = dates include today. Explorer: cases S21–S24.
 - Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.
 - Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.
 - Each has one job and one primary action. All copy is customer-facing (no internal notes on screen); offer terms need business/legal sign-off.
@@ -421,8 +459,12 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
 | S09 | Making charges offer | Goal: AOV · conversion. Forced into the first slot (row 2). | Eligibility: the listing has offer designs. Jumps to the first slot once an offer design is in the bag. | Any |
 | S20 | Filtered: fewer modules | With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside. | — | Any |
+| S21 | Default look (CMS) | Each breaker on its own surface colour; Gold exchange with its art photo beside the copy. | BREAKER_CMS[id] = {kicker, title, desc, cta, bg, accent, img}. bg → --mod-bg, accent → --mod-accent. | Any |
+| S22 | Season · Wedding | Warm sand surface, copper accent and wedding art on every breaker; Gifting copy rewritten for the wedding guest list. | BREAKER_SEASONS.wedding (1 Nov – 15 Feb). state.season = 'wedding'. | Any |
+| S23 | Season · Diwali & Dhanteras | Marigold surface; Gold exchange becomes the Dhanteras exchange. | BREAKER_SEASONS.diwali (15 Oct – 5 Nov). | Any |
+| S24 | Season · Valentine’s | Rose surface on a product-rail breaker: the rail and copy stay, only the look changes. | BREAKER_SEASONS.valentine (1 – 14 Feb). Season look applies to every breaker; copy only where named. | Any |
 
-## 15. Offer · making charges
+## 16. Offer · making charges
 
 **Rules**
 
@@ -448,7 +490,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | T08 | Shop offer designs | Filters the listing to offer designs; “On offer” chip in the applied row, URL ?onoffer=1. | Same refinement as the live “Best Sellers: On offer” value. | Any |
 | T09 | Not eligible added | Silver piece added: no offer line, breaker unchanged. | Only eligible items count (live: “Cart Value for Discount Applicable Products”). | Desktop |
 
-## 16. Personalisation
+## 17. Personalisation
 
 **Rules**
 
@@ -476,7 +518,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | Z06 | Ring size · all rings | “See all rings in my size” opens Rings filtered to that size. | rsize refinement; a ring matches if that size is in stock. | Any |
 | Z07 | Mobile | Same breakers at 2 columns; fixed-width cards, names truncate. | — | Mobile |
 
-## 17. eSpots & trust strip
+## 18. eSpots & trust strip
 
 **Rules**
 
@@ -500,7 +542,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | E06 | Trust strip | Auto-scrolling marquee under the top banner; pauses on hover. | .trust > ul.tr-track: items rendered twice (2nd copy aria-hidden), CSS translateX(-50%) loop, 40s desktop / 30s mobile. Reduced motion: static, swipeable. | Any |
 | E07 | Store mode | eSpots step aside while browsing one store’s stock. | — | Any |
 
-## 18. Grid layout engine
+## 19. Grid layout engine
 
 **Rules**
 
@@ -523,7 +565,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | K07 | Filters applied | 2 filters: eSpots step aside, modules that need the unfiltered list too. | espotsOn(): not in store mode and < 2 filters. | Any |
 | K08 | After Load more | Second batch appended: nothing above moved; the full-row eSpot lands in batch 2. | Plan on the full result count; emit only items of the new batch. | Desktop |
 
-## 19. Exit intent
+## 20. Exit intent
 
 **Rules**
 
@@ -543,7 +585,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | X04 | Suppressed: item in bag | Shoppers who added something never see it. | Also suppressed after a save, a store check or any lead. | Desktop |
 | X05 | Suppressed: mobile | No exit intent on touch devices. | Don’t use back-button or tab-switch triggers. | Mobile |
 
-## 20. Loading, empty & errors
+## 21. Loading, empty & errors
 
 **Rules**
 
@@ -578,7 +620,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | L13 | Network error | Try again keeps filters. | — | Any |
 | L14 | Slow network | Turns on Slow network; Load more takes longer and shows the spinner. | — | Any |
 
-## 21. Responsive & accessibility
+## 22. Responsive & accessibility
 
 **Rules**
 

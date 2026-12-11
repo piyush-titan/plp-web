@@ -15,7 +15,7 @@
 <header class="bh">
   <a class="brand" href="index.html"><span class="mark">Mia</span><span><b>Section breakers</b><small>Developer reference</small></span></a>
   <nav class="bn" aria-label="Sections">
-    <a href="#catalogue">Catalogue</a><a href="#rules">Placement rules</a><a href="#sizes">Sizes × columns</a><a href="#sim">Simulator</a><a href="#config">Config</a>
+    <a href="#catalogue">Catalogue</a><a href="#rules">Placement rules</a><a href="#sizes">Sizes × columns</a><a href="#sim">Simulator</a><a href="#look">Content &amp; look</a><a href="#config">Config</a>
   </nav>
   <div class="links"><a class="tbtn" href="index.html"><span class="ms">view_quilt</span>Edge-case explorer</a><a class="tbtn" href="site.html" target="_blank" rel="noopener"><span class="ms">open_in_new</span>PLP</a></div>
 </header>
@@ -34,7 +34,7 @@
 
   <section id="catalogue" class="sec">
     <div class="sec-h"><div><p class="ov">1 · Catalogue</p><h2>All section breakers to build</h2></div>
-      <div class="seg" role="radiogroup" aria-label="Preview width" id="dev"></div></div>
+      <div class="seg-row"><div class="seg" role="radiogroup" aria-label="Season look" id="season"></div><div class="seg" role="radiogroup" aria-label="Preview width" id="dev"></div></div></div>
     <p class="lead">Live renders from the prototype code, at the real device width (scaled to fit). eSpot previews include the products around them so you can see how they sit in the grid.</p>
     <div id="cards"></div>
   </section>
@@ -70,6 +70,15 @@
     </div>
   </section>
 
+  <section id="look" class="sec">
+    <p class="ov">6 · Content &amp; look</p><h2>What the business team changes, per breaker and per season</h2>
+    <p class="lead">Every breaker has its own surface colour, so it reads as a separate section in the grid. Copy, colour, accent and art come from the CMS; a season re-skins all breakers for its dates. Switch “Season look” in the catalogue to preview.</p>
+    <div class="two">
+      <div><h3>Per breaker (BREAKER_CMS)</h3><pre><code id="cms"></code></pre></div>
+      <div><h3>Seasons (BREAKER_SEASONS)</h3><pre><code id="seasons"></code></pre><h3>Rules</h3><ul class="steps" id="lookrules"></ul></div>
+    </div>
+  </section>
+
   <section id="config" class="sec">
     <p class="ov">5 · Config</p><h2>What the CMS stores, and what the front end does</h2>
     <div class="two">
@@ -82,6 +91,8 @@
 
 <script src="data.js"></script>
 <script src="facets.js"></script>
+<script src="pages-data.js"></script>
+<script src="sizeguides.js"></script>
 <script src="stores.js"></script>
 <script src="core.js"></script>
 <script src="layout.js"></script>

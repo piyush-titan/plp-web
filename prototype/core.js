@@ -16,11 +16,17 @@ const ic = (n, cls) => '<span class="ms ' + (cls || '') + '" aria-hidden="true">
 const bp = () => matchMedia('(min-width:1024px)').matches ? 'd' : matchMedia('(min-width:768px)').matches ? 't' : 'm';
 
 /* ---------------- Data ---------------- */
-const ALL = window.MIA_PRODUCTS || [];
+/* pages-data.js adds the 9 live listings (Bracelets … Gifting): their designs, filters, live order and real size variants. */
+const PD = window.MIA_PAGES || { facets: {}, products: [], extra: {}, sizes: {}, rank: {} };
+const ALL = (window.MIA_PRODUCTS || []).concat(PD.products);
 const BYID = {}; ALL.forEach(p => { BYID[p.id] = p; });
+Object.keys(PD.extra).forEach(id => { if (BYID[id]) BYID[id].pg = PD.extra[id]; });
+Object.keys(PD.sizes).forEach(id => { if (BYID[id]) Object.assign(BYID[id], PD.sizes[id]); });
+const PAGE_RANK = {}; Object.keys(PD.rank).forEach(k => { PAGE_RANK[k] = {}; PD.rank[k].forEach((id, i) => { PAGE_RANK[k][id] = i; }); });
+const onPage = k => p => (p.pg || []).indexOf(k) > -1;
 const STORES = window.MIA_STORES || [];
 const STORE_BY = {}; STORES.forEach(s => { STORE_BY[s.id] = s; });
-const LIVE = JSON.parse(JSON.stringify(window.MIA_FACETS || {}));
+const LIVE = JSON.parse(JSON.stringify(Object.assign({}, window.MIA_FACETS || {}, PD.facets)));
 /* Retired filters (business decision, Dec 2026): Quick Delivery and Virtual Try-On no longer exist, so they are
    dropped from every PLP even if the search API still returns them. */
 const RETIRED_GROUPS = new Set(['quick', 'tryOn']);
@@ -45,9 +51,19 @@ const SCEN = {
   rings: { label: 'Rings', base: p => p.cat === 'Ring', chips: [['Diamond', 'type', 'Diamond Jewellery'], ['Plain Gold', 'type', 'Gold Jewellery'], ['14 KT', 'karat', '14'], ['18 KT', 'karat', '18'], ['Women', 'shopFor', 'Women'], ['Unisex', 'shopFor', 'Unisex']] },
   silver: { label: 'Silver Jewellery', base: p => p.metal === 'Silver' && p.kind === 'fine', chips: [] },
   coins: { label: 'Coins', base: p => p.kind === 'coin', chips: [['Gold', 'metal', 'Gold'], ['Silver', 'metal', 'Silver'], ['24 KT', 'karat', '24'], ['22 KT', 'karat', '22'], ['1 GM', 'weight', '1 GM']] },
-  giftcards: { label: 'Gift Cards', base: p => p.kind === 'giftcard', chips: [] }
+  giftcards: { label: 'Gift Cards', base: p => p.kind === 'giftcard', chips: [] },
+  /* Live listings (pages-data.js): first 24 designs of each, in live order */
+  bb: { label: 'Bracelets & Bangles', base: onPage('bb'), chips: [] },
+  bracelets: { label: 'Bracelets', parent: 'bb', base: onPage('bracelets'), chips: [] },
+  bangles: { label: 'Bangles', parent: 'bb', base: onPage('bangles'), chips: [] },
+  np: { label: 'Necklaces & Pendants', base: onPage('np'), chips: [] },
+  necklace: { label: 'Necklaces', parent: 'np', base: onPage('necklace'), chips: [] },
+  pendants: { label: 'Pendants', parent: 'np', base: onPage('pendants'), chips: [] },
+  mangalsutra: { label: 'Mangalsutra', base: onPage('mangalsutra'), chips: [] },
+  collections: { label: 'Collections', base: onPage('collections'), chips: [] },
+  gifting: { label: 'Gifting', base: onPage('gifting'), chips: [] }
 };
-const NAV = ['all', 'earrings', 'rings', 'silver', 'coins', 'giftcards'];
+const NAV = ['all', 'earrings', 'rings', 'bb', 'bracelets', 'bangles', 'np', 'necklace', 'pendants', 'mangalsutra', 'silver', 'collections', 'gifting', 'coins', 'giftcards'];
 
 /* Facets mirror miabytanishq.com (30 Nov 2026): keys, titles, order and values come from facets.js per PLP. */
 const FACETS = [
@@ -79,13 +95,41 @@ function specOf(p) {
 }
 const priceOf = p => p.kind === 'giftcard' ? p.priceMin : p.price;
 const wasOf = p => p.offer ? Math.round(p.price / (1 - p.offer.pct / (p.offer.type === 'flat' ? 100 : 400))) : null;
-/* SAMPLE ring stock: deterministic. “Only 1 left” rings have a single size. */
-function ringSizes(p) {
+/* Sizes are variants: each size is its own SKU with its own gross weight and price (live: Tile-LowestGrossWeight).
+   Products from the live listings carry p.sizes [{size, weight, price}] = the sizes in stock.
+   Older sample rings: SAMPLE sizes (deterministic; “Only 1 left” = one size) with SAMPLE weights and prices. */
+function sampleRingSizes(p) {
   const n = num(p.id);
   if (p.stock === 'low') return [RSIZES[n % RSIZES.length]];
   return RSIZES.filter((z, i) => (n + i) % 3 !== 0);
 }
-const needsSize = p => p.cat === 'Ring' && p.kind === 'fine';
+const GOLD_PER_G = 6500;   /* SAMPLE: price step per extra gram for the sample rings */
+function variants(p) {
+  if (!p || p.kind !== 'fine') return [];
+  if (p.sizes && p.sizes.length) return p.sizes;
+  if (p.cat !== 'Ring') return [];
+  if (!p._v) {
+    const zs = sampleRingSizes(p), base = 1.6 + (num(p.id) % 25) / 10, w = z => +(base + (parseFloat(z) - 15.6) * 0.21).toFixed(2), w0 = w(zs[0]);
+    p._v = zs.map(z => ({ size: z, weight: w(z), price: Math.round(p.price + (w(z) - w0) * GOLD_PER_G), sample: true }));
+  }
+  return p._v;
+}
+const ringSizes = p => variants(p).map(v => v.size);
+const needsSize = p => variants(p).length > 0;
+const variantOf = (p, z) => variants(p).find(v => v.size === z) || null;
+const unitPrice = (p, z) => { const v = z && variantOf(p, z); return v && v.price ? v.price : priceOf(p); };
+const fmtWeight = w => w == null ? '' : Number(w).toFixed(2) + ' g';
+/* Every size Mia sells for this kind of piece (the live Size filter of the matching listing), so sizes that are
+   not in stock still show (as requestable). Same unit and shape (round / oval “a * b MM”) as the piece's own sizes. */
+const SIZE_LISTING = { 'size-chart-rings': 'rings', 'size-chart-bangles': 'bangles', 'size-chart-bracelets': 'bracelets', 'size-chart-Mangalsutra': 'mangalsutra' };
+function sizeRange(p) {
+  const own = ringSizes(p); if (!own.length) return [];
+  const key = SIZE_LISTING[p.sizeChart || (p.cat === 'Ring' ? 'size-chart-rings' : '')] || (/INCH/.test(own[0]) ? (p.cat === 'Mangalsutra' ? 'mangalsutra' : 'necklace') : null);
+  const g = key && LIVE[key] && LIVE[key].groups.find(x => x.key === 'rsize');
+  const unit = z => (String(z).match(/[A-Z]+$/) || [''])[0], oval = z => /\*/.test(z);
+  const all = (g ? g.vals.map(v => v.v) : []).filter(z => unit(z) === unit(own[0]) && oval(z) === oval(own[0]) && !/^NA$/i.test(z));
+  return Array.from(new Set(all.concat(own))).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b));
+}
 
 /* SAMPLE store-level stock: 0 = not there, 1 = last piece, 2+ = in stock */
 function stockAt(p, sid) {
@@ -121,8 +165,8 @@ function fresh(keep) {
     wish: new Set(), bag: {}, bagSize: {}, lastAdded: null, interest: new Set(), sizeLeads: {},
     loggedIn: true, loc: LOC_DEFAULT, slow: false, error: false, moreFail: false, atcFail: false, storeApiFail: false, variant: 'a',
     store: null, storeLoading: false, storeError: false, storesLoaded: false, recentStores: ['s02'], storeLeads: {}, contact: null, checked: {},
-    forceModule: null, railOpen: new Set(), railClosed: new Set(), railMore: new Set(), priceErr: null,
-    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, bagTab: true, fbt: null, fbtList: null, smartChips: true
+    forceModule: null, season: null, railOpen: new Set(), railClosed: new Set(), railMore: new Set(), priceErr: null,
+    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, fbt: null, fbtList: null, smartChips: true
   };
   (keep || []).forEach(k => { if (k in prev) state[k] = prev[k]; });
   state.recent = state.returningOn ? RECENT_SAMPLE() : [];
@@ -153,7 +197,7 @@ function match(p, f, skip) {
 function results(f) {
   f = f || state.f;
   const list = base().filter(p => match(p, f));
-  const rank = (p, b) => p.badge === b ? 0 : 1, idx = p => ALL.indexOf(p);
+  const pr = PAGE_RANK[state.scen], rank = (p, b) => p.badge === b ? 0 : 1, idx = p => pr && pr[p.id] != null ? pr[p.id] : 10000 + ALL.indexOf(p);   /* live order on the scraped listings */
   const by = {
     best: (a, b) => idx(a) - idx(b),
     new: (a, b) => rank(a, 'New') - rank(b, 'New') || idx(a) - idx(b),
@@ -195,4 +239,4 @@ function groupCount(key, f) { if (key === 'price') return f.price ? 1 : 0; if (k
 const hasFilters = () => base().length > 1 && filterGroups().length > 0;
 function priceLabel(p) { return p.max === Infinity ? 'Above ' + short(p.min) : p.min ? short(p.min) + '–' + short(p.max).slice(1) : 'Under ' + short(p.max); }
 const bagCount = () => Object.keys(state.bag).reduce((s, id) => s + state.bag[id], 0);
-const bagTotal = () => Object.keys(state.bag).reduce((s, id) => s + (BYID[id].kind === 'giftcard' ? (state.giftAmt || 5000) : priceOf(BYID[id])) * state.bag[id], 0);
+const bagTotal = () => Object.keys(state.bag).reduce((s, id) => s + (BYID[id].kind === 'giftcard' ? (state.giftAmt || 5000) : unitPrice(BYID[id], state.bagSize[id])) * state.bag[id], 0);

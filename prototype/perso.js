@@ -67,28 +67,28 @@ function persoHTML(id) {
   switch (id) {
     case 'resume': {
       const lf = lastFilters(), n = results(lfToF(lf)).length;
-      return modShell(id, '<div class="pz-resume"><div><p class="ov">' + ic('history', 'xs') + 'Pick up where you left off</p><h3>Still looking for these?</h3>' +
+      return modShell(id, '<div class="pz-resume"><div><p class="ov">' + ic('history', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3>' +
         '<div class="pz-pills">' + lfLabels(lf).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></div>' +
         '<div class="acts"><button class="btn btn-primary btn-sm" data-act="resume-apply">Show ' + plural(n, 'design') + '</button><button class="text-link" data-act="resume-hide">Not now</button></div></div>');
     }
     case 'wishnews': {
       const w = wishNews();
-      return modShell(id, '<p class="ov">' + ic('favorite', 'xs') + 'From your wishlist</p><h3>' + (w.length > 1 ? 'Pieces you saved have news' : 'A piece you saved has news') + '</h3>' +
+      return modShell(id, '<p class="ov">' + ic('favorite', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, w.length > 1 ? 'title' : 'titleOne') + '</h3>' +
         '<ul class="pz-wish">' + w.map(x => '<li><button class="pz-w-img" data-act="pdp" data-id="' + x.p.id + '"><img src="' + x.p.imgs[0] + '" alt=""></button><div class="pz-w-i"><span class="pz-flag ' + x.kind + '">' + esc(x.label) + '</span><b>' + esc(x.p.name) + '</b><span class="pz-w-p">' + inr(x.p.price) + (x.kind === 'drop' ? '<s>' + inr(state.perso.priceWas[x.p.id]) + '</s>' : '') + '</span></div>' + ctaHTML(x.p) + '</li>').join('') + '</ul>');
     }
     case 'picked': {
       const a = affinity(), list = pickedForYou();
-      return modShell(id, '<p class="ov">' + ic('auto_awesome', 'xs') + 'Picked for you</p><h3>More ' + esc(catPlural(a.cat)) + ' like the ones you viewed</h3><p class="d">Based on what you’ve been looking at' + (a.karat ? ': ' + esc(karatChip(a.karat)) : '') + ', around ' + inr(Math.round(a.price / 1000) * 1000) + '.</p><div class="rail-mini">' + list.map(p => miniCard(p)).join('') + '</div>');
+      return modShell(id, '<p class="ov">' + ic('auto_awesome', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title', { cat: esc(catPlural(a.cat)) }) + '</h3><p class="d">Based on what you’ve been looking at' + (a.karat ? ': ' + esc(karatChip(a.karat)) : '') + ', around ' + inr(Math.round(a.price / 1000) * 1000) + '.</p><div class="rail-mini">' + list.map(p => miniCard(p)).join('') + '</div>');
     }
     case 'insize': {
       const z = state.perso.ringSize, list = inSize();
-      return modShell(id, '<p class="ov">' + ic('straighten', 'xs') + 'In your ring size</p><h3>Rings ready in size ' + esc(z.replace(' MM', ' mm')) + '</h3><p class="d">The size you picked last time. Change it any time in the size step.</p><div class="rail-mini">' + list.map(p => miniCard(p)).join('') + '</div>' +
-        '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="insize-all">See all rings in my size</button></div>');
+      return modShell(id, '<p class="ov">' + ic('straighten', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title', { size: esc(z.replace(' MM', ' mm')) }) + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="rail-mini">' + list.map(p => miniCard(p)).join('') + '</div>' +
+        '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="insize-all">' + bt(id, 'cta') + '</button></div>');
     }
     case 'newsince': {
       const list = newSince(), a = affinity(), d = state.perso.lastVisit;
-      return modShell(id, '<p class="ov">' + ic('fiber_new', 'xs') + 'New since your last visit</p><h3>' + plural(list.length, 'new design') + (a ? ' in ' + esc(catPlural(a.cat)) : '') + '</h3><p class="d">Added in the ' + d + ' days since you were here.</p><div class="rail-mini">' + list.map(p => miniCard(p, 'New')).join('') + '</div>' +
-        '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="newsince-all">See all new arrivals</button></div>');
+      return modShell(id, '<p class="ov">' + ic('fiber_new', 'xs') + bt(id, 'kicker') + '</p><h3>' + plural(list.length, 'new design') + (a ? ' in ' + esc(catPlural(a.cat)) : '') + '</h3><p class="d">Added in the ' + d + ' days since you were here.</p><div class="rail-mini">' + list.map(p => miniCard(p, 'New')).join('') + '</div>' +
+        '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="newsince-all">' + bt(id, 'cta') + '</button></div>');
     }
   }
   return '';

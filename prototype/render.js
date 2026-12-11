@@ -2,17 +2,21 @@
 'use strict';
 let railDraft = null; // tablet drawer works on a draft; desktop rail applies live
 
-/* Live category bar (desktop). Earrings, Rings and Silver Jewellery open their prototype PLPs; the rest are outside this prototype. */
-const HDR_CATS = [['Earrings', 'earrings'], ['Rings', 'rings'], ['Bracelets & Bangles'], ['Necklaces & Pendants'], ['Mangalsutra'], ['Silver Jewellery', 'silver'], ['Collections'], ['Gifting'], ['More Jewellery']];
+/* Live category bar (desktop). Every category opens its prototype PLP; More Jewellery is outside this prototype. */
+const HDR_CATS = [['Earrings', 'earrings'], ['Rings', 'rings'], ['Bracelets & Bangles', 'bb'], ['Necklaces & Pendants', 'np'], ['Mangalsutra', 'mangalsutra'], ['Silver Jewellery', 'silver'], ['Collections', 'collections'], ['Gifting', 'gifting'], ['More Jewellery']];
 function renderCats() {
-  $('#cats').innerHTML = HDR_CATS.map(c => c[1] ? '<button data-act="go" data-scen="' + c[1] + '"' + (state.scen === c[1] ? ' aria-current="page"' : '') + '>' + esc(c[0]) + '</button>' : '<button data-act="toast" data-msg="Opens ' + esc(c[0]) + ' (not part of this prototype)">' + esc(c[0]) + '</button>').join('');
+  $('#cats').innerHTML = HDR_CATS.map(c => c[1] ? '<button data-act="go" data-scen="' + c[1] + '"' + (state.scen === c[1] || SCEN[state.scen].parent === c[1] ? ' aria-current="page"' : '') + '>' + esc(c[0]) + '</button>' : '<button data-act="toast" data-msg="Opens ' + esc(c[0]) + ' (not part of this prototype)">' + esc(c[0]) + '</button>').join('');
   $('#hd-login-t').textContent = state.loggedIn ? 'Priya' : 'Login';
 }
 
 function renderHead() {
   const sc = SCEN[state.scen], n = appliedCount(), st = state.store && STORE_BY[state.store];
   document.title = sc.label + ' · Mia by Tanishq';
-  $('#crumbs').innerHTML = '<button data-act="go" data-scen="all">Home</button>' + ic('chevron_right') + (state.scen === 'all' ? '<b>Jewellery</b>' : '<button data-act="go" data-scen="all">Jewellery</button>' + ic('chevron_right') + '<b>' + sc.label + '</b>');
+  $('#crumbs').innerHTML = '<button data-act="go" data-scen="all">Home</button>' + ic('chevron_right') + (state.scen === 'all' ? '<b>Jewellery</b>' : '<button data-act="go" data-scen="all">Jewellery</button>' + ic('chevron_right') + (sc.parent ? '<button data-act="go" data-scen="' + sc.parent + '">' + esc(SCEN[sc.parent].label) + '</button>' + ic('chevron_right') : '') + '<b>' + sc.label + '</b>');
+  /* Sub-categories (as the live mega menu): Bracelets & Bangles → Bracelets · Bangles; Necklaces & Pendants → Necklaces · Pendants */
+  const top = sc.parent || state.scen, kids = Object.keys(SCEN).filter(k => SCEN[k].parent === top), subEl = $('#subcats');
+  subEl.hidden = !kids.length || !!state.store;
+  subEl.innerHTML = kids.length ? ['<button data-act="go" data-scen="' + top + '"' + (state.scen === top ? ' aria-current="page"' : '') + '>All</button>'].concat(kids.map(k => '<button data-act="go" data-scen="' + k + '"' + (state.scen === k ? ' aria-current="page"' : '') + '>' + esc(SCEN[k].label) + '</button>')).join('') : '';
   $('#title').textContent = st ? sc.label + ' at ' + storeShort(st) : sc.label;
   let count;
   if (state.storeLoading) count = 'Loading designs…';
@@ -127,8 +131,8 @@ function priceBody(f) {
     return '<button class="chip' + (on ? ' is-on' : '') + '" data-band="' + b.id + '"' + (n || on ? '' : ' disabled') + ' aria-pressed="' + on + '">' + b.label + (on ? ic('close', 'x') : '') + '</button>';
   }).join('');
   const lo = err ? err.min : cur ? cur.min.toLocaleString('en-IN') : '', hi = err ? err.max : cur && cur.max !== Infinity ? cur.max.toLocaleString('en-IN') : '';
-  return '<div class="bands">' + bands + '</div><div class="pr"><div><label for="pmin">Min</label><div class="inbox' + (err ? ' is-err' : '') + '"><span>₹</span><input id="pmin" data-price="min" inputmode="numeric" placeholder="0" value="' + esc(lo) + '"></div></div><span class="to">to</span>' +
-    '<div><label for="pmax">Max</label><div class="inbox' + (err ? ' is-err' : '') + '"><span>₹</span><input id="pmax" data-price="max" inputmode="numeric" placeholder="' + bd.max.toLocaleString('en-IN') + '" value="' + esc(hi) + '"></div></div></div>' +
+  return '<div class="bands">' + bands + '</div><div class="pr"><div><label for="pmin">Min</label><div class="inbox' + (err ? ' is-err' : '') + '"><span>₹</span><input id="pmin" data-price="min" inputmode="numeric" pattern="[0-9,]*" maxlength="11" autocomplete="off" placeholder="0" value="' + esc(lo) + '"></div></div><span class="to">to</span>' +
+    '<div><label for="pmax">Max</label><div class="inbox' + (err ? ' is-err' : '') + '"><span>₹</span><input id="pmax" data-price="max" inputmode="numeric" pattern="[0-9,]*" maxlength="11" autocomplete="off" placeholder="' + bd.max.toLocaleString('en-IN') + '" value="' + esc(hi) + '"></div></div></div>' +
     (err ? '<p class="pr-err" role="alert">' + ic('error', 'xs') + esc(err.msg) + '</p>' : '') +
     '<button class="btn btn-soft btn-sm btn-block pr-apply" data-act="price-apply">Apply price</button>';
 }
@@ -204,16 +208,18 @@ function storeLine(p) {
   else label = only ? 'Only in Mia stores' : 'Find in a store';
   return '<button class="store-line' + cls + '" data-act="pstores" data-id="' + p.id + '">' + ic(icon, only && !state.store ? 'fill' : '') + '<span>' + label + '</span></button>';
 }
+/* Broken or missing photo = the live site's placeholder: Mia wordmark on light pink, same 1:1 box. */
+const IMG_MISSING = 'assets/img-missing.svg';
 function imgSrc(p, i) { return state.broken.has(p.id) ? 'broken://' + p.id + i : p.imgs[i]; }
 function tileHTML(p) {
   const store = p.stock === 'store', imgs = p.imgs.length ? p.imgs.slice(0, 4) : [null];   /* max 4 photos per tile */
-  const slides = imgs.map((src, i) => src ? '<img src="' + imgSrc(p, i) + '" alt="' + (i ? '' : esc(p.name)) + '" loading="lazy" decoding="async">' : '<div class="ph-img">' + ic(p.kind === 'giftcard' ? 'redeem' : 'diamond') + '</div>').join('');
+  const slides = imgs.map((src, i) => src ? '<img src="' + imgSrc(p, i) + '" alt="' + (i ? '' : esc(p.name)) + '" loading="lazy" decoding="async">' : '<img src="' + IMG_MISSING + '" alt="' + esc(p.name) + '" class="is-in is-ph">').join('');
   const media = '<div class="media">' + ribbonOf(p) +
     '<div class="slides" data-slides="' + p.id + '" data-act="pdp" data-id="' + p.id + '">' + slides + '</div>' +
     (imgs.length > 1 ? '<button class="snav prev" data-act="slide" data-dir="-1" aria-label="Previous photo">' + ic('chevron_left') + '</button><button class="snav next" data-act="slide" data-dir="1" aria-label="Next photo">' + ic('chevron_right') + '</button>' : '') +
     (imgs.length > 1 ? '<div class="dots" aria-hidden="true">' + imgs.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('') + '</div>' : '') +
     (p.kind === 'fine' ? '<button class="similar" data-act="similar" data-id="' + p.id + '" aria-label="Find similar designs" title="Find similar designs">' + SIMILAR_SVG + '</button>' : '') + '</div>';
-  let info = '<div class="info"><h3 class="name"><a href="#" data-act="pdp" data-id="' + p.id + '">' + esc(p.name) + '</a></h3><p class="spec">' + esc(specOf(p)) + '</p>';
+  let info = '<div class="info"><h3 class="name" title="' + esc(p.name) + '"><a href="#" data-act="pdp" data-id="' + p.id + '">' + esc(p.name) + '</a></h3><p class="spec">' + esc(specOf(p)) + '</p>';
   if (!store) {
     info += priceHTML(p);
     if (p.stock === 'low' && p.kind === 'fine' && !state.store) info += '<p class="note-line urgency">' + ic('schedule') + 'Only 1 left</p>';

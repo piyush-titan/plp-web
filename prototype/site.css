@@ -278,8 +278,7 @@ a { color: inherit; }
 .media .slides > * { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
 .media img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s var(--ease); }
 .media img.is-in { opacity: 1; }
-.media .ph-img { display: grid; place-items: center; color: var(--ink-3); background: var(--tint); }
-.media .ph-img .ms { font-size: 40px; }
+img.is-ph { object-fit: cover; background: #F9E6E8; }
 .media .slides { scroll-behavior: smooth; }
 /* Image arrows: small frosted circles on both sides, vertically centred on the photo.
    Pointer devices: appear on hover/focus. Touch: always there, quieter, smaller. */
@@ -304,7 +303,7 @@ a { color: inherit; }
 @keyframes heart { 30% { transform: scale(1.3); } 60% { transform: scale(.92); } }
 
 .info { display: flex; flex-direction: column; flex: 1; padding: 12px 2px 0; }
-.name { font-size: 14.5px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.name { font-size: 14.5px; font-weight: 500; line-height: 1.35; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line, then … (full name in title + PDP) */
 .name a { text-decoration: none; }
 /* No overlay link over the photo: the photo is its own link (data-act="pdp"), so swipe, arrows and hover autoplay reach it. */
 .spec { margin-top: 4px; line-height: 1.4; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -403,8 +402,8 @@ a { color: inherit; }
 .state .sugg p { font-size: 13px; margin-bottom: 10px; }
 
 /* ---------------- Section breakers (modules in the grid) ---------------- */
-.mod { border-radius: var(--r-xl); background: var(--tint); padding: 32px; position: relative; overflow: hidden; animation: rise .4s var(--ease-in) both; }
-.mod .ov { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.mod { border-radius: var(--r-xl); background: var(--mod-bg, var(--tint)); padding: 32px; position: relative; overflow: hidden; animation: rise .4s var(--ease-in) both; }
+.mod .ov { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--mod-accent, var(--p-ink)); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .mod h3 { font: 500 clamp(22px, 2.2vw, 28px)/1.2 var(--f-disp); letter-spacing: -.01em; max-width: 30ch; }
 .mod p.d { margin-top: 8px; color: var(--ink-2); max-width: 60ch; }
 .mod .acts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
@@ -909,7 +908,7 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
 .fbt-img img { width: 100%; height: 100%; object-fit: cover; }
 .fbt-img .ribbon { border-radius: var(--r-md) 0 var(--r-sm) 0; }
 .fbt-i { flex: 1; display: flex; flex-direction: column; padding: 10px 2px 0; min-width: 0; }
-.fbt-name { font-size: 13.5px; font-weight: 500; line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fbt-name { font-size: 13.5px; font-weight: 500; line-height: 1.35; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fbt-spec { margin-top: 2px; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fbt-i .price { margin-top: 6px; }
 .fbt-i .price .now { font-size: 15px; }
@@ -984,7 +983,7 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
 .vs-price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
 .vs-price b { font-size: 15px; font-weight: 600; }
 .vs-price s { font-size: 12px; color: var(--ink-3); }
-.vs-name { margin-top: 2px; font-size: 13.5px; font-weight: 400; line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vs-name { margin-top: 2px; font-size: 13.5px; font-weight: 400; line-height: 1.35; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vs-spec { margin-top: 2px; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vs-card .cta-row { margin-top: auto; padding-top: 12px; }
 .vs-card .cta { height: 38px; font-size: 13px; }
@@ -1058,7 +1057,7 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
    Blush panel; left = state + actions, right = progress bar + one slot per tier (fills with the bag's offer pieces). */
 .rb-mc { --rb: 209, 74, 97; }
 .of-line { width: fit-content; text-align: left; text-decoration: underline; text-decoration-color: rgba(47, 122, 87, .35); text-underline-offset: 3px; text-decoration-thickness: 1px; position: relative; z-index: 2; }
-.mod.offer { background: var(--p-50); }
+
 .of { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: center; }
 .of > * { min-width: 0; }
 .of .d b { color: var(--ok); font-weight: 600; }
@@ -1179,3 +1178,80 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
   .bg-right .bg-card:last-child .btn-block { display: none; }
 }
 .bg-offer .text-link { text-decoration: none; }
+
+/* ---------------- Section breakers: CMS surface + art; product rails sized to 5½ cards ---------------- */
+.mod.has-art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40%); padding: 0; }
+.mod.has-art .mod-body { padding: 32px; min-width: 0; align-self: center; }
+.mod-art { position: relative; min-height: 240px; }
+.mod-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 767px) {
+  .mod.has-art { grid-template-columns: minmax(0, 1fr); }
+  .mod.has-art .mod-body { padding: 22px 18px; }
+  .mod-art { order: -1; min-height: 0; aspect-ratio: 2.4 / 1; }
+}
+/* Cards in a breaker rail: 5½ visible on desktop, 4½ on tablet, 2½ on mobile. The half card says “scroll”. */
+.mod .rail-mini { --rail-gap: 12px; gap: var(--rail-gap); }
+.mod .rail-mini .mini-card { --mini-w: calc((100% - 5 * var(--rail-gap)) / 5.5); }
+@media (max-width: 1023px) { .mod .rail-mini .mini-card { --mini-w: calc((100% - 4 * var(--rail-gap)) / 4.5); } }
+@media (max-width: 767px) { .mod .rail-mini .mini-card { --mini-w: calc((100% - 2 * var(--rail-gap)) / 2.5); } }
+.mod .mini-card img { background: #fff; }
+
+/* ---------------- Size + weight sheet and size guide ---------------- */
+.sz-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.sz-h .sec-lbl { margin: 0; }
+.sz-h + .sizes { margin-top: 10px; }
+.sizes.sz-all, .sizes.sz-w { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.sizes .chip.sz { flex-direction: column; gap: 0; height: 48px; padding: 0 8px; line-height: 1.15; }
+.chip.sz small { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.chip.sz.is-on { padding-right: 8px; }
+.chip.sz.is-on small { color: rgba(255, 255, 255, .85); }
+/* Not in stock: no outline, a quiet grey surface and a pink “Request”, so it reads as a different, still tappable, state */
+.chip.sz-oos { background: #F4F2F3; box-shadow: none; color: var(--ink-3); font-weight: 400; }
+.chip.sz-oos small { color: var(--p-ink); font-weight: 600; }
+.chip.sz-oos:hover { background: var(--p-50); box-shadow: none; color: var(--ink-2); }
+.sz-key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+.sz-key i { width: 12px; height: 12px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); }
+.sz-key i.o { margin-left: 8px; background: #F4F2F3; box-shadow: none; }
+.sz-tie { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.sz-sum { margin-top: 16px; padding: 12px 14px; border-radius: var(--r-md); background: var(--tint); font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sz-sum b { color: var(--ink); font-weight: 600; }
+.sg .sec-lbl:first-child { margin-top: 2px; }
+.sg-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sg-steps li { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.sg-steps img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--r-md); background: var(--tint); }
+.sg-steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--p-50); color: var(--p-ink); font-size: 11.5px; }
+.sg-t { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.sg-t th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding: 0 10px 8px; border-bottom: 1px solid var(--line); }
+.sg-t td { padding: 8px 10px; }
+.sg-t tbody tr:nth-child(even) td { background: #FBF9FA; }
+.sg-t tr.is-in td { color: var(--ink); font-weight: 500; }
+.sg-t tr.is-on td { background: var(--p-50); }
+.sg-t td:last-child { text-align: right; }
+.sg-in, .sg-req { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 4px; }
+.sg-in { background: var(--ok-50); color: var(--ok); }
+.sg-req { color: var(--p-ink); }
+.sg-req:hover { background: var(--p-50); }
+.sg-na { color: var(--ink-4, #BBB); }
+@media (max-width: 767px) { .sg-steps { grid-template-columns: minmax(0, 1fr); } .sg-steps li { flex-direction: row; align-items: center; } .sg-steps img { width: 96px; flex: none; } }
+
+/* Sub-categories under the title (Bracelets & Bangles, Necklaces & Pendants): quiet text tabs, current one underlined */
+.ph-tw { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.subcats { display: flex; gap: 20px; flex-wrap: wrap; }
+.subcats button { position: relative; padding: 2px 0 6px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.subcats button:hover { color: var(--ink); }
+.subcats button[aria-current="page"] { color: var(--p-ink); }
+.subcats button[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--p); }
+
+/* Sub-categories under the title (Bracelets & Bangles, Necklaces & Pendants): quiet text tabs, current one underlined */
+.ph-tw { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.subcats { display: flex; gap: 20px; flex-wrap: wrap; }
+.subcats[hidden] { display: none; }
+.subcats button { position: relative; padding: 2px 0 6px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.subcats button:hover { color: var(--ink); }
+.subcats button[aria-current="page"] { color: var(--p-ink); }
+.subcats button[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--p); }
+.mnav { list-style: none; margin: 0; padding: 0; }
+.mnav-i { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; font-size: 15.5px; font-weight: 500; text-align: left; border-bottom: 1px solid var(--line); }
+.mnav-i.sub { padding-left: 20px; font-size: 14.5px; font-weight: 400; color: var(--ink-2); }
+.mnav-i.is-on { color: var(--p-ink); }
+.mnav-i .ms { color: var(--ink-3); }

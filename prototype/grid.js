@@ -27,7 +27,13 @@ const MODULES = [
   { id: 'offer', code: 'S09', name: 'Making charges offer', goal: 'AOV · conversion', prio: () => offerCount() ? 1 : 35, ok: () => base().some(isOfferItem) }
 ].concat(PERSO_MODULES);
 const modPrio = m => typeof m.prio === 'function' ? m.prio() : m.prio;
-function modShell(id, inner, cls) { return '<section class="full mod ' + (cls || '') + '" data-mod="' + id + '" aria-label="' + esc(MODULES.find(m => m.id === id).name) + '">' + inner + '</section>'; }
+/* Every breaker: its own surface colour (and art on text breakers) from BREAKER_CMS / the active season. */
+function modShell(id, inner, cls) {
+  const L = bk(id), img = ART_BREAKERS.has(id) && L.img ? (typeof L.img === 'function' ? L.img() : L.img) : '';
+  const style = (L.bg ? '--mod-bg:' + L.bg + ';' : '') + (L.accent ? '--mod-accent:' + L.accent + ';' : '');
+  return '<section class="full mod ' + (cls || '') + (img ? ' has-art' : '') + '" data-mod="' + id + '" aria-label="' + esc(MODULES.find(m => m.id === id).name) + '"' + (style ? ' style="' + style + '"' : '') + '>' +
+    (img ? '<div class="mod-body">' + inner + '</div><div class="mod-art"><img src="' + img + '" alt="" loading="lazy"></div>' : inner) + '</section>';
+}
 function moduleHTML(id) {
   switch (id) {
     case 'budget': {
@@ -35,23 +41,23 @@ function moduleHTML(id) {
         const n = base().filter(p => match(p, state.f, 'price') && priceOf(p) >= b.min && priceOf(p) < b.max).length;
         return n ? '<button class="budget" data-band="' + b.id + '"><b>' + b.label + '</b><small>' + plural(n, 'design') + '</small></button>' : '';
       }).join('');
-      return modShell(id, '<p class="ov">Shop by budget</p><h3>What would you like to spend?</h3><div class="budget-grid">' + bands + '</div>');
+      return modShell(id, '<p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><div class="budget-grid">' + bands + '</div>');
     }
     case 'set': {
       const pr = setPair(), tot = pr[0].price + pr[1].price, both = state.bag[pr[0].id] && state.bag[pr[1].id];
-      return modShell(id, '<div class="mod-split"><div><p class="ov">Complete the set</p><h3>' + esc(pr[0].name.split(' ').slice(0, 3).join(' ')) + ', made to be worn together</h3><p class="d">Matching pieces from the same collection.</p><div class="acts"><button class="btn ' + (both ? 'btn-soft' : 'btn-primary') + ' btn-sm" data-act="add-set">' + (both ? ic('check', 'sm') + 'Set in bag' : 'Add set · ' + inr(tot)) + '</button></div></div>' +
+      return modShell(id, '<div class="mod-split"><div><p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title', { name: esc(pr[0].name.split(' ').slice(0, 3).join(' ')) }) + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="acts"><button class="btn ' + (both ? 'btn-soft' : 'btn-primary') + ' btn-sm" data-act="add-set">' + (both ? ic('check', 'sm') + 'Set in bag' : bt(id, 'cta', { total: inr(tot) })) + '</button></div></div>' +
         '<div class="set-row">' + pr.map((p, i) => (i ? '<span class="plus">' + ic('add') + '</span>' : '') + '<button class="set-item" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><b>' + esc(p.cat) + '</b><span>' + inr(p.price) + '</span></button>').join('') + '</div></div>');
     }
     case 'exchange':
-      return modShell(id, '<p class="ov">Gold exchange</p><h3>Old gold, new design</h3><p class="d">Bring gold from any jeweller to a Mia store. We value it in front of you and put it towards anything here.</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="exchange">Book a free valuation</button></div>');
+      return modShell(id, '<p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="exchange">' + bt(id, 'cta') + '</button></div>');
     case 'expert':
-      return modShell(id, '<div class="expert"><span class="avatar">' + ic('support_agent') + '</span><div><p class="ov">Mia experts · 10 am to 9 pm</p><h3>Can’t decide? Ask someone who knows</h3><p class="d">Sizes, styling, gifting: a jewellery expert will call you back.</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="expert">' + ic('call', 'sm') + 'Request a call</button><button class="text-link" data-act="toast" data-msg="Opens WhatsApp chat">' + ic('chat', 'sm') + 'WhatsApp us</button></div></div></div>');
+      return modShell(id, '<div class="expert"><span class="avatar">' + ic('support_agent') + '</span><div><p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="expert">' + ic('call', 'sm') + bt(id, 'cta') + '</button><button class="text-link" data-act="toast" data-msg="Opens WhatsApp chat">' + ic('chat', 'sm') + 'WhatsApp us</button></div></div></div>');
     case 'recent': {
       const rv = state.recent.map(id => BYID[id]).filter(Boolean);
-      return modShell(id, '<p class="ov">Recently viewed</p><h3>Still thinking about these?</h3><div class="rail-mini">' + rv.map(p => '<button class="mini-card" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><span>' + inr(priceOf(p)) + '</span><small>' + esc(p.name) + '</small></button>').join('') + '</div>');
+      return modShell(id, '<p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><div class="rail-mini">' + rv.map(p => '<button class="mini-card" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><span>' + inr(priceOf(p)) + '</span><small>' + esc(p.name) + '</small></button>').join('') + '</div>');
     }
     case 'gift':
-      return modShell(id, '<p class="ov">' + ic('redeem', 'xs') + 'Gifting</p><h3>Who’s it for?</h3><p class="d">Find something they’ll love, by who it’s for and what you’d like to spend.</p><div class="gift-chips">' +
+      return modShell(id, '<p class="ov">' + ic('redeem', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="gift-chips">' +
         [['For her', 'shopFor', 'Women'], ['For him', 'shopFor', 'Men'], ['Under ₹10K', 'band', 'u10'], ['₹10K–25K', 'band', '10-25']].filter(g => g[1] === 'band' || baseValues('shopFor').indexOf(g[2]) > -1)
           .map(g => '<button class="chip" data-act="gift-go" data-k="' + g[1] + '" data-v="' + g[2] + '">' + g[0] + '</button>').join('') +
         '<button class="chip ghost" data-act="go" data-scen="giftcards">' + ic('card_giftcard') + 'Gift card</button></div>');

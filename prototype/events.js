@@ -10,7 +10,6 @@ function readPrice(t) {
   const scope = t.where === 'sheet' ? $('#sheet') : $('#rail');
   const raw = k => (scope.querySelector('[data-price="' + k + '"]') || {}).value || '';
   const lo = raw('min'), hi = raw('max'), min = lo.replace(/\D/g, '') === '' ? 0 : Number(lo.replace(/\D/g, '')), max = hi.replace(/\D/g, '') === '' ? Infinity : Number(hi.replace(/\D/g, ''));
-  if (/[^\d,\s]/.test(lo + hi)) return { err: { min: lo, max: hi, msg: 'Use numbers only, like 25000' } };
   if (max <= min) return { err: { min: lo, max: hi, msg: 'Maximum must be more than minimum' } };
   return { price: min === 0 && max === Infinity ? null : { min, max } };
 }
@@ -58,7 +57,8 @@ document.addEventListener('click', e => {
   if (d.leadWhen) { keepLeadData(); sheetCtx.data.when = d.leadWhen; openLead(sheetCtx.lead, sheetCtx.id, sheetCtx.data); return; }
 
   switch (act) {
-    case 'go': scrollTo(0, 0); state.scen = d.scen; state.f = emptyF(); state.page = 1; state.store = state.scen === 'giftcards' ? null : state.store; render({ skeleton: true }); later(() => render(), 250); closeOverlay(); break;
+    case 'menu': openMenu(); break;
+    case 'go': if (overlayOpen()) closeOverlay(); scrollTo(0, 0); state.scen = d.scen; state.f = emptyF(); state.page = 1; state.store = state.scen === 'giftcards' ? null : state.store; render({ skeleton: true }); later(() => render(), 250); closeOverlay(); break;
     case 'toast': toast(esc(d.msg)); break;
     case 'cur': $$('.ft-tog button').forEach(b => { const on = b.textContent === el.textContent; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); break;
     case 'login-hdr': if (state.loggedIn) toast('Opens your account'); else openLogin(null); break;
@@ -113,8 +113,11 @@ document.addEventListener('click', e => {
     case 'fbt-close': closeFbt(); break;
     case 'fbt-scroll': { const r = $('#fbt .fbt-row'); r.scrollBy({ left: r.clientWidth * 0.8 * +d.dir, behavior: 'smooth' }); break; }
     case 'slide': stopAutoSlide(); stepSlides(el.closest('.media').querySelector('.slides'), +el.dataset.dir); break;
-    case 'size-add': { const c = sheetCtx, pp = BYID[c.id]; closeOverlay(); addToBag(pp, { size: c.size, instant: true, user: true }); break; }
+    case 'size-add': { const c = sheetCtx, pp = BYID[c.id]; closeOverlay(); addToBag(pp, { size: c.size, instant: true, user: true }); break; }  /* the variant (size → weight, price) goes to the bag */
     case 'size-lead': sheetCtx.mode = 'lead'; drawSize(); break;
+    case 'size-req': sheetCtx.lead.size = el.dataset.z; sheetCtx.lead.errs = {}; sheetCtx.mode = 'lead'; drawSize(); break;
+    case 'size-guide': sheetCtx.mode = 'guide'; drawSize(); break;
+    case 'sg-pick': sheetCtx.size = el.dataset.z; sheetCtx.mode = 'pick'; drawSize(); break;
     case 'size-back': sheetCtx.mode = 'pick'; drawSize(); break;
     case 'size-lead-submit': {
       const L = sheetCtx.lead; L.name = $('#l-name').value.trim(); L.phone = $('#l-phone').value;
@@ -127,7 +130,7 @@ document.addEventListener('click', e => {
     case 'checkout': hideMinibag(); toast('Opens checkout'); break;
     case 'mb-close': hideMinibag(); break;
     case 'atc-close': state.atcBarOff = true; hideAtcBar(); break;
-    case 'add-set': { const pr = setPair(); pr.forEach(x => { if (!state.bag[x.id]) state.bag[x.id] = 1; }); if (state.bagTab) openBagTab(); afterAdd(pr[1], 'Set of 2'); break; }
+    case 'add-set': { const pr = setPair(); pr.forEach(x => { if (!state.bag[x.id]) state.bag[x.id] = 1; }); afterAdd(pr[1], 'Set of 2'); break; }
     case 'gift-go': if (d.k === 'band') { const b = bandById(d.v); state.f.price = { min: b.min, max: b.max }; } else state.f[d.k].add(d.v); applyAndReload(); break;
     case 'store-search': openStoreSearch(); break;
     case 'store-q': setStoreQuery(d.q, true); break;
@@ -166,7 +169,10 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'store-q') return setStoreQuery(t.value, true);
   if (t.hasAttribute('data-gc-custom')) { sheetCtx.custom = t.value.replace(/[^\d,]/g, ''); sheetCtx.focus = true; drawGift(); return; }
-  if (t.dataset.price) { const v = t.value.replace(/[^\d]/g, ''); if (v !== t.value.replace(/,/g, '') && /^\d*$/.test(t.value.replace(/,/g, ''))) t.value = v; }
+  if (t.dataset.price) {   /* digits only: anything else is dropped as it's typed or pasted, then grouped the Indian way */
+    const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 9), v = d ? Number(d).toLocaleString('en-IN') : '';
+    if (v !== t.value) { const back = t.value.length - t.selectionStart; t.value = v; const pos = Math.max(0, v.length - back); t.setSelectionRange(pos, pos); }
+  }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -194,9 +200,9 @@ $('#chips').addEventListener('scroll', chipArrows, { passive: true });
 /* Images: fade in on load, placeholder on error */
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('is-in'); }, true);
 document.addEventListener('error', e => {
-  const t = e.target; if (t.tagName !== 'IMG' || !t.closest('.media, .mini-card, .mini-p, .set-item, .mb-item')) return;
-  if (t.closest('.media')) { const ph = document.createElement('div'); ph.className = 'ph-img'; ph.innerHTML = ic('diamond') + '<span class="sr-only"></span>'; t.replaceWith(ph); const tile = ph.closest('.tile'); if (tile) { const a = tile.querySelector('.alt'); a && a.remove(); const dots = tile.querySelector('.dots'); dots && dots.remove(); } }
-  else t.style.visibility = 'hidden';
+  const t = e.target; if (t.tagName !== 'IMG' || t.closest('header, footer, .hd, .ft, .espot-top')) return;   /* any product photo, anywhere */
+  if (t.classList.contains('is-ph')) return;
+  t.classList.add('is-ph', 'is-in'); t.src = IMG_MISSING;
 }, true);
 /* Carousel dots on touch */
 document.addEventListener('scroll', e => {

@@ -10,11 +10,11 @@ function readAll() {
   if (failed && Date.now() - failed.at > 60000) failed = null;
 }
 const ids = () => Object.keys(state.bag).filter(id => BYID[id] && state.bag[id] > 0);
-const lineTotal = id => (BYID[id].kind === 'giftcard' ? (state.giftAmt || 5000) : priceOf(BYID[id])) * state.bag[id];
+const lineTotal = id => (BYID[id].kind === 'giftcard' ? (state.giftAmt || 5000) : unitPrice(BYID[id], state.bagSize[id])) * state.bag[id];
 
 function rowHTML(id) {
   const p = BYID[id], q = state.bag[id], multi = p.kind === 'coin' || p.kind === 'giftcard';
-  const meta = [specOf(p), state.bagSize[id] ? 'Size ' + state.bagSize[id] : '', p.kind === 'giftcard' ? 'Value ' + inr(state.giftAmt || 5000) : ''].filter(Boolean).join(' · ');
+  const meta = [specOf(p), state.bagSize[id] ? 'Size ' + state.bagSize[id] + (variantOf(p, state.bagSize[id]) && variantOf(p, state.bagSize[id]).weight ? ' · ' + fmtWeight(variantOf(p, state.bagSize[id]).weight) : '') : '', p.kind === 'giftcard' ? 'Value ' + inr(state.giftAmt || 5000) : ''].filter(Boolean).join(' · ');
   return '<li class="bg-item"><a class="bg-img" href="#" aria-label="' + esc(p.name) + '"><img src="' + p.imgs[0] + '" alt=""></a>' +
     '<div class="bg-i"><h3>' + esc(p.name) + '</h3><p class="bg-meta">' + esc(meta) + '</p>' +
     (isOfferItem(p) ? '<p class="bg-tag">' + ic('sell', 'xs') + 'On offer · making charges</p>' : '') +
@@ -67,3 +67,6 @@ document.addEventListener('click', e => {
 addEventListener('storage', e => { if ([BAG_KEY, BAG_PENDING, BAG_ERROR].indexOf(e.key) > -1) { readAll(); render(); } });
 readAll(); render();
 setTimeout(() => { readAll(); render(); }, 9000);   /* drop a stale "Adding…" row */
+
+/* Broken product photo = the live placeholder (Mia wordmark on light pink). */
+document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && !t.classList.contains('is-ph')) { t.classList.add('is-ph'); t.src = 'assets/img-missing.svg'; } }, true);

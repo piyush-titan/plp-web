@@ -87,33 +87,70 @@ function closeRailDrawer(silent) {
   renderRail();
 }
 
-/* ---------------- Ring size: in-stock sizes only; a missing size becomes a lead ---------------- */
+/* ---------------- Size + weight (rings, bangles, bracelets, mangalsutra, chains) ----------------
+   Same job as the live tile overlay (Select Size → Confirm & Add to Bag), improved:
+   · every size Mia sells is shown in one view; sizes not in stock look different and open a request form;
+   · size and weight are tied: each in-stock size is one variant with its own gross weight and price, so picking
+     a weight picks its size and vice versa, and the price follows;
+   · the size guide opens inside the same sheet (no second modal), marks what this design has in stock and
+     a row can be tapped to pick that size. */
+const chartOf = p => p.sizeChart || (p.cat === 'Ring' ? 'size-chart-rings' : null);
+const guideOf = p => (window.MIA_SIZE_GUIDES || {})[chartOf(p)] || null;
 function openSize(p, preset) {
   preset = preset || {};
-  sheetCtx = { kind: 'size', id: p.id, size: preset.size || null, mode: preset.mode || 'pick', lead: preset.lead || { size: null, name: state.loggedIn ? 'Priya Sharma' : '', phone: state.loggedIn ? '98450 12345' : '', errs: {} } };
+  const vs = variants(p);
+  sheetCtx = { kind: 'size', id: p.id, size: preset.size || (vs.length === 1 ? vs[0].size : null), mode: preset.mode || 'pick', lead: preset.lead || { size: null, name: state.loggedIn ? 'Priya Sharma' : '', phone: state.loggedIn ? '98450 12345' : '', errs: {} } };
   drawSize(true);
 }
+/* Size-guide row ↔ size: compare in the size's own unit column (MM → diameter, CMS → cm, INCHES → inches). */
+function guideRowSize(row, headRow, range) {
+  const z0 = range[0] || '', unit = /INCH/i.test(z0) ? 'in' : /CMS/i.test(z0) ? 'cm' : 'mm';
+  const col = headRow.findIndex(h => unit === 'in' ? /inch/i.test(h) : unit === 'cm' ? /^\s*cms?\s*$/i.test(h) : /diam|mm/i.test(h));
+  if (col < 0) return null;
+  const v = parseFloat(row[col]);
+  return range.find(z => !/\*/.test(z) && Math.abs(parseFloat(z) - v) <= (unit === 'mm' ? 0.05 : 0.2)) || null;
+}
 function drawSize(first) {
-  const c = sheetCtx, p = BYID[c.id], avail = ringSizes(p); let html;
+  const c = sheetCtx, p = BYID[c.id], vs = variants(p), range = sizeRange(p), G = guideOf(p); let html;
   if (c.mode === 'pick') {
-    html = head('Select size', avail.length === 1 ? 'Only one size left in stock.' : 'Showing sizes in stock.') + '<div class="s-body" data-body>' + mini(p, inr(p.price) + ' · ' + specOf(p)) +
-      '<div class="sizes" role="radiogroup" aria-label="Ring size" style="margin-top:16px">' + avail.map(z => '<button class="chip' + (c.size === z ? ' is-on' : '') + '" data-size="' + z + '" role="radio" aria-checked="' + (c.size === z) + '">' + z + '</button>').join('') + '</div>' +
-      '<button class="text-link" data-act="toast" data-msg="Opens the ring size guide" style="margin-top:14px">' + ic('straighten', 'sm') + 'Find your size</button>' +
-      '<div class="lead-row"><span>Don’t see your size?</span><button class="text-link" data-act="size-lead">Request it' + ic('chevron_right', 'sm') + '</button></div>' +
-      '<p class="inline-note">' + ic('autorenew', 'sm') + 'Free resizing within 30 days of delivery · sample policy</p></div>' +
-      '<div class="s-foot"><button class="btn btn-primary" data-act="size-add"' + (c.size ? '' : ' disabled') + '>' + (c.size ? 'Add to bag · ' + inr(p.price) : 'Select a size') + '</button></div>';
+    const v = c.size && variantOf(p, c.size), ws = vs.filter(x => x.weight != null).slice().sort((a, b) => a.weight - b.weight), oos = range.length - vs.length;
+    const sizeChip = z => {
+      const iv = variantOf(p, z), on = c.size === z;
+      return iv ? '<button class="chip sz' + (on ? ' is-on' : '') + '" data-size="' + esc(z) + '" role="radio" aria-checked="' + on + '">' + esc(z) + '</button>'
+        : '<button class="chip sz sz-oos" data-act="size-req" data-z="' + esc(z) + '" aria-label="Size ' + esc(z) + ', not in stock. Request it">' + esc(z) + '<small>Request</small></button>';
+    };
+    html = head('Select size', vs.length === 1 ? 'One size in stock' + (oos ? '; any other size can be requested.' : '.') : 'Size and weight go together: choose either.') + '<div class="s-body" data-body>' +
+      mini(p, inr(unitPrice(p, c.size)) + ' · ' + specOf(p)) +
+      '<div class="sz-h"><p class="sec-lbl">Size</p>' + (G ? '<button class="text-link" data-act="size-guide">' + ic('straighten', 'sm') + 'Size guide</button>' : '') + '</div>' +
+      '<div class="sizes sz-all" role="radiogroup" aria-label="Size">' + range.map(sizeChip).join('') + '</div>' +
+      (oos ? '<p class="sz-key"><i></i>In stock<i class="o"></i>Not in stock: tap to request it</p>' : '') +
+      (ws.length ? '<div class="sz-h"><p class="sec-lbl">Weight</p><span class="sz-tie">' + ic('link', 'xs') + 'Changes with size</span></div>' +
+        '<div class="sizes sz-w" role="radiogroup" aria-label="Weight">' + ws.map(x => { const on = c.size === x.size; return '<button class="chip sz' + (on ? ' is-on' : '') + '" data-size="' + esc(x.size) + '" role="radio" aria-checked="' + on + '" aria-label="' + fmtWeight(x.weight) + ', size ' + esc(x.size) + '">' + fmtWeight(x.weight) + '<small>' + esc(x.size) + '</small></button>'; }).join('') + '</div>' : '') +
+      (v ? '<p class="sz-sum" aria-live="polite">Size <b>' + esc(v.size) + '</b>' + (v.weight != null ? ' · <b>' + fmtWeight(v.weight) + '</b>' : '') + ' · <b>' + inr(unitPrice(p, v.size)) + '</b></p>' : '') + '</div>' +
+      '<div class="s-foot"><button class="btn btn-primary" data-act="size-add"' + (v ? '' : ' disabled') + '>' + (v ? 'Add to bag · ' + inr(unitPrice(p, v.size)) : 'Select a size') + '</button></div>';
+  } else if (c.mode === 'guide') {
+    const rows = G.table ? G.table.rows : [];
+    html = head(G.title || 'Size guide', G.category || '') + '<div class="s-body sg" data-body>' +
+      (G.measureTitle ? '<p class="sec-lbl">' + esc(G.measureTitle) + '</p>' : '') +
+      '<ol class="sg-steps">' + G.steps.map((st, i) => '<li>' + (st.img ? '<img src="' + st.img + '" alt="" loading="lazy">' : '') + '<span><b>' + (i + 1) + '</b>' + esc(st.text) + '</span></li>').join('') + '</ol>' +
+      (G.table ? '<table class="sg-t"><thead><tr>' + G.table.head.map(h => '<th>' + esc(cap(h.toLowerCase())) + '</th>').join('') + '<th>This design</th></tr></thead><tbody>' +
+        rows.map(r => { const z = guideRowSize(r, G.table.head, range), iv = z && variantOf(p, z), on = z && c.size === z;
+          const st = !z ? '<span class="sg-na">—</span>' : iv ? '<button class="sg-in" data-act="sg-pick" data-z="' + esc(z) + '">' + (on ? ic('check', 'xs') + 'Selected' : 'In stock' + (iv.weight != null ? ' · ' + fmtWeight(iv.weight) : '')) + '</button>' : '<button class="sg-req" data-act="size-req" data-z="' + esc(z) + '">Request</button>';
+          return '<tr' + (on ? ' class="is-on"' : iv ? ' class="is-in"' : '') + '>' + r.map(cell => '<td>' + esc(cell) + '</td>').join('') + '<td>' + st + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+      (G.note ? '<p class="inline-note">' + ic('info', 'sm') + esc(G.note) + '</p>' : '') + '</div>' +
+      '<div class="s-foot"><button class="btn btn-secondary" data-act="size-back">' + ic('chevron_left', 'sm') + 'Back to sizes</button></div>';
   } else if (c.mode === 'lead') {
-    const L = c.lead, miss = RSIZES.filter(z => avail.indexOf(z) < 0);
+    const L = c.lead, miss = range.filter(z => !variantOf(p, z));
     html = head('Request a size', 'We’ll check our stores and workshop, then call you within 24 hours.') + '<div class="s-body" data-body>' + mini(p) +
-      '<p class="sec-lbl">Size you need</p><div class="sizes' + (L.errs.size ? ' is-err' : '') + '" role="radiogroup" aria-label="Size you need">' + miss.map(z => '<button class="chip' + (L.size === z ? ' is-on' : '') + '" data-lsize="' + z + '" role="radio" aria-checked="' + (L.size === z) + '">' + z + '</button>').join('') + '</div>' +
+      '<p class="sec-lbl">Size you need</p><div class="sizes' + (L.errs.size ? ' is-err' : '') + '" role="radiogroup" aria-label="Size you need">' + miss.map(z => '<button class="chip' + (L.size === z ? ' is-on' : '') + '" data-lsize="' + esc(z) + '" role="radio" aria-checked="' + (L.size === z) + '">' + esc(z) + '</button>').join('') + '</div>' +
       (L.errs.size ? '<p class="pr-err">' + ic('error', 'xs') + 'Choose the size you need</p>' : '') +
       '<div class="form">' + nameField('l-name', L.name, L.errs.name) + phoneField('l-phone', L.phone, L.errs.phone) + '</div>' +
       '<button class="text-link" data-act="size-back" style="margin-top:14px">' + ic('chevron_left', 'sm') + 'Back to sizes in stock</button></div>' +
       '<div class="s-foot"><button class="btn btn-primary" data-act="size-lead-submit">' + ic('call', 'sm') + 'Request a call</button></div>';
   } else {
-    html = '<div class="success">' + ic('check_circle', 'fill') + '<h2>Request sent</h2><p>We’ll call you within 24 hours about size ' + c.lead.size + ' in ' + esc(p.name) + '.</p></div><div class="s-foot"><button class="btn btn-secondary" data-act="close">Done</button></div>';
+    html = '<div class="success">' + ic('check_circle', 'fill') + '<h2>Request sent</h2><p>We’ll call you within 24 hours about size ' + esc(c.lead.size) + ' in ' + esc(p.name) + '.</p></div><div class="s-foot"><button class="btn btn-secondary" data-act="close">Done</button></div>';
   }
-  first ? openOverlay(html, { type: 'dialog', label: 'Select size' }) : redraw(html);
+  first ? openOverlay(html, { type: 'dialog', label: c.mode === 'guide' ? 'Size guide' : 'Select size' }) : redraw(html);
 }
 
 /* ---------------- Gift card amount ---------------- */
@@ -150,14 +187,12 @@ function addToBag(p, o) {
   o = o || {};
   const btn = o.btn;
   if (btn) btn.classList.add('busy');
-  if (o.user && state.bagTab) openBagTab(p.id);
   later(() => {
     if (btn) btn.classList.remove('busy');
-    if (state.atcFail) { if (o.user) try { localStorage.removeItem(BAG_PENDING); localStorage.setItem(BAG_ERROR, JSON.stringify({ id: p.id, at: Date.now() })); } catch (e) { } toast('Couldn’t add to bag', { tone: 'warning', sub: 'Check your connection and try again.', action: 'Retry', fn: () => { state.atcFail = false; addToBag(p, o); } }); return; }
+    if (state.atcFail) { toast('Couldn’t add to bag', { tone: 'warning', sub: 'Check your connection and try again.', action: 'Retry', fn: () => { state.atcFail = false; addToBag(p, o); } }); return; }
     state.bag[p.id] = (state.bag[p.id] || 0) + (o.qty || 1);
     if (o.size) state.bagSize[p.id] = o.size;
     if (o.amt) state.giftAmt = o.amt;
-    try { localStorage.removeItem(BAG_PENDING); } catch (e) { }
     afterAdd(p, o.size ? 'Size ' + o.size : null);
   }, o.instant ? 0 : 450);
 }
@@ -194,7 +229,6 @@ function showAtcBar() {
 }
 function hideAtcBar() { $('#atc-bar').hidden = true; renderPill(); }
 
-/* user = a real click (needed to open a tab without the popup blocker). Explorer cases call without it. */
 function onAdd(p, btn, user) {
   if (p.kind === 'giftcard') return openGift(p);
   if (state.bag[p.id] && p.kind !== 'coin') return toast('Already in your bag', { tone: 'warning', action: 'View bag', fn: () => openBagTab() });
@@ -202,12 +236,8 @@ function onAdd(p, btn, user) {
   if (p.kind === 'coin') { if ((state.bag[p.id] || 0) >= MAX_MULTI) return toast('That’s the maximum of ' + MAX_MULTI + ' per order', { tone: 'warning' }); }
   addToBag(p, { btn, user });
 }
-/* After a user's Add to bag: open (or reuse) ONE bag tab named "mia-bag", synchronously in the click so it isn't blocked.
-   It shows “Adding…” until the add lands, then updates live from localStorage. */
-function openBagTab(pendingId) {
-  try { if (pendingId) localStorage.setItem(BAG_PENDING, JSON.stringify({ id: pendingId, at: Date.now() })); localStorage.removeItem(BAG_ERROR); } catch (e) { }
-  saveBag(); window.open('bag.html', 'mia-bag');
-}
+/* “View bag” (mini-bag, sticky bar, toast, header icon) opens the bag page. Add to bag itself never leaves the PLP. */
+function openBagTab() { saveBag(); window.open('bag.html', 'mia-bag'); }
 function toggleWish(p) {
   if (!state.loggedIn) return openLogin(p.id);
   if (state.wish.has(p.id)) {
@@ -217,4 +247,12 @@ function toggleWish(p) {
     state.wish.add(p.id); refreshTile(p.id);
     toast('Saved to wishlist', { tone: 'success', icon: 'heart', action: 'View', fn: () => toast('Opens your wishlist') });
   }
+}
+
+/* ---------------- Mobile menu: the live category list (sub-categories indented) ---------------- */
+function openMenu() {
+  sheetCtx = { kind: 'menu' };
+  const row = (k, sub) => '<li><button class="mnav-i' + (sub ? ' sub' : '') + (state.scen === k ? ' is-on' : '') + '" data-act="go" data-scen="' + k + '">' + esc(SCEN[k].label) + ic('chevron_right', 'sm') + '</button></li>';
+  const list = HDR_CATS.filter(c => c[1]).map(c => row(c[1]) + Object.keys(SCEN).filter(k => SCEN[k].parent === c[1]).map(k => row(k, true)).join('')).join('') + row('all') + row('coins') + row('giftcards');
+  openOverlay(head('Shop by category', '') + '<div class="s-body" data-body><ul class="mnav">' + list + '</ul></div>', { type: 'sheet', label: 'Menu' });
 }

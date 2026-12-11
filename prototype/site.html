@@ -17,7 +17,7 @@
 <header class="hdr" id="hdr">
   <div class="hdr-top">
     <div class="hdr-in">
-      <button class="hd-burger hd-m" data-act="toast" data-msg="Opens the menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <button class="hd-burger hd-m" data-act="menu" aria-label="Menu"><span></span><span></span><span></span></button>
       <a class="hd-logo" href="#" data-act="go" data-scen="all" aria-label="Mia by Tanishq home"><img src="assets/logo.png" alt="Mia by Tanishq"></a>
       <form class="hd-search hd-d" role="search" onsubmit="return false">
         <img class="hd-search-ic" src="assets/search.svg" alt="" aria-hidden="true">
@@ -46,7 +46,7 @@
   <div id="trust"></div>
   <div class="crumbs" id="crumbs"></div>
   <div class="ph">
-    <div class="ph-title"><div class="ph-t"><h1 id="title"></h1><span class="ph-count" id="count" aria-live="polite"></span></div><div id="view-slot"></div></div>
+    <div class="ph-title"><div class="ph-tw"><div class="ph-t"><h1 id="title"></h1><span class="ph-count" id="count" aria-live="polite"></span></div><nav class="subcats" id="subcats" aria-label="Sub-categories" hidden></nav></div><div id="view-slot"></div></div>
     <div class="store-ctx" id="store-ctx"></div>
   </div>
 
@@ -111,6 +111,8 @@
 
 <script src="data.js"></script>
 <script src="facets.js"></script>
+<script src="pages-data.js"></script>
+<script src="sizeguides.js"></script>
 <script src="stores.js"></script>
 <script src="core.js"></script>
 <script src="layout.js"></script>

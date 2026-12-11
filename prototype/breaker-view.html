@@ -16,6 +16,8 @@
 <div class="bv"><div class="grid" id="grid"></div></div>
 <script src="data.js"></script>
 <script src="facets.js"></script>
+<script src="pages-data.js"></script>
+<script src="sizeguides.js"></script>
 <script src="stores.js"></script>
 <script src="core.js"></script>
 <script src="layout.js"></script>
@@ -27,7 +29,7 @@
 <script>
 'use strict';
 const Q = new URLSearchParams(location.search), g = $('#grid');
-fresh(); state.espotLabels = true;
+fresh(); state.espotLabels = true; state.season = Q.get('season') || null;
 if (Q.get('cols')) g.style.setProperty('--cols', Q.get('cols'));
 if (Q.get('one')) g.classList.add('one');
 const fine = ALL.filter(p => p.kind === 'fine' && p.stock !== 'store' && p.imgs.length > 3);

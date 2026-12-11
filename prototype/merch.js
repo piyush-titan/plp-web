@@ -47,7 +47,7 @@ const SMART_FY = {
   "Bracelets & Bangles": [["18 KT", "karat", "18", 44.2], ["Diamond", "type", "Diamond Jewellery", 22.9], ["Gold", "metal", "Gold", 16.7], ["Plain gold", "type", "Gold Jewellery", 12.6], ["14 KT", "karat", "14", 7.1], ["22 KT", "karat", "22", 6.4], ["Bracelets", "cat", "Bracelet", 5.3]],
   "Necklaces & Pendants": [["Plain gold", "type", "Gold Jewellery", 43.0], ["18 KT", "karat", "18", 35.9], ["Diamond", "type", "Diamond Jewellery", 23.8], ["Gold", "metal", "Gold", 9.3], ["14 KT", "karat", "14", 5.4], ["Drops", "style", "Drops", 5.4], ["Necklaces", "cat", "Necklace", 5.3], ["22 KT", "karat", "22", 5.0]]
 };
-const SMART_PAGE = { all: 'All Jewellery', earrings: 'Earrings', rings: 'Rings', silver: 'Silver Jewellery' };
+const SMART_PAGE = { all: 'All Jewellery', earrings: 'Earrings', rings: 'Rings', silver: 'Silver Jewellery', bracelets: 'Bracelets', bangles: 'Bangles', necklace: 'Necklace', pendants: 'Pendants', mangalsutra: 'Mangalsutra', bb: 'Bracelets & Bangles', np: 'Necklaces & Pendants', collections: 'Collections', gifting: 'Gifting' };
 const SMART_PIN = {};
 function smartFor(scen) {
   if (SMART_PIN[scen]) return SMART_PIN[scen];
@@ -106,4 +106,43 @@ const TRUST = [['verified', 'BIS hallmarked gold'], ['diamond', 'Certified natur
 function trustHTML() {
   const items = hide => TRUST.map(t => '<li class="tr-item"' + (hide ? ' aria-hidden="true"' : '') + '>' + ic(t[0], 'sm') + '<span>' + t[1] + '</span></li>').join('');
   return '<div class="trust" role="region" aria-label="Why shop with Mia" tabindex="0"><ul class="tr-track">' + items(false) + items(true) + '</ul></div>';
+}
+
+/* ---------------- Section breakers: content + look (CMS) ----------------
+   Business can change every breaker's copy, background colour, accent and art without a release.
+   Fields: kicker · title · desc · cta (text; {tokens} are filled by the front end) · bg (surface colour) · accent (kicker colour)
+   · img (art photo; shown beside the copy on text breakers: exchange, expert, gift).
+   A season (BREAKER_SEASONS) layers on top for a date range: its look applies to every breaker, its copy to the ones it names.
+   In production the active season = the one whose dates include today; the explorer lets you force one. */
+const BREAKER_CMS = {
+  budget: { kicker: 'Shop by budget', title: 'What would you like to spend?', bg: '#F6EFE7' },
+  set: { kicker: 'Complete the set', title: '{name}, made to be worn together', desc: 'Matching pieces from the same collection.', cta: 'Add set · {total}', bg: '#F4EDF3' },
+  exchange: { kicker: 'Gold exchange', title: 'Old gold, new design', desc: 'Bring gold from any jeweller to a Mia store. We value it in front of you and put it towards anything here.', cta: 'Book a free valuation', bg: '#F7F0E3', img: () => IMG('p16') },
+  expert: { kicker: 'Mia experts · 10 am to 9 pm', title: 'Can’t decide? Ask someone who knows', desc: 'Sizes, styling, gifting: a jewellery expert will call you back.', cta: 'Request a call', bg: '#EEF2F6' },
+  recent: { kicker: 'Recently viewed', title: 'Still thinking about these?', bg: '#F5F1EC' },
+  gift: { kicker: 'Gifting', title: 'Who’s it for?', desc: 'Find something they’ll love, by who it’s for and what you’d like to spend.', bg: '#FAEAEE' },
+  offer: { kicker: 'Offer on select designs', bg: '#FCEFF1' },
+  resume: { kicker: 'Pick up where you left off', title: 'Still looking for these?', bg: '#F2EEF7' },
+  wishnews: { kicker: 'From your wishlist', title: 'Pieces you saved have news', titleOne: 'A piece you saved has news', bg: '#FBEDF0' },
+  picked: { kicker: 'Picked for you', title: 'More {cat} like the ones you viewed', bg: '#EDF3EE' },
+  insize: { kicker: 'In your ring size', title: 'Rings ready in size {size}', desc: 'The size you picked last time. Change it any time in the size step.', cta: 'See all rings in my size', bg: '#F1EEF8' },
+  newsince: { kicker: 'New since your last visit', cta: 'See all new arrivals', bg: '#ECF2F6' }
+};
+const BREAKER_SEASONS = {
+  wedding: { name: 'Wedding season', dates: '1 Nov – 15 Feb', look: { bg: '#F6E7DA', accent: '#8C4A2B', img: () => IMG('p9') },
+    copy: { gift: { kicker: 'Wedding gifting', title: 'Gifts for the wedding & beyond', desc: 'For the bride, the bridesmaids and everyone on the guest list.' }, exchange: { title: 'Turn old gold into wedding jewellery' }, expert: { title: 'Planning wedding jewellery? Talk to us' } } },
+  diwali: { name: 'Diwali & Dhanteras', dates: '15 Oct – 5 Nov', look: { bg: '#FCE9CC', accent: '#94540A', img: () => IMG('p12') },
+    copy: { exchange: { kicker: 'Dhanteras gold exchange', title: 'This Dhanteras, swap old gold for new' }, budget: { title: 'Festive gifts at every budget' }, gift: { kicker: 'Diwali gifting', title: 'Gifts that light up Diwali' } } },
+  valentine: { name: 'Valentine’s', dates: '1 – 14 Feb', look: { bg: '#FCDDE4', accent: '#B02E4C', img: () => IMG('p5') },
+    copy: { gift: { kicker: 'Valentine’s gifting', title: 'Say it with something that lasts' }, set: { title: 'A pair for the two of you' } } }
+};
+const ART_BREAKERS = new Set(['exchange', 'expert', 'gift']);
+function bk(id) {
+  const s = BREAKER_SEASONS[state.season];
+  return Object.assign({}, BREAKER_CMS[id] || {}, s ? s.look : {}, s && s.copy ? s.copy[id] || {} : {});
+}
+/* Breaker text from the CMS with {tokens} filled in (escaped). */
+function bt(id, key, vars) {
+  const v = bk(id)[key]; if (!v) return '';
+  return esc(v).replace(/\{(\w+)\}/g, (m, k) => vars && vars[k] != null ? vars[k] : m);
 }

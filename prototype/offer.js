@@ -35,7 +35,7 @@ function offerModuleHTML() {
   const n = offerCount(), t = offerTier(n), nx = offerNext(n), save = offerSaving();
   const pct = Math.min(100, n / OFFER_MAX.n * 100);
   const h = !t ? 'Buy 1, get 50% off making charges. Buy 2, pay none.' : nx ? 'You’ve unlocked ' + t.pct + '% off. Add ' + (nx.n - n) + ' more design for ' + nx.pct + '% off making charges' : 'You’ve unlocked 100% off making charges';
-  return '<div class="of"><div class="of-l"><p class="ov">' + ic('sell', 'xs') + 'Offer on select designs</p><h3>' + h + '</h3>' +
+  return '<div class="of"><div class="of-l"><p class="ov">' + ic('sell', 'xs') + bt('offer', 'kicker') + '</p><h3>' + h + '</h3>' +
     '<p class="d">' + (save ? 'You’re saving <b>' + inr(save) + '</b> on making charges. Applied automatically in your bag.' : 'Applied automatically in your bag. No coupon needed.') + '</p>' +
     '<div class="acts"><button class="btn btn-primary btn-sm" data-act="offer-shop">' + (t && !nx ? 'Shop more offer designs' : 'Shop offer designs') + '</button><button class="text-link" data-act="offer-info">How it works' + ic('chevron_right', 'sm') + '</button></div></div>' +
     '<div class="of-r"><div class="of-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + OFFER_MAX.n + '" aria-valuenow="' + Math.min(n, OFFER_MAX.n) + '" aria-label="Offer designs in your bag"><span style="width:' + pct + '%"></span></div><ol class="of-slots">' + offerSlots() + '</ol></div></div>';
