@@ -21,27 +21,34 @@ const orderGroups = gs => gs.slice().sort((a, b) => groupUse(b.key) - groupUse(a
 const orderValues = (key, vals) => ORDINAL.has(key) ? vals : vals.slice().sort((a, b) => valueUse(key, b.v) - valueUse(key, a.v));
 
 /* ---------------- Smart filters (chip row above the grid) ----------------
-   Built per page from GA_USAGE: the most-used filter values that exist on this page, max 10, max 3 per filter group
-   (so the row mixes sections), one chip per label.
-   Values that would keep ≥80% of the page (e.g. “Women” on All Jewellery) are skipped: they don't narrow anything.
-   Kinds: facet key · 'band' (Price preset) · 'flag' (storeOnly). SMART_PIN[page] overrides the list for campaigns. */
-const SMART_MAX = 10, SMART_PER_GROUP = 3;
+   Fixed per page from GA4 “Filter usage – FY” (Mia Live, 1 Apr – 11 Dec 2026, Total users per filter value on each page).
+   See PLP-Filter-Usage-Analysis.md §6. Rules, applied once per page and reviewed each quarter:
+   · a value earns a chip when ≥5% of the page's filtering users pick it (the break in the data on every page);
+   · skip values that don't narrow: Shop For “Women” (87–97% of designs on every listing) and the page's own category;
+   · one chip per label (Metal “Silver” folds into Jewellery Type “Silver”), max 8, ordered by usage;
+   · pages under 1,000 filtering users (All Jewellery: 22) or with no data (Coins, Gift Cards) get no chips.
+   Row = [label, facet key, live value, % of filtering users]. Kinds: facet key · 'band' (Price preset) · 'flag' (storeOnly).
+   SMART_PIN[page] overrides a page for campaigns. A chip only shows if it returns designs (chipHas). */
+const SMART_FY = {
+  "Earrings": [["18 KT", "karat", "18", 35.3], ["Studs", "style", "Studs", 29.3], ["Diamond", "type", "Diamond Jewellery", 20.1], ["Hoops", "style", "Hoops", 19.1], ["Gold", "metal", "Gold", 14.8], ["Drops", "style", "Drops", 10.3], ["Plain gold", "type", "Gold Jewellery", 10.2], ["22 KT", "karat", "22", 5.4]],
+  "Rings": [["18 KT", "karat", "18", 34.4], ["Plain gold", "type", "Gold Jewellery", 31.9], ["Diamond", "type", "Diamond Jewellery", 29.6], ["14 KT", "karat", "14", 18.0], ["Gold", "metal", "Gold", 10.0], ["Silver", "type", "Silver Jewellery", 8.5]],
+  "Bracelets": [["18 KT", "karat", "18", 42.9], ["Diamond", "type", "Diamond Jewellery", 21.9], ["Gold", "metal", "Gold", 13.2], ["Plain gold", "type", "Gold Jewellery", 11.8], ["Silver", "type", "Silver Jewellery", 7.9], ["14 KT", "karat", "14", 6.0], ["22 KT", "karat", "22", 5.9]],
+  "Bangles": [["18 KT", "karat", "18", 58.6], ["22 KT", "karat", "22", 56.0], ["Diamond", "type", "Diamond Jewellery", 10.6]],
+  "Necklace": [["Plain gold", "type", "Gold Jewellery", 44.2], ["18 KT", "karat", "18", 29.8], ["Diamond", "type", "Diamond Jewellery", 20.2], ["9 KT", "karat", "9", 10.0], ["Gold", "metal", "Gold", 9.8], ["14 KT", "karat", "14", 6.2]],
+  "Pendants": [["Plain gold", "type", "Gold Jewellery", 37.1], ["14 KT", "karat", "14", 28.6], ["Gemstones", "type", "Jewellery with Gemstones", 17.9], ["Silver", "type", "Silver Jewellery", 14.6], ["Gold", "metal", "Gold", 13.4], ["18 KT", "karat", "18", 10.4], ["Diamond", "type", "Diamond Jewellery", 6.7], ["22 KT", "karat", "22", 6.7]],
+  "Mangalsutra": [["18 KT", "karat", "18", 57.0], ["22 KT", "karat", "22", 37.3], ["Plain gold", "type", "Gold Jewellery", 26.8], ["Diamond", "type", "Diamond Jewellery", 20.8]],
+  "Silver Jewellery": [["For men", "shopFor", "Men", 23.9], ["Bracelets", "cat", "Bracelet", 22.3], ["Earrings", "cat", "Earrings", 17.3], ["Chains", "cat", "Chain", 15.8], ["Rings", "cat", "Ring", 14.4], ["Bangles", "cat", "Bangle", 13.6], ["Earrings & Necklace Set", "cat", "Earrings & Necklace Set", 13.3], ["Necklaces", "cat", "Necklace", 13.0]],
+  "Collections": [["Plain gold", "type", "Gold Jewellery", 27.7], ["Diamond", "type", "Diamond Jewellery", 15.5], ["14 KT", "karat", "14", 13.9], ["Earrings", "cat", "Earrings", 13.5], ["18 KT", "karat", "18", 12.1], ["Necklaces", "cat", "Necklace", 9.9], ["Gold", "metal", "Gold", 8.1], ["Rings", "cat", "Ring", 7.4]],
+  "Gifting": [["Gold", "metal", "Gold", 31.7], ["Plain gold", "type", "Gold Jewellery", 25.6], ["18 KT", "karat", "18", 16.7], ["Diamond", "type", "Diamond Jewellery", 15.0], ["14 KT", "karat", "14", 11.1], ["Earrings", "cat", "Earrings", 10.8], ["Gemstones", "type", "Jewellery with Gemstones", 10.7], ["Bracelets", "cat", "Bracelet", 9.2]],
+  "All Jewellery": [],
+  "Bracelets & Bangles": [["18 KT", "karat", "18", 44.2], ["Diamond", "type", "Diamond Jewellery", 22.9], ["Gold", "metal", "Gold", 16.7], ["Plain gold", "type", "Gold Jewellery", 12.6], ["14 KT", "karat", "14", 7.1], ["22 KT", "karat", "22", 6.4], ["Bracelets", "cat", "Bracelet", 5.3]],
+  "Necklaces & Pendants": [["Plain gold", "type", "Gold Jewellery", 43.0], ["18 KT", "karat", "18", 35.9], ["Diamond", "type", "Diamond Jewellery", 23.8], ["Gold", "metal", "Gold", 9.3], ["14 KT", "karat", "14", 5.4], ["Drops", "style", "Drops", 5.4], ["Necklaces", "cat", "Necklace", 5.3], ["22 KT", "karat", "22", 5.0]]
+};
+const SMART_PAGE = { all: 'All Jewellery', earrings: 'Earrings', rings: 'Rings', silver: 'Silver Jewellery' };
 const SMART_PIN = {};
-const CHIP_LABEL = { type: { 'Gold Jewellery': 'Gold', 'Diamond Jewellery': 'Diamond', 'Silver Jewellery': 'Silver', 'Jewellery with Gemstones': 'Gemstones', 'Platinum Jewellery': 'Platinum' }, cat: { Ring: 'Rings', Pendant: 'Pendants', Bangle: 'Bangles', Bracelet: 'Bracelets', Necklace: 'Necklaces', Chain: 'Chains', Anklet: 'Anklets' }, shopFor: { Men: 'For men', Kids: 'For kids', Unisex: 'Unisex', Women: 'For women' }, colour: { Rose: 'Rose gold', Yellow: 'Yellow gold', White: 'White gold' } };
-const chipLabel = (k, v) => k === 'karat' ? karatChip(v) : (CHIP_LABEL[k] && CHIP_LABEL[k][v]) || v;
 function smartFor(scen) {
   if (SMART_PIN[scen]) return SMART_PIN[scen];
-  const l = LIVE[scen]; if (!l) return [];
-  const c = [];
-  orderGroups(l.groups).forEach(g => {
-    if (g.key === 'price') PRICE_BANDS.forEach(b => c.push([b.label, 'band', b.id, valueUse('price', b.id)]));
-    else if (g.key === 'avail') c.push(['In store only', 'flag', 'storeOnly', valueUse('avail', 'storeOnly')]);
-    else if (FACET[g.key]) g.vals.forEach(x => { if (!(x.n && l.count && x.n / l.count >= 0.8)) c.push([chipLabel(g.key, x.v), g.key, x.v, valueUse(g.key, x.v)]); });
-  });
-  const seen = new Set(), per = {}, grp = x => x[1] === 'flag' ? 'avail' : x[1] === 'band' ? 'price' : x[1];
-  return c.filter(x => x[3] > 0).sort((a, b) => b[3] - a[3])
-    .filter(x => !seen.has(x[0]) && (per[grp(x)] || 0) < SMART_PER_GROUP && seen.add(x[0]) && (per[grp(x)] = (per[grp(x)] || 0) + 1))
-    .slice(0, SMART_MAX);
+  return (SMART_FY[SMART_PAGE[scen]] || []).map(c => [c[0], c[1], c[2], c[3]]);
 }
 
 /* ---------------- Product ribbons ----------------
