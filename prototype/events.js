@@ -58,7 +58,7 @@ document.addEventListener('click', e => {
 
   switch (act) {
     case 'menu': openMenu(); break;
-    case 'go': if (overlayOpen()) closeOverlay(); scrollTo(0, 0); state.scen = d.scen; state.f = emptyF(); state.page = 1; state.store = state.scen === 'giftcards' ? null : state.store; render({ skeleton: true }); later(() => render(), 250); closeOverlay(); break;
+    case 'go': closeOverlay(); scrollTo(0, 0); state.scen = d.scen; state.f = emptyF(); state.page = 1; state.store = state.scen === 'giftcards' ? null : state.store; render({ skeleton: true }); later(() => render(), 250); break;   /* close first: closeOverlay() clears pending timers */
     case 'toast': toast(esc(d.msg)); break;
     case 'cur': $$('.ft-tog button').forEach(b => { const on = b.textContent === el.textContent; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); break;
     case 'login-hdr': if (state.loggedIn) toast('Opens your account'); else openLogin(null); break;
