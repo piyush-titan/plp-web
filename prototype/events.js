@@ -293,3 +293,37 @@ if (window.IntersectionObserver) new IntersectionObserver(es => es.forEach(x => 
 
 /* Bag changed in the bag tab (quantity / remove): mirror it here. */
 addEventListener('storage', e => { if (e.key !== BAG_KEY) return; const b = loadBag(); state.bag = b.bag; state.bagSize = b.size; state.giftAmt = b.amt; render(); });
+
+/* Mobile swipe hint (arrows are hidden < 768 px; dots show there are more photos).
+   Once per session, on the FIRST tile with more than one photo, as soon as it is 60% in view: the photo glides left to
+   reveal a slice of the next one and settles back (twice), with a small “Swipe for more” chip. Any touch on that photo
+   cancels it at once and it never plays again this session. Reduced motion: the chip only, no movement. */
+const HINT_KEY = 'mia-swipe-hint';
+let hintIO = null;
+function swipeHint() {
+  if (hintIO) { hintIO.disconnect(); hintIO = null; }
+  if (bp() !== 'm') return;
+  try { if (sessionStorage.getItem(HINT_KEY)) return; } catch (e) { }
+  const s = $$('#grid .tile .slides').find(x => x.children.length > 1); if (!s) return;
+  hintIO = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    hintIO.disconnect(); hintIO = null;
+    setTimeout(() => playHint(s), 600);
+  }, { threshold: 0.6 });
+  hintIO.observe(s);
+}
+function playHint(s) {
+  if (!s.isConnected || bp() !== 'm') return;
+  try { if (sessionStorage.getItem(HINT_KEY)) return; sessionStorage.setItem(HINT_KEY, '1'); } catch (e) { }
+  const media = s.closest('.media'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const chip = document.createElement('span'); chip.className = 'swipe-hint'; chip.setAttribute('aria-hidden', 'true');
+  chip.innerHTML = ic('swipe_left') + 'Swipe for more';
+  media.appendChild(chip);
+  const kids = Array.from(s.children), anims = [];
+  /* glide out with a soft ease-out, hold, glide back with the mirrored curve (same path both ways) */
+  const frames = [{ transform: 'translate3d(0,0,0)', easing: 'cubic-bezier(.32,.72,0,1)' }, { transform: 'translate3d(-26%,0,0)', offset: .42, easing: 'linear' }, { transform: 'translate3d(-26%,0,0)', offset: .55, easing: 'cubic-bezier(.68,0,1,.28)' }, { transform: 'translate3d(0,0,0)' }];
+  if (!still) kids.forEach(k => anims.push(k.animate(frames, { duration: 1300, delay: 150, iterations: 2, endDelay: 0 })));
+  const end = () => { anims.forEach(a => a.cancel()); chip.classList.add('out'); setTimeout(() => chip.remove(), 250); media.removeEventListener('pointerdown', end); media.removeEventListener('touchstart', end); };
+  media.addEventListener('pointerdown', end, { once: true }); media.addEventListener('touchstart', end, { once: true, passive: true });
+  setTimeout(end, still ? 2600 : 2900);
+}

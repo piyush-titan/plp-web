@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page (View bag): `bag.html`.
 
-**22 modules · 238 scenarios**
+**22 modules · 239 scenarios**
 
 ## Feature inventory
 
@@ -19,7 +19,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 5 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026) | 12 |
 | 6 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
 | 7 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
-| 8 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 8 |
+| 8 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 9 |
 | 9 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 16 |
 | 10 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 23 |
 | 11 | Frequently bought together | After a successful add, a panel opens directly under the ROW of that product (full grid width), with a notch pointing at it | 10 |
@@ -231,7 +231,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 **Rules**
 
 - Up to 4 photos per card (first 4 from the catalogue order). Fixed 1:1 box, lazy-loaded, fade in; no layout shift.
-- Arrows on both sides: 30 px frosted circles, vertically centred. Desktop (mouse): arrows only, no swipe/trackpad scroll, no zoom; one clean 0.45 s slide per step. Touch: swipe, plus always-visible quieter arrows (26 px, 78% opacity).
+- Arrows on both sides: 30 px frosted circles, vertically centred. Desktop (mouse): arrows only, no swipe/trackpad scroll, no zoom; one clean 0.45 s slide per step. Tablet (touch): swipe, plus quieter arrows (26 px, 78% opacity). Mobile (< 768 px): swipe and dots only, no arrows; the first multi-photo tile plays a one-time swipe hint (see G09).
 - Arrows wrap around (4 → 1, 1 → 4). Dots under the photo show position on every device.
 - Auto-advance only on pointer hover: first step after 0.8 s, then every 1.8 s; stops when the pointer leaves or an arrow is pressed. No autoplay on touch or with reduced motion.
 - Arrows and dots are separate tap targets from the card link; the photo itself opens the product page.
@@ -249,6 +249,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | G06 | Fewer than 4 photos | Cards with 2–3 photos show that many dots; 1 photo = no arrows, no dots. | Arrows render only when imgs.length > 1. | Any |
 | G07 | One per row (mobile) | Big photos with the same arrows and dots. | — | Mobile |
 | G08 | Broken photos | Placeholder keeps the shape; arrows still step through the slots. | onerror → placeholder per slide. | Any |
+| G09 | Mobile · swipe hint | No arrows on mobile, dots only. The first tile with more photos glides left to show a slice of the next photo and back (twice) with a “Swipe for more” chip; once per session. | swipeHint() after each grid render: IntersectionObserver (60%) → WAAPI on the slides, 1.3 s × 2. Touch cancels at once. Flag in sessionStorage (mia-swipe-hint). Reduced motion: chip only. | Mobile |
 
 ## 9. Visual search
 
@@ -524,6 +525,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 - Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1). Height is capped by the viewport so the first product row is always fully visible. Hidden in store mode. Content from the CMS.
 - Grid eSpots: placed BEFORE a product index with a tile footprint per breakpoint (1×1, 2×1, 2×2 … 4×2) or a full-row banner. They never count as products and never change what ?page=N contains.
+- Grid eSpot = artwork only: the campaign banner with its text and CTA inside the image, no gradient, copy or buttons drawn on top. One image per breakpoint (mobile, tablet/desktop); pick the size that matches the artwork shape (portrait ≈ 2:3 → 1×1 or 2×2; wide ≈ 2.2:1 → full row). The whole banner is the link.
 - No dense packing: products never reorder. The layout engine snaps an eSpot forward until it fits (full spec and simulator: breakers.html).
 - Grid eSpots hide in store mode and when 2 or more filters are applied (content stops being relevant).
 - Trust strip: “Lifetime exchange*” (₹ icon) and “Easy Returns*” (return icon) carry asterisks: each needs a T&C line/link. Seamless auto-scrolling marquee under the top eSpot (under the header in store mode). Soft neutral wash, thin pink line icons, no border. Pauses on hover/focus; static and swipeable with reduced motion.
@@ -536,8 +538,8 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 |---|---|---|---|---|
 | E01 | Top eSpot | Finished banner artwork above the trust strip. | Content slot plp-top: finished strip artwork only (text in the image), <picture> with desktop 2752×400 and mobile 1074×450. Rule: first product row images must be fully in the first viewport. Height = natural ratio, capped at max(140px, 100svh − 664px) desktop / max(118px, 100svh − 520px) mobile, object-fit: cover centre. Creative brief: keep text, logo and legal copy in the middle 60% of the height (it may be cropped top/bottom on short screens). | Any |
 | E02 | 1×1 eSpot | Sits in the grid like a product, before product 6 (snaps if spacing needs it). | ESPOTS[{anchor: 5, size: '1x1'}] | Any |
-| E03 | 2×1 / 2×2 eSpot | Before product 16: 2×1 on mobile and tablet, 2×2 on desktop with products beside it. | ESPOTS[{anchor: 15, size: {m: '2x1', t: '2x1', d: '2x2'}}]. On mobile it fills the row (solo) and takes one tile-row of height. | Any |
-| E04 | Full-row eSpot | A full-width banner before product 35; this one applies a price preset. | ESPOTS[{anchor: 34, size: 'row', act: 'band'}] | Any |
+| E03 | 2×2 eSpot | Before product 16: the live 9kt hero (portrait, with its own Shop now) as a 2×2 block; products beside it on tablet and desktop. | ESPOTS[{anchor: 15, size: '2x2'}]. On mobile it fills the row (solo) and takes two tile-rows of height. | Any |
+| E04 | Full-row eSpot | The live Hornbill hero as a full-width banner before product 35, at the artwork’s own shape (wide on desktop, portrait on mobile). | ESPOTS[{anchor: 34, size: 'row', art: {m, d}}] | Any |
 | E05 | Labels off (as shoppers see it) | Turns off the eSpot labels. | Toggle “Show eSpot labels” in Context. | Any |
 | E06 | Trust strip | Auto-scrolling marquee under the top banner; pauses on hover. | .trust > ul.tr-track: items rendered twice (2nd copy aria-hidden), CSS translateX(-50%) loop, 40s desktop / 30s mobile. Reduced motion: static, swipeable. | Any |
 | E07 | Store mode | eSpots step aside while browsing one store’s stock. | — | Any |
@@ -556,9 +558,9 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 | ID | Scenario | What happens | Developer notes | Device |
 |---|---|---|---|---|
-| K01 | Mobile · 2 columns | Modules on rows; 1×1 eSpot beside a product; 2×1 fills the row with tile height. | planGrid(total, breakers, 2, 'm') | Mobile |
+| K01 | Mobile · 2 columns | Modules on rows; 1×1 eSpot beside a product; 2×2 fills the row at two tile heights. | planGrid(total, breakers, 2, 'm') | Mobile |
 | K02 | Mobile · list view | One column: every breaker becomes full width, one row. | cols = 1 | Mobile |
-| K03 | Tablet · 3 columns | 2×1 eSpot beside one product. | size key 't' | Tablet |
+| K03 | Tablet · 3 columns | 2×2 eSpot beside one product column. | size key 't' | Tablet |
 | K04 | Desktop · filters open | 3 columns: 2×2 eSpot with one product column beside it. | size key 'd', cols 3 | Desktop |
 | K05 | Desktop · filters hidden | 4 columns: the plan is recalculated; 2×2 with two columns beside it. | Re-plan on rail toggle. | Desktop |
 | K06 | Snapped forward | The 1×1 eSpot asked for “before product 6” but waits one product for spacing (mobile). | Notes from planGrid(): “snapped 1 product later”. | Mobile |

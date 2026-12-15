@@ -24,7 +24,7 @@ const ESPOT_TYPES = [
   { code: 'E3', size: '2x2', name: 'eSpot · 2×2 hero', use: 'Hero moment inside the grid: launches, festive edits. Tablet/desktop.' },
   { code: 'E4', size: '3x1', name: 'eSpot · 3 tiles wide', use: 'Wide editorial card. Full row on tablet and desktop with filters open.' },
   { code: 'E5', size: '4x2', name: 'eSpot · 4×2 feature', use: 'Desktop showcase. Clamps to 3×2 with filters open and 2×2 on mobile.' },
-  { code: 'E6', size: 'row', name: 'eSpot · full-row banner', use: 'Short banner (5:1 desktop, 2.2:1 mobile). Price presets, gifting, offers.' }
+  { code: 'E6', size: 'row', name: 'eSpot · full-row banner', use: 'Campaign hero across the row at the artwork’s own shape (live heroes: 1920×860 desktop, 640×968 mobile).' }
 ];
 
 /* ---------------- Devices ---------------- */
@@ -56,7 +56,7 @@ function renderCards() {
   html += ESPOT_TYPES.map(e => {
     const plan = planGrid(cols * 6, [{ id: 'x', anchor: cols * 2, size: e.size }], cols, key, { minGapRows: 0 }), it = plan.items.find(i => i.type === 'b');
     const got = !it ? 'dropped' : it.banner ? 'full-row banner' : it.w + '×' + it.h + (it.solo ? ' · solo (fills the row)' : ' · beside products');
-    return card(e.code, e.name, e.size === 'row' ? 'row' : e.size.replace('x', '×'), [['Use for', e.use], ['On this grid', got], ['Artwork', e.size === 'row' ? 'Desktop 5:1, mobile 2.2:1. Keep text in the left 60%.' : 'Image fills the block (cover). Text sits bottom-left; keep the top 60% clean.'], ['Track', 'espot_view, espot_click {id, size, index}']], 'espot=' + e.size, 'e-' + e.code);
+    return card(e.code, e.name, e.size === 'row' ? 'row' : e.size.replace('x', '×'), [['Use for', e.use], ['On this grid', got], ['Artwork', e.size === 'row' ? 'Live hero banners as they are (desktop ≈ 2.2:1, mobile ≈ 2:3), text and CTA inside the image. Nothing drawn on top.' : 'One image with its own text and CTA, cropped to fill (cover). Portrait artwork (≈ 2:3) fits 1×1 and 2×2; keep text and CTA away from the left/right 10%.'], ['Track', 'espot_view, espot_click {id, size, index}']], 'espot=' + e.size, 'e-' + e.code);
   }).join('');
   $('#cards').innerHTML = html;
   fitFrames();
@@ -150,13 +150,13 @@ function renderConfig() {
   "page": "earrings",                       // category page / listing id
   "breakers": [
     {
-      "id": "es-fiora",
+      "id": "es-9kt",
       "type": "espot",                      // "espot" (CMS content) | "module" (built-in S02–S15)
       "placement": { "mode": "index", "index": 15 },   // before product 16 (0-based)
       "size": { "m": "2x1", "t": "2x1", "d": "2x2" },  // WxH in product tiles, or "row"
-      "content": { "image": { "m": "…/fiora-m.jpg", "d": "…/fiora-d.jpg" },
-                   "kicker": "Mia Fiora", "title": "Stack it, gift it, keep it",
-                   "cta": "Shop the collection", "link": "/fiora" },
+      "content": { "image": { "m": "…/9kt-m.jpg", "d": "…/9kt-d.jpg" },   // artwork incl. text + CTA
+                   "alt": "Styling essentials in 9kt gold",
+                   "link": "/9kt-gold-jewellery" },          // no text drawn on top
       "show": { "whenFiltered": false, "inStoreMode": false },
       "schedule": { "from": "2026-12-10", "to": "2027-01-05" },
       "priority": 10                        // tie-break when two land on the same index

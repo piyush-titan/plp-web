@@ -76,10 +76,13 @@ const IMG = id => (BYID[id] && BYID[id].imgs[1]) || (BYID[id] && BYID[id].imgs[0
 const ESPOT_TOP = { title: 'Gifts for the wedding & beyond · natural diamond jewellery from ₹4,999', desk: 'assets/wedding-gift-strip-desktop.jpg', mob: 'assets/wedding-gift-strip-mobile.jpg' };
 /* Grid eSpots. anchor = insert before this product (0-based). size = tile footprint per breakpoint (m · t · d),
    or 'row' for a full-width banner. layout.js resolves the real size and position for the live column count. */
+/* Artwork = the live site's own banners, text and CTA inside the image. Nothing is drawn on top (no gradient, no copy).
+   art.m = mobile (< 768 px), art.d = tablet / desktop. title = alt text + where it links. Sizes match the artwork's shape
+   (portrait hero ≈ 2:3 → 1×1 / 2×2 tiles; wide hero ≈ 2.2:1 → full row), so nothing important is cropped. */
 const ESPOTS = [
-  { id: 'es-cupid', anchor: 5, size: '1x1', kicker: 'New in', title: 'The Cupid Edit', cta: 'Explore', img: () => IMG('p9') },
-  { id: 'es-fiora', anchor: 15, size: { m: '2x1', t: '2x1', d: '2x2' }, kicker: 'Mia Fiora', title: 'Stack it, gift it, keep it', cta: 'Shop the collection', img: () => IMG('p12') },
-  { id: 'es-gifts', anchor: 34, size: 'row', kicker: 'Gifting', title: 'Gifts under ₹10K, ready to wrap', cta: 'Shop gifts', img: () => IMG('p20'), act: 'band', v: 'u10' }
+  { id: 'es-festive', anchor: 5, size: '1x1', title: 'Festive Magic', art: { m: 'assets/espot-festive.jpg', d: 'assets/espot-festive.jpg' } },
+  { id: 'es-9kt', anchor: 15, size: '2x2', title: 'Styling essentials in 9kt gold', art: { m: 'assets/9kt-hp3-mobile.jpg', d: 'assets/9kt-hp3-mobile.jpg' } },
+  { id: 'es-hornbill', anchor: 34, size: 'row', title: 'The Hornbill Edit, inspired by the spirit of Nagaland', art: { m: 'assets/hornbill26-hp-mobile.jpg', d: 'assets/hornbill26-hp-desktop.jpg' } }
 ];
 /* Content modules (section breakers) use a row rhythm: first after row 2, then every 4 rows, full-width. */
 const MODULE_RHYTHM = { firstRow: 2, everyRows: 4, size: 'row' };
@@ -97,7 +100,8 @@ function espotHTML(e, where, cell) {
   const act = e.act === 'band' ? ' data-act="espot-band" data-band="' + e.v + '"' : ' data-act="toast" data-msg="Opens ' + esc(e.title) + '"';
   const cls = 'espot bk ' + (cell.banner ? 'es-full' : 'es-tile') + (cell.solo ? ' is-solo' : '');
   const style = cell.solo ? 'grid-column:1/-1;' : 'grid-column:span ' + cell.w + ';';
-  return '<a href="#" class="' + cls + '" data-espot="' + e.id + '" style="' + style + (cell.h > 1 ? 'grid-row:span ' + cell.h + ';' : '') + '--rows:' + cell.h + '"' + act + '><img src="' + e.img() + '" alt="" loading="lazy" decoding="async"><span class="es-txt"><small>' + esc(e.kicker) + '</small><b>' + esc(e.title) + '</b><em>' + esc(e.cta) + ' →</em></span>' + label + '</a>';
+  const art = e.art ? '<picture><source media="(max-width: 767px)" srcset="' + e.art.m + '"><img src="' + e.art.d + '" alt="' + esc(e.title) + '" loading="lazy" decoding="async"></picture>' : '<img src="' + e.img() + '" alt="' + esc(e.title) + '" loading="lazy" decoding="async">';
+  return '<a href="#" class="' + cls + ' es-art" data-espot="' + e.id + '" aria-label="' + esc(e.title) + '" style="' + style + (cell.h > 1 ? 'grid-row:span ' + cell.h + ';' : '') + '--rows:' + cell.h + '"' + act + '>' + art + label + '</a>';
 }
 
 /* ---------------- Trust strip (auto-scrolling marquee) ----------------
@@ -114,26 +118,28 @@ function trustHTML() {
    · img (art photo; shown beside the copy on text breakers: exchange, expert, gift).
    A season (BREAKER_SEASONS) layers on top for a date range: its look applies to every breaker, its copy to the ones it names.
    In production the active season = the one whose dates include today; the explorer lets you force one. */
+/* Default palette: one warm, quiet family (ivory · sand · champagne · blush), each a step off the page background so the
+   breaker reads as its own section without shouting. Text stays ink; only the kicker carries the brand pink. */
 const BREAKER_CMS = {
-  budget: { kicker: 'Shop by budget', title: 'What would you like to spend?', bg: '#F6EFE7' },
-  set: { kicker: 'Complete the set', title: '{name}, made to be worn together', desc: 'Matching pieces from the same collection.', cta: 'Add set · {total}', bg: '#F4EDF3' },
-  exchange: { kicker: 'Gold exchange', title: 'Old gold, new design', desc: 'Bring gold from any jeweller to a Mia store. We value it in front of you and put it towards anything here.', cta: 'Book a free valuation', bg: '#F7F0E3', img: () => IMG('p16') },
-  expert: { kicker: 'Mia experts · 10 am to 9 pm', title: 'Can’t decide? Ask someone who knows', desc: 'Sizes, styling, gifting: a jewellery expert will call you back.', cta: 'Request a call', bg: '#EEF2F6' },
-  recent: { kicker: 'Recently viewed', title: 'Still thinking about these?', bg: '#F5F1EC' },
-  gift: { kicker: 'Gifting', title: 'Who’s it for?', desc: 'Find something they’ll love, by who it’s for and what you’d like to spend.', bg: '#FAEAEE' },
-  offer: { kicker: 'Offer on select designs', bg: '#FCEFF1' },
-  resume: { kicker: 'Pick up where you left off', title: 'Still looking for these?', bg: '#F2EEF7' },
-  wishnews: { kicker: 'From your wishlist', title: 'Pieces you saved have news', titleOne: 'A piece you saved has news', bg: '#FBEDF0' },
-  picked: { kicker: 'Picked for you', title: 'More {cat} like the ones you viewed', bg: '#EDF3EE' },
-  insize: { kicker: 'In your ring size', title: 'Rings ready in size {size}', desc: 'The size you picked last time. Change it any time in the size step.', cta: 'See all rings in my size', bg: '#F1EEF8' },
-  newsince: { kicker: 'New since your last visit', cta: 'See all new arrivals', bg: '#ECF2F6' }
+  budget: { kicker: 'Shop by budget', title: 'What would you like to spend?', bg: '#F7F1EA' },
+  set: { kicker: 'Complete the set', title: '{name}, made to be worn together', desc: 'Matching pieces from the same collection.', cta: 'Add set · {total}', bg: '#F9EFEF' },
+  exchange: { kicker: 'Gold exchange', title: 'Old gold, new design', desc: 'Bring gold from any jeweller to a Mia store. We value it in front of you and put it towards anything here.', cta: 'Book a free valuation', bg: '#F7F0E4', img: () => IMG('p16') },
+  expert: { kicker: 'Mia experts · 10 am to 9 pm', title: 'Can’t decide? Ask someone who knows', desc: 'Sizes, styling, gifting: a jewellery expert will call you back.', cta: 'Request a call', bg: '#F5F0EB' },
+  recent: { kicker: 'Recently viewed', title: 'Still thinking about these?', bg: '#F8F3EE' },
+  gift: { kicker: 'Gifting', title: 'Who’s it for?', desc: 'Find something they’ll love, by who it’s for and what you’d like to spend.', bg: '#FAEEEF' },
+  offer: { kicker: 'Offer on select designs', bg: '#FBEFF1' },
+  resume: { kicker: 'Pick up where you left off', title: 'Still looking for these?', bg: '#F6F1EA' },
+  wishnews: { kicker: 'From your wishlist', title: 'Pieces you saved have news', titleOne: 'A piece you saved has news', bg: '#FAEEF0' },
+  picked: { kicker: 'Picked for you', title: 'More {cat} like the ones you viewed', bg: '#F7F1E9' },
+  insize: { kicker: 'In your ring size', title: 'Rings ready in size {size}', desc: 'The size you picked last time. Change it any time in the size step.', cta: 'See all rings in my size', bg: '#F8F0EC' },
+  newsince: { kicker: 'New since your last visit', cta: 'See all new arrivals', bg: '#F6F0EA' }
 };
 const BREAKER_SEASONS = {
   wedding: { name: 'Wedding season', dates: '1 Nov – 15 Feb', look: { bg: '#F6E7DA', accent: '#8C4A2B', img: () => IMG('p9') },
     copy: { gift: { kicker: 'Wedding gifting', title: 'Gifts for the wedding & beyond', desc: 'For the bride, the bridesmaids and everyone on the guest list.' }, exchange: { title: 'Turn old gold into wedding jewellery' }, expert: { title: 'Planning wedding jewellery? Talk to us' } } },
-  diwali: { name: 'Diwali & Dhanteras', dates: '15 Oct – 5 Nov', look: { bg: '#FCE9CC', accent: '#94540A', img: () => IMG('p12') },
+  diwali: { name: 'Diwali & Dhanteras', dates: '15 Oct – 5 Nov', look: { bg: '#FBEEDA', accent: '#94540A', img: () => IMG('p12') },
     copy: { exchange: { kicker: 'Dhanteras gold exchange', title: 'This Dhanteras, swap old gold for new' }, budget: { title: 'Festive gifts at every budget' }, gift: { kicker: 'Diwali gifting', title: 'Gifts that light up Diwali' } } },
-  valentine: { name: 'Valentine’s', dates: '1 – 14 Feb', look: { bg: '#FCDDE4', accent: '#B02E4C', img: () => IMG('p5') },
+  valentine: { name: 'Valentine’s', dates: '1 – 14 Feb', look: { bg: '#FBE6EA', accent: '#B02E4C', img: () => IMG('p5') },
     copy: { gift: { kicker: 'Valentine’s gifting', title: 'Say it with something that lasts' }, set: { title: 'A pair for the two of you' } } }
 };
 const ART_BREAKERS = new Set(['exchange', 'expert', 'gift']);

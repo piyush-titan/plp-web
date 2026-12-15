@@ -90,7 +90,7 @@ function renderGrid(opts) {
   const res = results(), shown = res.slice(0, state.page * pageSize());
   if (!res.length) { grid.innerHTML = emptyHTML(); tail.innerHTML = ''; return; }
   grid.innerHTML = tilesHTML(shown, 0, shown.length);
-  settleImages(grid); measureGrid(); placeFbt();
+  settleImages(grid); measureGrid(); placeFbt(); swipeHint();
   renderTail(res.length, shown.length);
 }
 /* Grid plan: products + section breakers placed by layout.js (planGrid) for the live column count.

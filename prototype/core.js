@@ -166,7 +166,7 @@ function fresh(keep) {
     loggedIn: true, loc: LOC_DEFAULT, slow: false, error: false, moreFail: false, atcFail: false, storeApiFail: false, variant: 'a',
     store: null, storeLoading: false, storeError: false, storesLoaded: false, recentStores: ['s02'], storeLeads: {}, contact: null, checked: {},
     forceModule: null, season: null, railOpen: new Set(), railClosed: new Set(), railMore: new Set(), priceErr: null,
-    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: true, fbt: null, fbtList: null, smartChips: true
+    recent: [], returningOn: true, perso: null, persoDismissed: false, broken: new Set(), loadingMore: false, exitShown: false, armedAt: Date.now(), atcBarOff: false, espotLabels: false, fbt: null, fbtList: null, smartChips: true
   };
   (keep || []).forEach(k => { if (k in prev) state[k] = prev[k]; });
   state.recent = state.returningOn ? RECENT_SAMPLE() : [];

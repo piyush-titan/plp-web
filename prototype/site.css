@@ -867,10 +867,10 @@ mark { background: var(--p-100); color: inherit; border-radius: 3px; padding: 0 
    Add to bag: primary pink, white text. Wishlist: light-pink fill (as the Filters button), no border. Done/in-bag states unchanged. */
 body:not(.cta-light) .cta.hair { background: var(--p); color: #fff; }
 body:not(.cta-light) .cta.hair:hover { background: var(--p-press); }
-body:not(.cta-light) .wish { background: var(--p-50); box-shadow: none; color: var(--p); }   /* same tint as the desktop Filters button, no border */
-body:not(.cta-light) .wish:hover { background: var(--p-100); }
-body:not(.cta-light) .wish.on { background: var(--p-50); color: var(--p); box-shadow: none; }   /* saved: only the heart fills pink */
-body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
+/* Wishlist: one look, the soft pink disc (--p-100), in every state. Saving only fills the heart pink, so the button never
+   jumps to a darker background. Hover is pointer-only (no sticky hover after a tap). */
+body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-100); box-shadow: none; color: var(--p); }
+@media (hover: hover) { body:not(.cta-light) .wish:hover, body:not(.cta-light) .wish.on:hover { background: var(--p-100); box-shadow: none; } }
 
 /* ---------------- Toolbar rhythm (desktop) ----------------
    Three groups, three weights: Filters (anchor, tinted) · chips (light, outlined) · Sort (quiet text control).
@@ -1255,3 +1255,21 @@ body:not(.cta-light) .wish.on:hover { background: var(--p-100); }
 .mnav-i.sub { padding-left: 20px; font-size: 14.5px; font-weight: 400; color: var(--ink-2); }
 .mnav-i.is-on { color: var(--p-ink); }
 .mnav-i .ms { color: var(--ink-3); }
+
+/* ---------------- eSpots = artwork only (live banners with their own text + CTA) ---------------- */
+.espot.es-art::after { content: none; }
+.espot.es-art picture, .espot.es-art picture img { display: block; width: 100%; height: 100%; }
+.espot.es-art img { object-fit: cover; object-position: center; z-index: 0; }
+.es-full.es-art { aspect-ratio: 1920 / 860; min-height: 0; display: block; }
+@media (max-width: 767px) { .es-full.es-art { aspect-ratio: 640 / 968; } }
+@media (hover: hover) { .espot.es-art:hover img { transform: none; } }
+
+/* Mobile: dots only (no arrows); first tile shows a one-time swipe hint */
+@media (max-width: 767px) { .media .snav { display: none; } }
+.swipe-hint { position: absolute; z-index: 3; left: 50%; bottom: 26px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .86); backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%); color: var(--ink); font-size: 12px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; pointer-events: none; animation: hint-in .25s var(--ease) both; }
+.swipe-hint .ms { font-size: 17px; color: var(--p); animation: hint-hand 1.3s .15s cubic-bezier(.32, .72, 0, 1) 2; }
+.swipe-hint.out { opacity: 0; transition: opacity .2s; }
+@keyframes hint-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes hint-hand { 0%, 100% { transform: none; } 42%, 55% { transform: translateX(-5px); } }
+@media (prefers-reduced-motion: reduce) { .swipe-hint, .swipe-hint .ms { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .swipe-hint { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }

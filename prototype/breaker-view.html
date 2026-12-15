@@ -38,7 +38,7 @@ if (mod === 'offer') state.bag[fine[3].id] = 1;
 if (mod) g.innerHTML = moduleHTML(mod);
 else {
   /* eSpot sample in real grid context: two product rows before it, the rows it spans, one row after. */
-  const size = Q.get('espot') || '1x1', cols = gridCols(), sample = { id: 'sample', kicker: 'eSpot · sample', title: size === 'row' ? 'Full-row banner, set in the CMS' : 'Your campaign, ' + size + ' tiles', cta: 'Shop now', img: () => IMG('p12') };
+  const size = Q.get('espot') || '1x1', cols = gridCols(), sample = { id: 'sample', kicker: 'eSpot · sample', title: size === 'row' ? 'Full-row banner, set in the CMS' : 'Your campaign, ' + size + ' tiles', cta: 'Shop now', art: { m: size === 'row' ? 'assets/hornbill26-hp-mobile.jpg' : 'assets/9kt-hp3-mobile.jpg', d: size === 'row' ? 'assets/hornbill26-hp-desktop.jpg' : 'assets/9kt-hp3-mobile.jpg' } };
   const anchor = cols + (size === '1x1' ? 1 : 0), n = anchor + cols * 4;
   const plan = planGrid(n, [{ id: 'sample', anchor, size }], cols, bp() === 'm' ? 'm' : bp() === 't' ? 't' : 'd', { minGapRows: 0, minRow: 0 });
   g.innerHTML = plan.items.map(it => it.type === 'b' ? espotHTML(sample, 'grid', it) : tileHTML(fine[it.i % fine.length])).join('');
