@@ -44,6 +44,7 @@ const TABS = [
     'Track: filter_apply {group, value, results} · filter_remove · filter_clear_all · rail_toggle {open}.'] },
   { id: 'mfilter', label: 'Filters · mobile & tablet', rules: [
     'Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter. All/Earrings/Rings: Karat · Type; Silver: Category · Shop for; Coins: Karat · Metal. Each opens a quick sheet; a dot shows it’s applied.',
+    'Configurable per PLP (CMS “PILL_PIN”): the two quick filters outside the Filter button can be chosen for each listing, so each page shows what its shoppers use most, e.g. Price instead of Type on a budget-led page. Example live in the prototype: Bangles shows Sort · Karat · Price · Filter. A pinned group missing on the page falls back to the next most-used group.',
     'Filter sheet: two panes (groups | values) on a draft. The button shows the live result count; at 0 it’s disabled with a hint.',
     'Tablet (768–1023): the Filters button opens the same rail as a left drawer, with a draft and an Apply button.',
     'The pill hides while a sheet is open and lifts above the sticky bag bar (variant B).',
@@ -228,6 +229,7 @@ const CASES = [
   { tab: 'mfilter', id: 'M03', t: 'Price sheet', d: 'Budget presets and min/max; live count on the button.', dev: '', device: 'm', run: () => { go('all'); openQuick('price', 'Price'); } },
   { tab: 'mfilter', id: 'M04', t: 'Karat quick sheet', d: 'The Karat slot in the pill opens just that group as a sheet.', dev: 'Pill slots = the 2 most-used groups on the page (GA_USAGE); text only, no icons.', device: 'm', run: () => { go('all'); openQuick('karat', 'Karatage'); sheetCtx.f.karat.add('18'); drawQuick(); } },
   { tab: 'mfilter', id: 'M05', t: 'Silver: different slots', d: 'Pill shows Sort · Category · Shop for · Filter (Silver’s two most-used groups).', dev: 'A group needs 2+ values to earn a slot.', device: 'm', run: () => go('silver') },
+  { tab: 'mfilter', id: 'M11', t: 'Quick filters set per PLP', d: 'Bangles is configured to show Sort · Karat · Price · Filter (Price replaces Type), because Bangles shoppers filter by karat and budget.', dev: "PILL_PIN = { bangles: ['karat', 'price'] } (CMS, per listing). Default without a pin: the page's two most-used groups.", device: 'm', run: () => go('bangles') },
   { tab: 'mfilter', id: 'M06', t: 'Filter sheet', d: 'Two panes, live order of groups.', dev: '', device: 'm', run: () => { go('all'); openFilters(); } },
   { tab: 'mfilter', id: 'M07', t: 'Filter sheet · selected', d: 'Group counts on the left, live total on the button.', dev: 'The draft only applies on the button; closing the sheet discards it.', device: 'm', run: () => { go('all'); openFilters('karat'); sheetCtx.f.type.add('Diamond Jewellery'); sheetCtx.f.karat.add('14'); drawFilters(); } },
   { tab: 'mfilter', id: 'M08', t: 'Filter sheet · zero results', d: 'Button disabled with a hint to remove a filter.', dev: '', device: 'm', run: () => { go('all'); openFilters('price'); sheetCtx.f.price = { min: 0, max: 500 }; drawFilters(); } },

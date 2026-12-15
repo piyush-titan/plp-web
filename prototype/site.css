@@ -1509,3 +1509,6 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
   .price .off { flex-basis: 100%; order: 3; }
   .price .off.mk { flex: 1 1 100%; }
 }
+/* Applied-filter counts stay Mia pink */
+.tb-filter .n, .pill .n { background: var(--p); color: #fff; }
+.pill .dot { background: var(--p); }

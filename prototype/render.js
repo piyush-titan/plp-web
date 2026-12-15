@@ -166,9 +166,15 @@ function renderRail() {
 /* Mobile pill: Sort · two most-used filter groups on this page (GA) · Filter. Groups need 2+ values to earn a slot.
    Only Sort and Filter carry icons (the standard pair); filter-group slots are text-only labels. */
 const PILL = { karat: [0, 'Karat'], type: [0, 'Type'], style: [0, 'Style'], cat: [0, 'Category'], metal: [0, 'Metal'], shopFor: [0, 'Shop for'], price: [0, 'Price'], colour: [0, 'Colour'] };
+/* PILL_PIN (CMS, per PLP): choose the two quick filters shown outside the Filter sheet on mobile, e.g. Price instead of
+   Type where shoppers shop by budget. Default (no pin) = the page's two most-used groups. A pinned group that isn't on
+   the page (or has < 2 values) is skipped and the next most-used group fills the slot. */
+const PILL_PIN = { bangles: ['karat', 'price'] };
 function pillSlots() {
   const b = base(); if (b.length < 2) return [];
-  const quick = filterGroups().filter(g => PILL[g.key] && (g.key === 'price' || g.vals.length > 1)).slice(0, 2).map(g => g.key);
+  const ok = g => PILL[g.key] && (g.key === 'price' || g.vals.length > 1), gs = filterGroups().filter(ok);
+  const pin = (PILL_PIN[state.scen] || []).filter(k => gs.some(g => g.key === k));
+  const quick = pin.concat(gs.map(g => g.key).filter(k => pin.indexOf(k) < 0)).slice(0, 2);
   return ['sort'].concat(quick, hasFilters() ? ['filter'] : []);
 }
 function renderPill() {

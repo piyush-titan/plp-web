@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page (View bag): `bag.html`.
 
-**22 modules · 242 scenarios**
+**22 modules · 243 scenarios**
 
 ## Feature inventory
 
@@ -15,7 +15,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 1 | Page & header | Order: header → breadcrumb → title + count → Shop by store → toolbar (filters, quick chips, sort) → applied filters → rail + grid | 10 |
 | 2 | Category pages | Every category with decided smart filters has its own PLP: Earrings, Rings, Bracelets & Bangles (Bracelets, Bangles), Necklaces & Pendants (Necklaces, Pendants), Mangalsutra, Silver Jewellery, Collections, Gifting, plus All Jewellery, Coins and Gift Cards | 15 |
 | 3 | Filters · desktop | Left rail, open by default at ≥1024 px | 12 |
-| 4 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
+| 4 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 11 |
 | 5 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026) | 12 |
 | 6 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
 | 7 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 15 |
@@ -128,6 +128,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 **Rules**
 
 - Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter. All/Earrings/Rings: Karat · Type; Silver: Category · Shop for; Coins: Karat · Metal. Each opens a quick sheet; a dot shows it’s applied.
+- Configurable per PLP (CMS “PILL_PIN”): the two quick filters outside the Filter button can be chosen for each listing, so each page shows what its shoppers use most, e.g. Price instead of Type on a budget-led page. Example live in the prototype: Bangles shows Sort · Karat · Price · Filter. A pinned group missing on the page falls back to the next most-used group.
 - Filter sheet: two panes (groups | values) on a draft. The button shows the live result count; at 0 it’s disabled with a hint.
 - Tablet (768–1023): the Filters button opens the same rail as a left drawer, with a draft and an Apply button.
 - The pill hides while a sheet is open and lifts above the sticky bag bar (variant B).
@@ -142,6 +143,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | M03 | Price sheet | Budget presets and min/max; live count on the button. | — | Mobile |
 | M04 | Karat quick sheet | The Karat slot in the pill opens just that group as a sheet. | Pill slots = the 2 most-used groups on the page (GA_USAGE); text only, no icons. | Mobile |
 | M05 | Silver: different slots | Pill shows Sort · Category · Shop for · Filter (Silver’s two most-used groups). | A group needs 2+ values to earn a slot. | Mobile |
+| M11 | Quick filters set per PLP | Bangles is configured to show Sort · Karat · Price · Filter (Price replaces Type), because Bangles shoppers filter by karat and budget. | PILL_PIN = { bangles: ['karat', 'price'] } (CMS, per listing). Default without a pin: the page's two most-used groups. | Mobile |
 | M06 | Filter sheet | Two panes, live order of groups. | — | Mobile |
 | M07 | Filter sheet · selected | Group counts on the left, live total on the button. | The draft only applies on the button; closing the sheet discards it. | Mobile |
 | M08 | Filter sheet · zero results | Button disabled with a hint to remove a filter. | — | Mobile |
@@ -180,7 +182,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 **Rules**
 
 - Sort = the live seven options, same labels and order. Default: Best Matches.
-- Filters and Sort buttons are tinted light pink so they read as controls, and a shade deeper while open.
+- Filters and Sort (and the mobile pill) are neutral: near-black ink #1F1B1D on a soft grey #F1EEEF, no pink, no hover change. Count badges are near-black.
 - Desktop/tablet: dropdown (↑ ↓ to move, Enter to pick, Esc to close). Mobile: sheet.
 - Every active filter, including chip ones, shows in the applied row with ✕ and “Clear all”.
 - Track: sort_change {from, to} · filter_remove · filter_clear_all.
@@ -201,7 +203,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 - Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.
 - Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.
 - Tags (TAGS in merch.js, CMS): one per card, first match that is ON wins, in this order: In Store › Custom › On Offer › Best Seller › New Arrival › % Off › % off on making charges. Every type has on/off and editable text ({pct} = the offer %). Turning a tag off never touches the offer: price, discount line and cart stay; the next eligible tag (or none) shows.
-- Custom tag: any text from the product attribute “tag” (e.g. “Lightweight”, “Only 3 made”). Up to TAG_MAX_CHARS (22, CMS) it sizes to its text. Longer text, or ANY tag that doesn’t fit the photo’s width (e.g. “20% off on making charges” on a mobile tile), keeps a fixed window and the text scrolls through it on a loop (pauses 1 s at the start, soft faded edges, pauses on hover). Never “…” except with reduced motion. Full text in the tooltip / aria-label.
+- Custom tag: any text from the product attribute “tag”. Up to TAG_MAX_CHARS (22, CMS) it sizes to its text; longer text gets a fixed window. Any tag whose text overflows scrolls back and forth (ping-pong: pause, slide to the end, pause, slide back), pauses on hover; reduced motion shows “…”. The making-charge discount sits beside the price and scrolls the same way when it doesn’t fit.
 - Look (final): flush to the photo’s top-left corner, curved right end (12 px radius), 24 px tall (22 px mobile). gloss on top; no shine or animation. Colours: Best Seller light gold #C99A1E→#EBC85E · On Offer magenta #9E1463→#D24A97 · New Arrival Mia pink #C23B53→#E9879A · discounts emerald #0B5C4A→#2F977C · In Store plum #5A2953→#9A5A90 · Custom rose gold #9C5236→#D08F6E. Surface 76% → 56% opacity with an 8 px blur; legibility from 700 weight + a text shadow in a darker shade of each tag’s own colour.
 - Spec line, highlighted but quiet: karatage as a small chip (gold tint #FFF4D6 / ink #6E5100; silver tint for 925/999), a 9 px metal-colour swatch + colour and metal (“Yellow gold”), then the stone in Mia pink ink with a small diamond glyph. Existing attributes only; no star ratings.
 - Price = final price. Any offer shows the struck-out pre-offer price. Flat offers add a green “% off”; making-charge offers add the green “% off making charges” note instead.
