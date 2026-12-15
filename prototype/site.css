@@ -1365,3 +1365,21 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 .pz-wish .cta { width: 100%; }
 @media (max-width: 1023px) { .pz-wish li { grid-template-columns: 116px minmax(0, 1fr); align-items: stretch; } .pz-w-img { grid-row: auto; width: 100%; height: 100%; } }
 @media (max-width: 767px) { .pz-wish li { grid-template-columns: 104px minmax(0, 1fr); } .pz-w-img { width: 100%; height: 100%; min-height: 136px; grid-row: auto; } .pz-wish .cta { grid-column: auto; } }
+
+/* =============== Tags v4 (final): option 1 flush corner + curved right end · lighter see-through gradient · scrolling long text =============== */
+.ribbon { top: 0; left: 0; height: 24px; padding: 0 12px 0 10px; clip-path: none; border-radius: var(--r-lg) 12px 12px 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 58%), linear-gradient(90deg, color-mix(in srgb, var(--c1) 86%, transparent) 0%, color-mix(in srgb, var(--c1) 82%, transparent) 35%, color-mix(in srgb, var(--c2) 70%, transparent) 100%);
+  -webkit-backdrop-filter: blur(5px) saturate(150%); backdrop-filter: blur(5px) saturate(150%); }
+.rb-t { text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+@media (max-width: 767px) { .ribbon { height: 22px; padding: 0 10px 0 8px; border-radius: var(--r-lg) 11px 11px 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 58%), linear-gradient(90deg, color-mix(in srgb, var(--c1) 86%, transparent) 0%, color-mix(in srgb, var(--c1) 82%, transparent) 35%, color-mix(in srgb, var(--c2) 70%, transparent) 100%); } }
+.fbt-img .ribbon { border-radius: var(--r-md) 11px 11px 0; }
+/* Scrolling tag: fixed window (≈ 22 characters, never past the photo edge), text loops through with soft edges */
+.ribbon.is-run { width: calc(100% - 10px); }
+.ribbon.is-run.is-cap { width: min(calc(100% - 10px), 21ch); }
+.rb-run { width: 100%; text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 10px), transparent); }
+.rb-track { display: inline-flex; width: max-content; animation: tag-run var(--run, 10s) linear infinite; }
+.rb-track > span { padding-right: 28px; }
+@keyframes tag-run { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@media (hover: hover) { .tile:hover .rb-track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .rb-track { animation: none; } .rb-track > span + span { display: none; } .rb-run { text-overflow: ellipsis; -webkit-mask-image: none; mask-image: none; } }
