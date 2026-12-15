@@ -1383,3 +1383,15 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 @keyframes tag-run { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 @media (hover: hover) { .tile:hover .rb-track { animation-play-state: paused; } }
 @media (prefers-reduced-motion: reduce) { .rb-track { animation: none; } .rb-track > span + span { display: none; } .rb-run { text-overflow: ellipsis; -webkit-mask-image: none; mask-image: none; } }
+
+/* Tags v5: lighter gold, more see-through. Legibility comes from a stronger backdrop blur, 700 weight and a
+   hue-matched text shadow (darker shade of the tag's own colour), not from making the surface heavier. */
+.ribbon { --tsh: rgba(0, 0, 0, .32);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 58%), linear-gradient(90deg, color-mix(in srgb, var(--c1) 76%, transparent) 0%, color-mix(in srgb, var(--c1) 70%, transparent) 35%, color-mix(in srgb, var(--c2) 56%, transparent) 100%);
+  -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); }
+.rb-t { font-weight: 700; text-shadow: 0 1px 2px var(--tsh), 0 0 1px var(--tsh); }
+.rb-bestseller { --c1: #C99A1E; --c2: #EBC85E; --tsh: rgba(92, 62, 0, .55); }   /* lighter Mia gold; brown shadow keeps white text crisp */
+.rb-mc { --tsh: rgba(80, 6, 50, .4); } .rb-new { --tsh: rgba(110, 20, 38, .4); } .rb-flat, .rb-making { --tsh: rgba(0, 45, 35, .45); }
+.rb-store { --tsh: rgba(50, 15, 45, .45); } .rb-custom { --tsh: rgba(85, 40, 22, .45); }
+@media (max-width: 767px) { .ribbon { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 58%), linear-gradient(90deg, color-mix(in srgb, var(--c1) 76%, transparent) 0%, color-mix(in srgb, var(--c1) 70%, transparent) 35%, color-mix(in srgb, var(--c2) 56%, transparent) 100%); } }
+@media (prefers-reduced-transparency: reduce) { .ribbon { background: linear-gradient(90deg, var(--c1), var(--c2)); } }
