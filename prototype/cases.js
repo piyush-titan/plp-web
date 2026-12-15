@@ -133,6 +133,7 @@ const TABS = [
     'Every breaker = a heading that names the section + a static subheading that sparks the action (e.g. Recently Viewed / Revisit Your Radiance), then its content and one action. No dynamic sentences. Each sits on its own warm surface colour. Heading, subheading, CTA, background, accent (subheading colour) and art are CMS fields per breaker (BREAKER_CMS in merch.js); Gold exchange, Expert and Gifting can take an art photo beside the copy.',
     'Background per breaker (CMS): a colour (bg, light only) OR an image (bgImage: desktop + mobile files, covers the breaker, colour shows while it loads). Images should be soft, light and text-free so the heading, products and buttons stay readable. Full spec: breakers.html § Content & look.',
     'Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.',
+    'Master switch: all section breakers can be turned off per listing in the CMS (individual breakers keep their own eligibility rules). Products flow without gaps. Explorer: Context toggle “Section breakers on”.',
     'Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.',
     'Each has one job and one primary action. All copy is customer-facing (no internal notes on screen); offer terms need business/legal sign-off.',
     'Track: module_view {id, position} · module_click {id, action}.'] },
@@ -156,6 +157,7 @@ const TABS = [
     'Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1). Height is capped by the viewport so the first product row is always fully visible. Hidden in store mode. Content from the CMS.',
     'Grid eSpots: placed BEFORE a product index with a tile footprint per breakpoint (1×1, 2×1, 2×2 … 4×2) or a full-row banner. They never count as products and never change what ?page=N contains.',
     'Grid eSpot = artwork only: the campaign banner with its text and CTA inside the image, no gradient, copy or buttons drawn on top. One image per breakpoint (mobile, tablet/desktop); pick the size that matches the artwork shape (portrait ≈ 2:3 → 1×1 or 2×2; wide ≈ 2.2:1 → full row). The whole banner is the link.',
+    'Master switch: eSpots (top banner + every grid eSpot) can be turned off per listing in the CMS; the grid closes up with no gaps. Explorer: Context toggle “eSpots on”.',
     'No dense packing: products never reorder. The layout engine snaps an eSpot forward until it fits (full spec and simulator: breakers.html).',
     'Grid eSpots hide in store mode and when 2 or more filters are applied (content stops being relevant).',
     'Trust strip: “Lifetime exchange*” (₹ icon) and “Easy Returns*” (return icon) carry asterisks: each needs a T&C line/link. Seamless auto-scrolling marquee under the top eSpot (under the header in store mode). Soft neutral wash, thin pink line icons, no border. Pauses on hover/focus; static and swipeable with reduced motion.',
@@ -315,6 +317,8 @@ const CASES = [
   resume: 'returning shopper with saved filters for THIS listing that still return designs; not dismissed this visit. Hidden when filtered.', wishnews: 'logged in and a saved piece is now on offer, dropped in price or down to 1 left. Max 3, in that order.', picked: '3+ viewed products → most-viewed category, then karat, then nearest typical price; excludes viewed and in-bag. Hidden when filtered.', insize: 'a ring size is known (last size picked) on All Jewellery or Rings and no size filter is on; 3+ rings in stock in that size.', newsince: 'returning shopper (last visit known) and 2+ New designs since then, in their top category when possible. Hidden when filtered.'
 }[m.id], run: () => { state.forceModule = m.id; if (m.id === 'offer') { const a = ALL.find(p => isOfferItem(p) && !needsSize(p)); state.bag[a.id] = 1; } go(m.id === 'insize' ? 'rings' : 'all'); at('#grid [data-mod="' + m.id + '"]', { quiet: true, top: 160 }); } }))).concat([
   { tab: 'mods', id: 'S20', t: 'Filtered: fewer modules', d: 'With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside.', dev: '', run: () => { state.f.karat.add('14'); go('all'); at('#grid .mod', { quiet: true, top: 160 }); } },
+  { tab: 'mods', id: 'S25', t: 'All breakers off', d: 'Section breakers switched off for this listing: only products (and eSpots, if on).', dev: 'state.showBreakers = false → eligibleModules() = []. CMS flag per listing.', run: () => { state.showBreakers = false; go('all'); } },
+  { tab: 'merch', id: 'E09', t: 'All eSpots off', d: 'Top banner and grid eSpots switched off: the page starts with the trust strip and products fill every slot.', dev: 'state.showEspots = false → espotsOn() false; #espot-top hidden. CMS flag per listing.', run: () => { state.showEspots = false; go('all'); } },
   { tab: 'mods', id: 'S21', t: 'Default look (CMS)', d: 'Each breaker on its own surface colour; Gold exchange with its art photo beside the copy.', dev: 'BREAKER_CMS[id] = {title, sub, cta, bg, bgImage, accent, img}. bg → --mod-bg, accent → --mod-accent (subheading).', run: () => { state.forceModule = 'exchange'; go('all'); at('[data-mod="exchange"]', { quiet: true, top: 160 }); } },
   { tab: 'mods', id: 'S22', t: 'Background image', d: 'Gifting with a soft blush background image instead of a flat colour; text and chips sit on top.', dev: "BREAKER_CMS.gift.bgImage = { d, m } → --mod-img / --mod-img-m (background-size: cover). Colour stays underneath.", run: () => { BREAKER_OVERRIDE.gift = { bgImage: 'assets/breaker-bg-sample.jpg' }; state.forceModule = 'gift'; go('all'); at('[data-mod="gift"]', { quiet: true, top: 160 }); } },
   /* Offer · making charges */
@@ -440,10 +444,10 @@ const CASES = [
 ]);
 
 /* ---------------- Explorer bridge ---------------- */
-const TOGGLES = [['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)']];
-function toggles() { return { loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', smartChips: state.smartChips !== false, returningOn: !!state.returningOn }; }
+const TOGGLES = [['showEspots', 'eSpots on'], ['showBreakers', 'Section breakers on'], ['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)']];
+function toggles() { return { showEspots: state.showEspots !== false, showBreakers: state.showBreakers !== false, loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', smartChips: state.smartChips !== false, returningOn: !!state.returningOn }; }
 function setToggle(k, v) {
-  if (k === 'returningOn') { const s = state.scen; fresh(['variant', 'smartChips', 'loggedIn', 'loc']); state.returningOn = v; state.recent = v ? RECENT_SAMPLE() : []; state.wish.clear(); persoSeed(v); state.scen = s; render(); return; }
+  if (k === 'returningOn') { const s = state.scen; fresh(['variant', 'smartChips', 'loggedIn', 'loc', 'showEspots', 'showBreakers']); state.returningOn = v; state.recent = v ? RECENT_SAMPLE() : []; state.wish.clear(); persoSeed(v); state.scen = s; render(); return; }
   if (k === 'loc') state.loc = v ? LOC_DEFAULT : null;
   else if (k === 'variantB') { state.variant = v ? 'b' : 'a'; if (!v) hideAtcBar(); else if (state.lastAdded) { state.atcBarOff = false; showAtcBar(); } }
   else state[k] = v;
@@ -461,7 +465,7 @@ const TAG_DEFAULTS = TAGS.map(x => [x.on, x.label]);
 function cleanSlate() { Object.keys(BREAKER_OVERRIDE).forEach(k => delete BREAKER_OVERRIDE[k]); TAGS.forEach((x, i) => { x.on = TAG_DEFAULTS[i][0]; x.label = TAG_DEFAULTS[i][1]; }); closeOverlay(); hideMinibag(); hideAtcBar(); hideToast(); clearTimeout(reloadT); }
 function runCase(id) {
   const c = CASES.find(x => x.id === id); if (!c) return;
-  cleanSlate(); Object.keys(SMART_PIN).forEach(k => delete SMART_PIN[k]); fresh(['variant', 'smartChips', 'returningOn']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
+  cleanSlate(); Object.keys(SMART_PIN).forEach(k => delete SMART_PIN[k]); fresh(['variant', 'smartChips', 'returningOn', 'showEspots', 'showBreakers']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
 }
 function hardReset() { cleanSlate(); Object.keys(SMART_PIN).forEach(k => delete SMART_PIN[k]); try { sessionStorage.clear(); } catch (e) { } fresh(); syncCtaStyle(); scrollTo(0, 0); render(); post({ type: 'state', toggles: toggles() }); }
 addEventListener('message', e => {

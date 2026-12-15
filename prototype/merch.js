@@ -118,7 +118,8 @@ const ESPOTS = [
 /* Content modules (section breakers) use a row rhythm: first after row 2, then every 4 rows, full-width. */
 const MODULE_RHYTHM = { firstRow: 2, everyRows: 4, size: 'row' };
 const ESPOT_RULES = { minGapRows: 1, minRow: 1 };
-const espotsOn = () => !state.store && appliedCount() < 2;
+/* Master switches (CMS / config per listing): eSpots (top banner + grid) and section breakers can each be turned off. */
+const espotsOn = () => state.showEspots !== false && !state.store && appliedCount() < 2;
 /* cell = the placement from planGrid(): { w, h, solo, banner, req } */
 function espotHTML(e, where, cell) {
   if (where === 'top') {

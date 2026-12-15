@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page (View bag): `bag.html`.
 
-**22 modules · 240 scenarios**
+**22 modules · 242 scenarios**
 
 ## Feature inventory
 
@@ -26,10 +26,10 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 12 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
 | 13 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, and Stores in the header | 15 |
 | 14 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
-| 15 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 10 |
+| 15 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 11 |
 | 16 | Offer · making charges | S09 = the live /cart “Offers & Discounts” card, same structure, copy and states (checked on the live cart, 15 Dec 2026): on select designs, 1 item → 50% off making charges, 2 items+ → 100%. Only eligible designs count; quantity counts | 9 |
 | 17 | Personalisation | Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit | 12 |
-| 18 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
+| 18 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 8 |
 | 19 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
 | 20 | Exit intent | Desktop only (≥1024 px with a mouse) | 5 |
 | 21 | Loading, empty & errors | Pattern = hybrid Load more (research: PLP-Loading-Pattern-Research.md · build spec: PLP-Loading-Dev-Spec.md) | 14 |
@@ -449,6 +449,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 - Every breaker = a heading that names the section + a static subheading that sparks the action (e.g. Recently Viewed / Revisit Your Radiance), then its content and one action. No dynamic sentences. Each sits on its own warm surface colour. Heading, subheading, CTA, background, accent (subheading colour) and art are CMS fields per breaker (BREAKER_CMS in merch.js); Gold exchange, Expert and Gifting can take an art photo beside the copy.
 - Background per breaker (CMS): a colour (bg, light only) OR an image (bgImage: desktop + mobile files, covers the breaker, colour shows while it loads). Images should be soft, light and text-free so the heading, products and buttons stay readable. Full spec: breakers.html § Content & look.
 - Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.
+- Master switch: all section breakers can be turned off per listing in the CMS (individual breakers keep their own eligibility rules). Products flow without gaps. Explorer: Context toggle “Section breakers on”.
 - Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.
 - Each has one job and one primary action. All copy is customer-facing (no internal notes on screen); offer terms need business/legal sign-off.
 - Track: module_view {id, position} · module_click {id, action}.
@@ -465,6 +466,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
 | S09 | Making charges offer | Goal: AOV · conversion. Forced into the first slot (row 2). | Eligibility: the listing has offer designs. Jumps to the first slot once an offer design is in the bag. | Any |
 | S20 | Filtered: fewer modules | With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside. | — | Any |
+| S25 | All breakers off | Section breakers switched off for this listing: only products (and eSpots, if on). | state.showBreakers = false → eligibleModules() = []. CMS flag per listing. | Any |
 | S21 | Default look (CMS) | Each breaker on its own surface colour; Gold exchange with its art photo beside the copy. | BREAKER_CMS[id] = {title, sub, cta, bg, bgImage, accent, img}. bg → --mod-bg, accent → --mod-accent (subheading). | Any |
 | S22 | Background image | Gifting with a soft blush background image instead of a flat colour; text and chips sit on top. | BREAKER_CMS.gift.bgImage = { d, m } → --mod-img / --mod-img-m (background-size: cover). Colour stays underneath. | Any |
 
@@ -530,6 +532,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 - Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1). Height is capped by the viewport so the first product row is always fully visible. Hidden in store mode. Content from the CMS.
 - Grid eSpots: placed BEFORE a product index with a tile footprint per breakpoint (1×1, 2×1, 2×2 … 4×2) or a full-row banner. They never count as products and never change what ?page=N contains.
 - Grid eSpot = artwork only: the campaign banner with its text and CTA inside the image, no gradient, copy or buttons drawn on top. One image per breakpoint (mobile, tablet/desktop); pick the size that matches the artwork shape (portrait ≈ 2:3 → 1×1 or 2×2; wide ≈ 2.2:1 → full row). The whole banner is the link.
+- Master switch: eSpots (top banner + every grid eSpot) can be turned off per listing in the CMS; the grid closes up with no gaps. Explorer: Context toggle “eSpots on”.
 - No dense packing: products never reorder. The layout engine snaps an eSpot forward until it fits (full spec and simulator: breakers.html).
 - Grid eSpots hide in store mode and when 2 or more filters are applied (content stops being relevant).
 - Trust strip: “Lifetime exchange*” (₹ icon) and “Easy Returns*” (return icon) carry asterisks: each needs a T&C line/link. Seamless auto-scrolling marquee under the top eSpot (under the header in store mode). Soft neutral wash, thin pink line icons, no border. Pauses on hover/focus; static and swipeable with reduced motion.
@@ -540,6 +543,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 | ID | Scenario | What happens | Developer notes | Device |
 |---|---|---|---|---|
+| E09 | All eSpots off | Top banner and grid eSpots switched off: the page starts with the trust strip and products fill every slot. | state.showEspots = false → espotsOn() false; #espot-top hidden. CMS flag per listing. | Any |
 | E01 | Top eSpot | Finished banner artwork above the trust strip. | Content slot plp-top: finished strip artwork only (text in the image), <picture> with desktop 2752×400 and mobile 1074×450. Rule: first product row images must be fully in the first viewport. Height = natural ratio, capped at max(140px, 100svh − 664px) desktop / max(118px, 100svh − 520px) mobile, object-fit: cover centre. Creative brief: keep text, logo and legal copy in the middle 60% of the height (it may be cropped top/bottom on short screens). | Any |
 | E02 | 1×1 eSpot | Sits in the grid like a product, before product 6 (snaps if spacing needs it). | ESPOTS[{anchor: 5, size: '1x1'}] | Any |
 | E03 | 2×2 eSpot | Before product 16: the live 9kt hero (portrait, with its own Shop now) as a 2×2 block; products beside it on tablet and desktop. | ESPOTS[{anchor: 15, size: '2x2'}]. On mobile it fills the row (solo) and takes two tile-rows of height. | Any |

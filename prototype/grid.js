@@ -68,6 +68,7 @@ function moduleHTML(id) {
   return persoHTML(id);
 }
 function eligibleModules() {
+  if (state.showBreakers === false) return [];
   const filtered = appliedCount() > 0;
   let list = MODULES.filter(m => m.ok() && !(filtered && m.unfiltered)).sort((a, b) => modPrio(a) - modPrio(b)).map(m => m.id);
   if (state.forceModule) list = [state.forceModule].concat(list.filter(x => x !== state.forceModule));
@@ -171,7 +172,7 @@ function render(opts) {
   if (window.post) post({ type: 'state', toggles: toggles() });
 }
 function renderTop() {
-  const t = $('#espot-top'); t.innerHTML = state.store ? '' : espotHTML(ESPOT_TOP, 'top'); t.hidden = !!state.store;
+  const t = $('#espot-top'), topOff = !!state.store || state.showEspots === false; t.innerHTML = topOff ? '' : espotHTML(ESPOT_TOP, 'top'); t.hidden = topOff;
   if (!$('#trust').innerHTML) $('#trust').innerHTML = trustHTML();
 }
 function scrollToResults() {
