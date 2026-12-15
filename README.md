@@ -25,3 +25,4 @@ cd prototype && python3 -m http.server 8765
 
 Product, filter and store data are samples or snapshots of miabytanishq.com; eSpot and trust copy is placeholder pending marketing and legal sign-off.
 - **Category pages**: Earrings, Rings, Bracelets & Bangles (Bracelets, Bangles), Necklaces & Pendants (Necklaces, Pendants), Mangalsutra, Silver Jewellery, Collections, Gifting, All Jewellery, Coins, Gift Cards. Live data for the newer pages (filters, designs, real size → weight → price variants, size guides): `prototype/pages-data.js`, `prototype/sizeguides.js`. Open any page with `site.html?cat=<key>` or the explorer’s *Category pages* module.
+- **SFBM configurations** (`prototype/config.html`, `PLP-SFBM-Configurations.md`): everything the brand team can change in Business Manager after go-live.
