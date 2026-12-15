@@ -71,7 +71,6 @@ One tag per tile; the first tag in priority order that is ON and applies wins.
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
 | Chips per PLP | Which chips show, their order and labels. | Category custom attribute “smartFilters” (list of refinement values) | From GA usage: ≥ 5% of filtering users, max 8 (e.g. Earrings: 18 KT · Studs · Diamond · Hoops · Gold · Drops · Plain gold · 22 KT) |
-| Campaign override | Temporarily replace a PLP’s chips (e.g. price chips during a sale), with dates. | Same attribute with schedule, or content slot | Off |
 | Turn the chip row off | Per PLP. | Category attribute | On |
 
 ## 8. eSpots (CMS banners)
@@ -79,11 +78,11 @@ One tag per tile; the first tag in priority order that is ON and applies wins.
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
 | Master switch | Turn all eSpots on a PLP on / off (top banner + grid). | Category attribute / content slot enabled | On |
-| Top banner | Desktop and mobile artwork, link, alt text, schedule. | Content slot “plp-top” (Online Marketing › Content Slots) | Wedding gifts strip |
+| Top banner | Desktop and mobile artwork, link, alt text. | Content slot “plp-top” (Online Marketing › Content Slots) | Wedding gifts strip |
 | Grid eSpots | Artwork (desktop + mobile, text and CTA inside the image), link, alt text. | Content slots “plp-grid-n” | Festive Magic · 9kt Gold · Hornbill Edit |
 | Position | “Before product N”. | Slot configuration | Before products 6, 16, 35 |
 | Size per device | Footprint in tiles: 1×1, 2×1, 2×2 … 4×2, or a full row; mobile / tablet / desktop. | Slot configuration | 1×1 · 2×2 · full row |
-| Schedule, audience, priority | Start / end dates, customer groups, tie-break when two land together. | Slot configuration › schedule / customer groups / rank | — |
+| Audience, priority | Customer groups who see it; tie-break when two land together. | Slot configuration › customer groups / rank | — |
 | Visibility | Hide when filters are applied / in store mode. | Slot configuration | Hidden at 2+ filters and in store mode |
 
 ## 9. Section breakers (S02–S15)
@@ -113,7 +112,6 @@ Each breaker can be configured on its own; the layout engine handles placement o
 |---|---|---|---|
 | On / off | Show the panel after Add to bag. | Site preference | On |
 | Einstein rule | Recommender that picks the products. | Einstein › Recommendations | Product-to-product (bought / worn together) |
-| Number of products | How many cards. | Recommender setting | 6 |
 
 ## 11. Offers and discounts
 
@@ -130,15 +128,17 @@ Each breaker can be configured on its own; the layout engine handles placement o
 | On / off per PLP | Show or hide the Shop by store control. | Category attribute / site preference | On |
 | Stores, hours, stock | Store list, timings, store stock feed. | Merchant Tools › Online Marketing › Stores; inventory lists | Live |
 
-## 13. Page, tiles and trust strip
+## 13. Trust strip
+
+The auto-scrolling strip of brand promises under the top banner.
 
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
-| Trust strip | Items, icons, wording, T&C link for items with *. | Content asset “plp-trust” | BIS hallmarked gold · Certified natural diamonds · A Tata product · Lifetime exchange* · Easy Returns* · Free shipping · Try it at a Mia store |
-| Products per load | Batch size for Load more, per device. | Site preference | Mobile 24 · Tablet 36 · Laptop 48 · Desktop 60 |
-| Photos per tile | How many product images the tile carousel shows. | Site preference | 4 |
-| Size guides | How-to-measure steps, table, tolerance per size chart. | Content assets per size chart (size-chart-rings, -bangles, -bracelets, -Mangalsutra) | Live guides |
-| Personalised breakers | Turn personalisation on / off. | Site preference | On |
+| Items | Add new items, remove any item, and re-order them. | Content asset “plp-trust” (one entry per item) | 7 items: BIS hallmarked gold · Certified natural diamonds · A Tata product · Lifetime exchange* · Easy Returns* · Free shipping · Try it at a Mia store |
+| Text | Change the wording of any item. | Same | As above |
+| Icon | Pick the icon for each item from the icon set, or upload one. | Same (icon name or image) | Line icons in Mia pink |
+| T&C link for items with * | Where the asterisk links to. | Same (link field) | Lifetime exchange, Easy Returns policies |
+| Turn the strip on / off | Per PLP. | Category attribute / content slot | On |
 
 ## Existing configurations
 
