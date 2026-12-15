@@ -29,7 +29,7 @@
 <script>
 'use strict';
 const Q = new URLSearchParams(location.search), g = $('#grid');
-fresh(); state.espotLabels = true; state.season = Q.get('season') || null;
+fresh(); state.espotLabels = true;
 if (Q.get('cols')) g.style.setProperty('--cols', Q.get('cols'));
 if (Q.get('one')) g.classList.add('one');
 const fine = ALL.filter(p => p.kind === 'fine' && p.stock !== 'store' && p.imgs.length > 3);

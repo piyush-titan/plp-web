@@ -34,7 +34,7 @@
 
   <section id="catalogue" class="sec">
     <div class="sec-h"><div><p class="ov">1 · Catalogue</p><h2>All section breakers to build</h2></div>
-      <div class="seg-row"><div class="seg" role="radiogroup" aria-label="Season look" id="season"></div><div class="seg" role="radiogroup" aria-label="Preview width" id="dev"></div></div></div>
+      <div class="seg" role="radiogroup" aria-label="Preview width" id="dev"></div></div>
     <p class="lead">Live renders from the prototype code, at the real device width (scaled to fit). eSpot previews include the products around them so you can see how they sit in the grid.</p>
     <div id="cards"></div>
   </section>
@@ -71,11 +71,11 @@
   </section>
 
   <section id="look" class="sec">
-    <p class="ov">6 · Content &amp; look</p><h2>What the business team changes, per breaker and per season</h2>
-    <p class="lead">Every breaker has its own surface colour, so it reads as a separate section in the grid. Copy, colour, accent and art come from the CMS; a season re-skins all breakers for its dates. Switch “Season look” in the catalogue to preview.</p>
+    <p class="ov">6 · Content &amp; look</p><h2>What the business team changes, per breaker</h2>
+    <p class="lead">Every breaker has its own background so it reads as a separate section in the grid. Per breaker, the business team can change the heading, subheading and button text, the background <b>colour</b>, or put a background <b>image</b> instead, plus the subheading accent and the art photo. No release needed.</p>
     <div class="two">
       <div><h3>Per breaker (BREAKER_CMS)</h3><pre><code id="cms"></code></pre></div>
-      <div><h3>Seasons (BREAKER_SEASONS)</h3><pre><code id="seasons"></code></pre><h3>Rules</h3><ul class="steps" id="lookrules"></ul></div>
+      <div><h3>Background: colour or image</h3><pre><code id="bgdoc"></code></pre><h3>Rules</h3><ul class="steps" id="lookrules"></ul></div>
     </div>
   </section>
 

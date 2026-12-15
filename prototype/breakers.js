@@ -35,12 +35,11 @@ const DEV = [
   { k: 'd3', label: 'Desktop', sub: 'filters open · 3 col', w: 1100, cols: 3 },
   { k: 'd4', label: 'Desktop', sub: 'filters hidden · 4 col', w: 1180, cols: 4 }
 ];
-let dev = 'm', season = '';
-const SEASON_SEG = [{ k: '', label: 'Default', sub: 'CMS' }].concat(Object.keys(BREAKER_SEASONS).map(k => ({ k, label: BREAKER_SEASONS[k].name, sub: BREAKER_SEASONS[k].dates })));
+let dev = 'm';
 function segHTML(list, cur, attr) { return list.map(d => '<button role="radio" aria-checked="' + (d.k === cur) + '" data-' + attr + '="' + d.k + '">' + d.label + '<small>' + d.sub + '</small></button>').join(''); }
 
 /* ---------------- Catalogue ---------------- */
-function frameSrc(q) { const d = DEV.find(x => x.k === dev); return 'breaker-view.html?' + q + (d.cols ? '&cols=' + d.cols : '') + (d.one ? '&one=1' : '') + (season ? '&season=' + season : ''); }
+function frameSrc(q) { const d = DEV.find(x => x.k === dev); return 'breaker-view.html?' + q + (d.cols ? '&cols=' + d.cols : '') + (d.one ? '&one=1' : ''); }
 function card(code, name, tag, rows, q, key) {
   const d = DEV.find(x => x.k === dev);
   return '<article class="card"><div class="meta"><p class="code">' + code + '<span>' + tag + '</span></p><h3>' + esc(name) + '</h3><dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl></div>' +
@@ -48,7 +47,6 @@ function card(code, name, tag, rows, q, key) {
 }
 function renderCards() {
   $('#dev').innerHTML = segHTML(DEV, dev, 'dev');
-  $('#season').innerHTML = segHTML(SEASON_SEG, season, 'season');
   const cols = { m: 2, m1: 1, t: 3, d3: 3, d4: 4 }[dev], key = dev === 't' ? 't' : dev.startsWith('d') ? 'd' : 'm';
   let html = '<h3 class="grp">Content modules <span>full-width · row rhythm: grid row ' + MODULE_RHYTHM.firstRow + ', then after every ' + MODULE_RHYTHM.everyRows + ' product rows · priority = order below</span></h3>';
   html += MODULES.slice().sort((a, b) => modPrio(a) - modPrio(b)).map(m => { const s = SPEC[m.id] || {}; return card(m.code, m.name, m.goal, [['Shows when', s.shows], ['Hidden', s.hides], ['Data', s.data], ['Actions', s.cta], ['Track', s.ev]], 'mod=' + m.id, m.id); }).join('');
@@ -133,14 +131,14 @@ function lookJSON(o) { return JSON.stringify(o, (k, v) => typeof v === 'function
 function renderLook() {
   const sample = {}; ['recent', 'exchange', 'newsince'].forEach(k => { sample[k] = BREAKER_CMS[k]; });
   $('#cms').textContent = '// one entry per breaker (S02–S15); all fields optional, defaults in code\n' + lookJSON(sample).replace(/\n}$/, ',\n  …\n}');
-  $('#seasons').textContent = lookJSON({ wedding: Object.assign({ from: '2026-11-01', to: '2027-02-15' }, BREAKER_SEASONS.wedding) });
+  $('#bgdoc').textContent = lookJSON({ gift: { title: 'Gifting', sub: 'Find a gift they’ll treasure', bg: '#FAEEEF', bgImage: { d: '…/gifting-bg-desktop.jpg', m: '…/gifting-bg-mobile.jpg' } } });
   $('#lookrules').innerHTML = [
     'Text fields: <b>title</b> = heading naming the section (≤ 32 chars, e.g. “Recently Viewed”), <b>sub</b> = static subheading that sparks the action (≤ 48, e.g. “Revisit Your Radiance”), <b>cta</b> (≤ 28). <code>{tokens}</code> such as {total}, {cat}, {size} are filled by the front end; the CMS form lists the tokens each breaker supports.',
-    '<b>bg</b>: a light surface (contrast with body text ≥ 7:1). The form offers the brand palette plus a free hex; dark surfaces are not allowed (copy and buttons are dark-on-light).',
-    '<b>accent</b>: subheading colour only, must pass 4.5:1 on its bg. Buttons stay brand pink so the primary action never changes.',
-    '<b>img</b>: art beside the copy on Gold exchange, Expert and Gifting (40% width desktop; on top at 2.4:1 on mobile). Product or lifestyle photo, subject centred, no text in the image. Breakers with product rails or chips ignore it.',
-    'Season = date range + look (bg, accent, img for every breaker) + optional copy per breaker. Only one season is active; if two overlap, the later start wins. Outside a season the per-breaker CMS look is used.',
-    'Track: add <code>season</code> to module_view / module_click so campaigns can be compared.'
+    '<b>bg</b> (background colour): any light colour, set per breaker. The form offers the brand palette plus a free hex. Keep it light (body text contrast ≥ 7:1): copy and buttons are dark-on-light.',
+    '<b>bgImage</b> (background image, optional): set per breaker, replaces the colour visually; the colour stays underneath and shows while the image loads. One image for desktop/tablet (<code>d</code>, ≈ 1600 × 500, wide) and one for mobile (<code>m</code>, ≈ 800 × 700); covers the whole breaker (cover, centred). Use soft, light, low-detail images (textures, satin, blush gradients) with no text in them: the heading, subheading, products and buttons sit on top. Remove the image to fall back to the colour.',
+    '<b>accent</b>: subheading colour only, must pass 4.5:1 on its background. Buttons stay brand pink so the primary action never changes.',
+    '<b>img</b>: art beside the copy on Gold exchange, Expert and Gifting (40% width desktop; on top at 2.4:1 on mobile). Product or lifestyle photo, subject centred, no text in the image. Different from bgImage: it sits beside the copy, not behind it.',
+    'Track: module_view / module_click include the breaker id, so a colour or image change can be compared before / after.'
   ].map(s => '<li>' + s + '</li>').join('');
 }
 
@@ -186,7 +184,6 @@ function renderConfig() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.dev) { dev = b.dataset.dev; renderCards(); }
-  if (b.dataset.season != null) { season = b.dataset.season; renderCards(); }
   if (b.dataset.sim) { simDev = b.dataset.sim; renderSim(); }
   if (b.dataset.preset) { sim = PRESETS[+b.dataset.preset][1](); renderSim(); }
   if (b.dataset.del) { sim.splice(+b.dataset.del, 1); renderSim(); }

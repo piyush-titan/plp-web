@@ -145,10 +145,9 @@ function trustHTML() {
 
 /* ---------------- Section breakers: content + look (CMS) ----------------
    Business can change every breaker's copy, background colour, accent and art without a release.
-   Fields: kicker · title · desc · cta (text; {tokens} are filled by the front end) · bg (surface colour) · accent (kicker colour)
-   · img (art photo; shown beside the copy on text breakers: exchange, expert, gift).
-   A season (BREAKER_SEASONS) layers on top for a date range: its look applies to every breaker, its copy to the ones it names.
-   In production the active season = the one whose dates include today; the explorer lets you force one. */
+   Fields: title · sub · cta (text; {tokens} are filled by the front end) · bg (background colour) · bgImage (background
+   image, optional: { d: desktop/tablet, m: mobile }, covers the breaker, bg shows while it loads) · accent (subheading
+   colour) · img (art photo beside the copy on text breakers: exchange, expert, gift). */
 /* Every breaker = a heading (what the section is) + a static subheading (the spark), then its content and one action.
    Default palette: one warm, quiet family (ivory · sand · champagne · blush), each a step off the page background so the
    breaker reads as its own section without shouting. Text stays ink; only the kicker carries the brand pink. */
@@ -166,19 +165,9 @@ const BREAKER_CMS = {
   insize: { title: 'Rings in Your Size', sub: 'Ready to wear, made to fit', cta: 'See all rings in size {size}', bg: '#F8F0EC' },
   newsince: { title: 'New Designs in {cat}', sub: 'Fresh sparkle, just in', cta: 'See all new arrivals', bg: '#F6F0EA' }
 };
-const BREAKER_SEASONS = {
-  wedding: { name: 'Wedding season', dates: '1 Nov – 15 Feb', look: { bg: '#F6E7DA', accent: '#8C4A2B', img: () => IMG('p9') },
-    copy: { gift: { title: 'Wedding Gifting', sub: 'Gifts for the wedding & beyond' }, exchange: { sub: 'Turn old gold into wedding jewellery' }, expert: { sub: 'Plan your wedding jewellery with us' } } },
-  diwali: { name: 'Diwali & Dhanteras', dates: '15 Oct – 5 Nov', look: { bg: '#FBEEDA', accent: '#94540A', img: () => IMG('p12') },
-    copy: { exchange: { title: 'Dhanteras Gold Exchange', sub: 'Swap old gold for new this Dhanteras' }, budget: { sub: 'Festive gifts at every budget' }, gift: { title: 'Diwali Gifting', sub: 'Gifts that light up Diwali' } } },
-  valentine: { name: 'Valentine’s', dates: '1 – 14 Feb', look: { bg: '#FBE6EA', accent: '#B02E4C', img: () => IMG('p5') },
-    copy: { gift: { title: 'Valentine’s Gifting', sub: 'Say it with something that lasts' }, set: { sub: 'A pair for the two of you' } } }
-};
 const ART_BREAKERS = new Set(['exchange', 'expert', 'gift']);
-function bk(id) {
-  const s = BREAKER_SEASONS[state.season];
-  return Object.assign({}, BREAKER_CMS[id] || {}, s ? s.look : {}, s && s.copy ? s.copy[id] || {} : {});
-}
+const BREAKER_OVERRIDE = {};   /* explorer only: preview a CMS change */
+function bk(id) { return Object.assign({}, BREAKER_CMS[id] || {}, BREAKER_OVERRIDE[id] || {}); }
 /* Breaker text from the CMS with {tokens} filled in (escaped). */
 function bt(id, key, vars) {
   const v = bk(id)[key]; if (!v) return '';

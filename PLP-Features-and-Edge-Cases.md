@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page (View bag): `bag.html`.
 
-**22 modules · 242 scenarios**
+**22 modules · 240 scenarios**
 
 ## Feature inventory
 
@@ -26,7 +26,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 12 | Wishlist | Button: 42 px round button beside Add to bag with the live site’s pink heart, no border; lighter than Add to bag so the primary action leads | 4 |
 | 13 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, and Stores in the header | 15 |
 | 14 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
-| 15 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 12 |
+| 15 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 10 |
 | 16 | Offer · making charges | S09 = the live /cart “Offers & Discounts” card, same structure, copy and states (checked on the live cart, 15 Dec 2026): on select designs, 1 item → 50% off making charges, 2 items+ → 100%. Only eligible designs count; quantity counts | 9 |
 | 17 | Personalisation | Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit | 12 |
 | 18 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
@@ -202,7 +202,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 - Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.
 - Tags (TAGS in merch.js, CMS): one per card, first match that is ON wins, in this order: In Store › Custom › On Offer › Best Seller › New Arrival › % Off › % off on making charges. Every type has on/off and editable text ({pct} = the offer %). Turning a tag off never touches the offer: price, discount line and cart stay; the next eligible tag (or none) shows.
 - Custom tag: any text from the product attribute “tag” (e.g. “Lightweight”, “Only 3 made”). Up to TAG_MAX_CHARS (22, CMS) it sizes to its text. Longer text, or ANY tag that doesn’t fit the photo’s width (e.g. “20% off on making charges” on a mobile tile), keeps a fixed window and the text scrolls through it on a loop (pauses 1 s at the start, soft faded edges, pauses on hover). Never “…” except with reduced motion. Full text in the tooltip / aria-label.
-- Look (final): flush to the photo’s top-left corner, curved right end (12 px radius), 24 px tall (22 px mobile). gloss on top; no shine or animation. Colours: Best Seller light gold #C99A1E→#EBC85E · On Offer magenta #9E1463→#D24A97 · New Arrival Mia pink #C23B53→#E9879A · discounts emerald #0B5C4A→#2F977C · In Store plum #5A2953→#9A5A90 · Custom rose gold #9C5236→#D08F6E. (tags.html keeps the 10 explored shapes for reference.)
+- Look (final): flush to the photo’s top-left corner, curved right end (12 px radius), 24 px tall (22 px mobile). gloss on top; no shine or animation. Colours: Best Seller light gold #C99A1E→#EBC85E · On Offer magenta #9E1463→#D24A97 · New Arrival Mia pink #C23B53→#E9879A · discounts emerald #0B5C4A→#2F977C · In Store plum #5A2953→#9A5A90 · Custom rose gold #9C5236→#D08F6E. Surface 76% → 56% opacity with an 8 px blur; legibility from 700 weight + a text shadow in a darker shade of each tag’s own colour. (tags.html keeps the 10 explored shapes for reference.)
 - Spec line, highlighted but quiet: karatage as a small chip (gold tint #FFF4D6 / ink #6E5100; silver tint for 925/999), a 9 px metal-colour swatch + colour and metal (“Yellow gold”), then the stone in Mia pink ink with a small diamond glyph. Existing attributes only; no star ratings.
 - Price = final price. Any offer shows the struck-out pre-offer price. Flat offers add a green “% off”; making-charge offers add the green “% off making charges” note instead.
 - Scarcity = only the real “Only 1 left” (stock = 1). No viewer counts, no timers.
@@ -447,7 +447,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 - Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).
 - Product rails in breakers show 5½ cards on desktop, 4½ on tablet and 2½ on mobile (card width = (rail − gaps) ÷ 5.5), so pieces read at a useful size and the half card signals scroll. Names never set the width: 1 line, then “…”.
 - Every breaker = a heading that names the section + a static subheading that sparks the action (e.g. Recently Viewed / Revisit Your Radiance), then its content and one action. No dynamic sentences. Each sits on its own warm surface colour. Heading, subheading, CTA, background, accent (subheading colour) and art are CMS fields per breaker (BREAKER_CMS in merch.js); Gold exchange, Expert and Gifting can take an art photo beside the copy.
-- Seasons (BREAKER_SEASONS): a date range that re-skins every breaker (surface, accent, art) and can rewrite copy for named breakers, e.g. Wedding season, Diwali & Dhanteras, Valentine’s. Production: active season = dates include today. Explorer: cases S21–S24.
+- Background per breaker (CMS): a colour (bg, light only) OR an image (bgImage: desktop + mobile files, covers the breaker, colour shows while it loads). Images should be soft, light and text-free so the heading, products and buttons stay readable. Full spec: breakers.html § Content & look.
 - Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.
 - Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.
 - Each has one job and one primary action. All copy is customer-facing (no internal notes on screen); offer terms need business/legal sign-off.
@@ -465,10 +465,8 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
 | S09 | Making charges offer | Goal: AOV · conversion. Forced into the first slot (row 2). | Eligibility: the listing has offer designs. Jumps to the first slot once an offer design is in the bag. | Any |
 | S20 | Filtered: fewer modules | With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside. | — | Any |
-| S21 | Default look (CMS) | Each breaker on its own surface colour; Gold exchange with its art photo beside the copy. | BREAKER_CMS[id] = {title, sub, cta, bg, accent, img}. bg → --mod-bg, accent → --mod-accent (subheading). | Any |
-| S22 | Season · Wedding | Warm sand surface, copper accent and wedding art on every breaker; Gifting copy rewritten for the wedding guest list. | BREAKER_SEASONS.wedding (1 Nov – 15 Feb). state.season = 'wedding'. | Any |
-| S23 | Season · Diwali & Dhanteras | Marigold surface; Gold exchange becomes the Dhanteras exchange. | BREAKER_SEASONS.diwali (15 Oct – 5 Nov). | Any |
-| S24 | Season · Valentine’s | Rose surface on a product-rail breaker: the rail and copy stay, only the look changes. | BREAKER_SEASONS.valentine (1 – 14 Feb). Season look applies to every breaker; copy only where named. | Any |
+| S21 | Default look (CMS) | Each breaker on its own surface colour; Gold exchange with its art photo beside the copy. | BREAKER_CMS[id] = {title, sub, cta, bg, bgImage, accent, img}. bg → --mod-bg, accent → --mod-accent (subheading). | Any |
+| S22 | Background image | Gifting with a soft blush background image instead of a flat colour; text and chips sit on top. | BREAKER_CMS.gift.bgImage = { d, m } → --mod-img / --mod-img-m (background-size: cover). Colour stays underneath. | Any |
 
 ## 16. Offer · making charges
 

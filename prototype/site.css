@@ -1401,3 +1401,7 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 
 /* No shine at all */
 .ribbon::after, .tile:hover .ribbon::after { content: none; animation: none; }
+
+/* Breaker background image (CMS bgImage): covers the breaker; the bg colour stays underneath while it loads */
+.mod.has-bgimg { background-color: var(--mod-bg, var(--tint)); background-image: var(--mod-img); background-size: cover; background-position: center; }
+@media (max-width: 767px) { .mod.has-bgimg { background-image: var(--mod-img-m, var(--mod-img)); } }

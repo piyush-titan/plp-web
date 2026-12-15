@@ -27,11 +27,12 @@ const MODULES = [
   { id: 'offer', code: 'S09', name: 'Making charges offer', goal: 'AOV · conversion', prio: () => offerCount() ? 1 : 35, ok: () => base().some(isOfferItem) }
 ].concat(PERSO_MODULES);
 const modPrio = m => typeof m.prio === 'function' ? m.prio() : m.prio;
-/* Every breaker: its own surface colour (and art on text breakers) from BREAKER_CMS / the active season. */
+/* Every breaker: its own background (colour, or an image over that colour) and art on text breakers, from BREAKER_CMS. */
 function modShell(id, inner, cls) {
   const L = bk(id), img = ART_BREAKERS.has(id) && L.img ? (typeof L.img === 'function' ? L.img() : L.img) : '';
-  const style = (L.bg ? '--mod-bg:' + L.bg + ';' : '') + (L.accent ? '--mod-accent:' + L.accent + ';' : '');
-  return '<section class="full mod ' + (cls || '') + (img ? ' has-art' : '') + '" data-mod="' + id + '" aria-label="' + esc(MODULES.find(m => m.id === id).name) + '"' + (style ? ' style="' + style + '"' : '') + '>' +
+  const bi = L.bgImage ? (typeof L.bgImage === 'string' ? { d: L.bgImage, m: L.bgImage } : L.bgImage) : null;
+  const style = (L.bg ? '--mod-bg:' + L.bg + ';' : '') + (L.accent ? '--mod-accent:' + L.accent + ';' : '') + (bi ? "--mod-img:url('" + bi.d + "');--mod-img-m:url('" + (bi.m || bi.d) + "');" : '');
+  return '<section class="full mod ' + (cls || '') + (img ? ' has-art' : '') + (bi ? ' has-bgimg' : '') + '" data-mod="' + id + '" aria-label="' + esc(MODULES.find(m => m.id === id).name) + '"' + (style ? ' style="' + style + '"' : '') + '>' +
     (img ? '<div class="mod-body">' + inner + '</div><div class="mod-art"><img src="' + img + '" alt="" loading="lazy"></div>' : inner) + '</section>';
 }
 function moduleHTML(id) {
