@@ -86,11 +86,12 @@ const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const DIA_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5h6L11 4.4 6 10.5 1 4.4z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M1 4.4h10M4.4 1.5 6 4.4l1.6-2.9M6 4.4v6.1" fill="none" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg>';
 function specHTML(p) {
   if (p.kind === 'giftcard') return '<p class="spec">Digital gift card</p>';
+  if (p.kind === 'coin') return '<p class="spec">' + (p.weight ? '<span class="sp-m">' + esc(p.weight.replace(/\s*GM$/i, 'g')) + '</span>' : '') + '</p>';   /* coins: weight only, e.g. 5g */
   const k = p.karat, silver = p.metal === 'Silver', stone = p.type === 'Diamond Jewellery' ? 'Diamond' : p.type === 'Jewellery with Gemstones' ? 'Gemstone' : '';
   const kt = k ? '<span class="sp-kt' + (silver ? ' ag' : '') + '">' + esc(/^\d{1,2}$/.test(k) ? k + 'KT' : k) + '</span>' : '';
   let metal;
   if (silver) metal = k === '999' ? 'Fine silver' : 'Sterling silver';
-  else if (p.kind === 'coin') metal = (p.weight ? p.weight.replace(/ GM$/i, ' g') + ' ' : '') + 'gold coin';
+  else if (p.kind === 'coin') return '<p class="spec">' + (p.weight ? '<span class="sp-m">' + esc(p.weight.replace(/\s*GM$/i, 'g')) + '</span>' : '') + '</p>';   /* coins: weight only, e.g. 5g */
   else metal = cap((p.colour && p.colour !== 'Gold' ? p.colour.toLowerCase() + ' ' : 'yellow ') + (p.metal === 'Platinum and Gold' ? 'platinum and gold' : 'gold'));
   const sw = COLOURS[silver ? 'Silver' : (p.colour && COLOURS[p.colour] ? p.colour : 'Yellow')];
   return '<p class="spec" aria-label="' + esc(specOf(p)) + '">' + kt + '<span class="sp-m"><i style="background:' + sw + '"></i>' + esc(metal) + '</span>' +

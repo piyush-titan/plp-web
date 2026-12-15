@@ -1339,3 +1339,29 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 .sz-out-box .sec-lbl { margin: 0 0 10px; color: var(--ink-3); }
 .sz-out .chip.sz-oos { background: rgba(255, 255, 255, .55); color: var(--ink-3); }
 .sz-out .chip.sz-oos:hover { background: #fff; }
+
+/* =============== Tags v3 (16 Dec): colour gradient that never fades to clear + a gloss and one shine sweep =============== */
+.ribbon { --c1: #C23B53; --c2: #E9879A; max-width: calc(100% - 10px); padding: 0 18px 0 10px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 58%), linear-gradient(90deg, var(--c1) 0%, var(--c1) 35%, var(--c2) 100%); color: #fff; }
+.ribbon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); animation: tag-shine 1.4s .8s var(--ease) 1 both; pointer-events: none; }
+@media (hover: hover) { .tile:hover .ribbon::after { animation: tag-shine 1.1s var(--ease) 1 both; } }
+@keyframes tag-shine { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .ribbon::after { animation: none; display: none; } }
+.rb-t { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 24px; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }
+.rb-bestseller { --c1: #A8780A; --c2: #D9AE3C; }   /* Mia gold, white text */
+.rb-mc { --c1: #9E1463; --c2: #D24A97; }           /* magenta */
+.rb-new { --c1: #C23B53; --c2: #E9879A; }          /* Mia pink */
+.rb-flat, .rb-making, .rb-offer { --c1: #0B5C4A; --c2: #2F977C; }   /* emerald */
+.rb-store { --c1: #5A2953; --c2: #9A5A90; }        /* plum */
+.rb-custom { --c1: #9C5236; --c2: #D08F6E; }       /* rose gold: free-text tag */
+@media (max-width: 767px) { .ribbon { background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 58%), linear-gradient(90deg, var(--c1) 0%, var(--c1) 35%, var(--c2) 100%); padding: 0 15px 0 8px; } .rb-t { line-height: 22px; } }
+
+/* Wishlist breaker: photo fills the card's full height; flag, name (1 line …), price and CTA stack beside it */
+.pz-wish li { grid-template-columns: 116px minmax(0, 1fr); grid-template-rows: none; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
+.pz-w-img { grid-row: auto; width: 100%; height: 100%; min-height: 148px; border-radius: 0; }
+.pz-w-i { padding: 12px 14px; gap: 4px; justify-content: center; }
+.pz-w-i b { display: block; max-width: 100%; }
+.pz-w-i .cta-row, .pz-w-i .cta { margin-top: 6px; }
+.pz-wish .cta { width: 100%; }
+@media (max-width: 1023px) { .pz-wish li { grid-template-columns: 116px minmax(0, 1fr); align-items: stretch; } .pz-w-img { grid-row: auto; width: 100%; height: 100%; } }
+@media (max-width: 767px) { .pz-wish li { grid-template-columns: 104px minmax(0, 1fr); } .pz-w-img { width: 100%; height: 100%; min-height: 136px; grid-row: auto; } .pz-wish .cta { grid-column: auto; } }

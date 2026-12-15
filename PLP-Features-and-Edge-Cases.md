@@ -6,7 +6,7 @@ Everything built into the web PLP prototype, grouped by module, with every scena
 
 Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag page (View bag): `bag.html`.
 
-**22 modules · 239 scenarios**
+**22 modules · 242 scenarios**
 
 ## Feature inventory
 
@@ -18,7 +18,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 4 | Filters · mobile & tablet | Mobile (<768): floating pill = Sort · the page’s 2 most-used filter groups (GA) · Filter | 10 |
 | 5 | Smart filters | Smart filters (chip row): fixed per page from GA4 “Filter usage – FY” (Total users, 1 Apr – 11 Dec 2026) | 12 |
 | 6 | Sort & applied filters | Sort = the live seven options, same labels and order | 4 |
-| 7 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 12 |
+| 7 | Product card | Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side | 15 |
 | 8 | Product photos | Up to 4 photos per card (first 4 from the catalogue order) | 9 |
 | 9 | Visual search | Two entries, one panel: the image-search icon on a tile (“Similar designs”, seeded with that product) and the camera in the header search (“Search by photo”, upload first) | 16 |
 | 10 | Add to bag | One CTA slot per card: Add to bag → In bag (solid) | 23 |
@@ -200,7 +200,9 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 - Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.
 - Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.
-- Tags: one solid swallowtail ribbon flush to the photo’s top-left (24 px tall, 22 px mobile), label only, Albert Sans 600 uppercase 10.5 px, 8% tracking. No gradient, blur, glyph or shadow. Colours: Best Seller = Mia gold #D19D00 (the live Gold Price coin) with dark ink #2A1E00 · On Offer = magenta #B0176F · New Arrival = Mia pink #D14A61 · % Off / % Off Making = emerald #0F6B57 · In Store = plum #6E3566. Max one per card; order In Store › On Offer › Best Seller › New Arrival › discount. The discount text under the price uses the same emerald.
+- Tags (TAGS in merch.js, CMS): one per card, first match that is ON wins, in this order: In Store › Custom › On Offer › Best Seller › New Arrival › % Off › % off on making charges. Every type has on/off and editable text ({pct} = the offer %). Turning a tag off never touches the offer: price, discount line and cart stay; the next eligible tag (or none) shows.
+- Custom tag: any text from the product attribute “tag” (e.g. “Lightweight”, “Only 3 made”). The tag grows with its text up to the photo’s edge (max width = photo − 10 px) and ends in “…”; full text in the tooltip.
+- Look: gradient from a deep to a lighter shade of the same colour (never fades to clear), soft gloss on top, one shine sweep on load and on hover (off with reduced motion). White text. Colours: Best Seller gold #A8780A→#D9AE3C · On Offer magenta #9E1463→#D24A97 · New Arrival Mia pink #C23B53→#E9879A · discounts emerald #0B5C4A→#2F977C · In Store plum #5A2953→#9A5A90 · Custom rose gold #9C5236→#D08F6E. Shape: swallowtail (current); 10 alternatives to choose from in tags.html.
 - Spec line, highlighted but quiet: karatage as a small chip (gold tint #FFF4D6 / ink #6E5100; silver tint for 925/999), a 9 px metal-colour swatch + colour and metal (“Yellow gold”), then the stone in Mia pink ink with a small diamond glyph. Existing attributes only; no star ratings.
 - Price = final price. Any offer shows the struck-out pre-offer price. Flat offers add a green “% off”; making-charge offers add the green “% off making charges” note instead.
 - Scarcity = only the real “Only 1 left” (stock = 1). No viewer counts, no timers.
@@ -216,6 +218,9 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | C01 | Default cards | Spec line, price, note, store line, CTA. | Spec = karatage + metal colour + metal · stone, from the search index. | Any |
 | C02 | Hover | Hover a card: photo arrows appear, photos auto-advance, Similar button stays. | Only on (hover: hover) devices; touch uses swipe + always-visible small arrows. | Desktop |
 | C03 | Ribbons | Solid swallowtail ribbon on the photo, one colour per meaning (gold, magenta, Mia pink, emerald, plum). | RIBBONS in merch.js: ordered rules, first match wins, one per card. In SFCC: product attribute or price-book promo. | Any |
+| C21 | Custom tag · long text | Free-text tag “Handcrafted in 14KT gold with natural diamonds”: grows to the photo edge, then “…”. | p.tag (product attribute). .ribbon max-width: 100% − 10 px; .rb-t text-overflow: ellipsis. | Any |
+| C22 | Offer live, tag hidden | The making-charges tag is switched off: the price and “20% off making charges” line stay, no tag on the photo. | TAGS.find(t => t.id === 'making').on = false | Any |
+| C23 | Relabelled tag | Best Seller renamed to “Most Loved” in the CMS; same colour and position. | TAGS.find(t => t.id === 'bestseller').label = 'Most Loved' | Any |
 | C04 | Only 1 left | Real low stock only. | Show only when online ATS = 1. Never in store mode. | Any |
 | C05 | Flat offer | Strike-through price and % off. | — | Any |
 | C06 | Making-charge offer | Struck-out pre-offer price + green “% off making charges” note. | — | Any |

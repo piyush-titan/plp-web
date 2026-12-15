@@ -56,19 +56,31 @@ function smartFor(scen) {
 
 /* ---------------- Product ribbons ----------------
    One ribbon per card, first match wins (order = priority). In production: a product attribute / price-book rule. */
-/* Tags: a solid ribbon flush to the photo's top-left corner with a swallowtail cut on the right (a jewellery tag, not a
+/* (superseded below by TAGS) Tags: a solid ribbon flush to the photo's top-left corner with a swallowtail cut on the right (a jewellery tag, not a
    fading gradient). Label only, uppercase, letterspaced. One colour per meaning, all from the brand family:
    Best Seller = Mia gold (live Gold Price coin #D19D00) with dark ink · On Offer = magenta · New Arrival = Mia pink ·
    discounts (% Off, % Off Making) = emerald, the gemstone green · In Store = plum. */
-const RIBBONS = [
-  { id: 'mc', label: 'On Offer', test: p => isOfferItem(p) },
-  { id: 'bestseller', label: 'Best Seller', test: p => p.badge === 'Bestseller' },
-  { id: 'new', label: 'New Arrival', test: p => p.badge === 'New' },
-  { id: 'offer', label: p => p.offer.type === 'flat' ? p.offer.pct + '% Off' : p.offer.pct + '% Off Making', test: p => !!p.offer }
+/* TAGS (CMS): every tag type can be switched off or relabelled without touching the offer itself, e.g. an offer stays
+   live (price, cart) while its tag is hidden. Order = priority; one tag per card, first match that is ON wins.
+   label: text, {pct} = the product's offer %. “custom” takes its text from the product (p.tag, a free-text attribute
+   set in the CMS): any wording, the tag grows to fit and truncates with “…” at the photo's edge. */
+const TAGS = [
+  { id: 'store', on: true, label: 'In Store', test: p => p.stock === 'store' },
+  { id: 'custom', on: true, label: p => p.tag, test: p => !!p.tag },
+  { id: 'mc', on: true, label: 'On Offer', test: p => isOfferItem(p) },
+  { id: 'bestseller', on: true, label: 'Best Seller', test: p => p.badge === 'Bestseller' },
+  { id: 'new', on: true, label: 'New Arrival', test: p => p.badge === 'New' },
+  { id: 'flat', on: true, label: '{pct}% Off', test: p => !!p.offer && p.offer.type === 'flat' },
+  { id: 'making', on: true, label: '{pct}% off on making charges', test: p => !!p.offer && p.offer.type === 'making' }
 ];
+/* SAMPLE custom tags (production: product attribute “tag”, any text) */
+const CUSTOM_TAGS = { p3: 'Lightweight', p7: 'Only 3 made', p11: 'Handcrafted in 14KT gold with natural diamonds', p22: 'Gift-ready' };
+Object.keys(CUSTOM_TAGS).forEach(id => { if (BYID[id] && BYID[id].stock !== 'store') BYID[id].tag = CUSTOM_TAGS[id]; });
+const tagOf = p => TAGS.find(t => t.test(p) && t.on) || null;   /* an OFF tag is skipped and the next one can show */
 function ribbonOf(p) {
-  const r = p.stock === 'store' ? { id: 'store', label: 'In Store' } : RIBBONS.find(x => x.test(p)); if (!r) return '';
-  return '<span class="ribbon rb-' + r.id + '"><span class="rb-t">' + esc(typeof r.label === 'function' ? r.label(p) : r.label) + '</span></span>';
+  const t = tagOf(p); if (!t) return '';
+  const txt = (typeof t.label === 'function' ? t.label(p) : t.label).replace('{pct}', p.offer ? p.offer.pct : '');
+  return '<span class="ribbon rb-' + t.id + '" title="' + esc(txt) + '"><span class="rb-t">' + esc(txt) + '</span></span>';
 }
 
 /* ---------------- eSpots ----------------

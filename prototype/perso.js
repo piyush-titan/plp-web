@@ -70,7 +70,7 @@ function persoHTML(id) {
     }
     case 'wishnews': {
       const w = wishNews();
-      return modShell(id, mhead(id) + '<ul class="pz-wish">' + w.map(x => '<li><button class="pz-w-img" data-act="pdp" data-id="' + x.p.id + '"><img src="' + x.p.imgs[0] + '" alt=""></button><div class="pz-w-i"><span class="pz-flag ' + x.kind + '">' + esc(x.label) + '</span><b>' + esc(x.p.name) + '</b><span class="pz-w-p">' + inr(x.p.price) + (x.kind === 'drop' ? '<s>' + inr(state.perso.priceWas[x.p.id]) + '</s>' : '') + '</span></div>' + ctaHTML(x.p) + '</li>').join('') + '</ul>');
+      return modShell(id, mhead(id) + '<ul class="pz-wish">' + w.map(x => '<li><button class="pz-w-img" data-act="pdp" data-id="' + x.p.id + '"><img src="' + x.p.imgs[0] + '" alt=""></button><div class="pz-w-i"><span class="pz-flag ' + x.kind + '">' + esc(x.label) + '</span><b>' + esc(x.p.name) + '</b><span class="pz-w-p">' + inr(x.p.price) + (x.kind === 'drop' ? '<s>' + inr(state.perso.priceWas[x.p.id]) + '</s>' : '') + '</span>' + ctaHTML(x.p) + '</div></li>').join('') + '</ul>');
     }
     case 'picked':
       return modShell(id, mhead(id) + '<div class="rail-mini">' + pickedForYou().map(p => miniCard(p)).join('') + '</div>');
