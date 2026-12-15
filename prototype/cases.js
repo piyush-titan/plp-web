@@ -116,6 +116,7 @@ const TABS = [
     'Track: wishlist_add / wishlist_remove {sku, list, logged_in}.'] },
   { id: 'store', label: 'Omni · shop by store', rules: [
     'Entry points: the “Shop by store” control beside the title, and Stores in the header.',
+    'Placement: a one-line control (36 px desktop/tablet, 34 px mobile) right-aligned INSIDE the title row. The row has a fixed height, so switching Shop by store on/off or entering a store never moves the toolbar or grid. Desktop: icon · Shop by store · See what’s on the shelves near you ›. Tablet: icon · Shop by store ›. Mobile: icon · Stores (title and count stack on the left). In a store: icon · store name (truncates) · Change · ×.',
     'Master switch: Shop by store can be turned off per listing in the CMS; the control beside the title disappears and any store view returns to online. Explorer: Context toggle “Shop by store on”.',
     'Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.',
     'Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.',

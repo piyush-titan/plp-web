@@ -35,7 +35,7 @@ function renderHead() {
   let title, sub, trail = '';
   if (st && state.storeLoading) { title = esc(st.name); sub = 'Loading store stock…'; trail = '<span class="spinner" style="margin-left:8px"></span>'; }
   else if (st) { title = esc(st.name); sub = 'Open till ' + st.close + (kmOf(st) < 300 ? ' · ' + kmLabel(st) : ''); trail = '<span class="sc-chg">Change</span>'; }
-  else { title = 'Shop by store'; sub = 'See what’s on the shelves near you'; trail = ic('chevron_right', 'sm'); }
+  else { title = 'Shop by store<i class="sc-short">Stores</i>'; sub = 'See what’s on the shelves near you'; trail = ic('chevron_right', 'sm'); }
   ctx.innerHTML = '<button class="sc-main" data-act="store-search"' + (st && state.storeLoading ? ' disabled' : '') + '><span class="sc-ic">' + ic('storefront', st ? 'sm fill' : 'sm') + '</span><span><b>' + title + '</b><small>' + sub + '</small></span>' + trail + '</button>' +
     (st && !state.storeLoading ? '<button class="sc-x" data-act="exit-store" aria-label="Exit store and shop online">' + ic('close', 'sm') + '</button>' : '');
 }

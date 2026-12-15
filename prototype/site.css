@@ -1408,3 +1408,52 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 
 /* Page heading: 24px on every device */
 .ph h1 { font-size: 24px; line-height: 1.2; }
+
+/* =============== Title row (audit 15 Dec): Shop by store lives INSIDE the title row ===============
+   The row has a fixed height on every device, so switching Shop by store on/off (or entering a store) never moves
+   the toolbar or the grid. The control is one line (36 px), right-aligned in the space the title leaves free. */
+.ph { flex-wrap: nowrap; align-items: center; min-height: 40px; gap: 16px; }
+.ph-title { flex: 1 1 auto; min-width: 0; }
+.store-ctx { flex: 0 1 auto; min-width: 0; max-width: 46%; height: 36px; border-radius: var(--r-pill); }
+.store-ctx:empty { display: flex; visibility: hidden; width: 0; padding: 0; }   /* keeps the row height, takes no width */
+.sc-main { min-height: 0; height: 36px; padding: 0 12px 0 10px; gap: 8px; border-radius: inherit; }
+.sc-main .sc-ic .ms { font-size: 18px; }
+.sc-main > span:nth-child(2) { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.sc-main b { font-size: 13.5px; flex: none; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+.sc-main small { font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sc-main small::before { content: "·"; margin-right: 6px; color: var(--ink-3); }
+.sc-main > .ms:last-child { font-size: 18px; }
+.sc-x { width: 32px; height: 32px; margin-right: 2px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.sc-x:hover { background: var(--p-100); }
+@media (max-width: 1023px) {
+  .ph { min-height: 40px; }
+  .store-ctx { width: auto; max-width: 50%; }
+  .sc-main small { display: none; }   /* tablet: title row keeps one clean line */
+}
+@media (max-width: 767px) {
+  .ph { gap: 10px; min-height: 46px; margin-bottom: 12px; }
+  .ph-title { width: auto; }
+  .ph-t { flex-direction: column; align-items: flex-start; gap: 0; }   /* title over count, same height whether the store control shows or not */
+  .ph-count { font-size: 12.5px; }
+  .store-ctx { max-width: 52%; height: 34px; }
+  .sc-main { height: 34px; padding: 0 10px 0 8px; gap: 6px; }
+  .sc-main b { font-size: 12.5px; max-width: 14ch; }
+  .sc-main > .ms:last-child { display: none; }
+  .sc-main .sc-chg { display: none; }
+  .sc-x { width: 28px; height: 28px; }
+}
+.sc-short { display: none; font-style: normal; }
+@media (max-width: 767px) {
+  .ph-t, .ph-tw { min-width: 0; max-width: 100%; }
+  .ph h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .store-ctx { max-width: 40%; }
+  .store-ctx:not(.is-store) .sc-main b { font-size: 0; }          /* entry state: icon + “Stores” */
+  .store-ctx:not(.is-store) .sc-main b .sc-short { display: inline; font-size: 12.5px; }
+  .store-ctx.is-store .sc-main b { max-width: 11ch; }
+}
+
+#trust { overflow: hidden; max-width: 100%; }
+
+@media (max-width: 767px) { .store-ctx.is-store { max-width: 46%; } .store-ctx.is-store .sc-main { min-width: 0; } .store-ctx.is-store .sc-main b { flex: 0 1 auto; min-width: 0; max-width: 100%; } .store-ctx.is-store .sc-main small { display: none; } }
+
+@media (max-width: 767px) { .store-ctx:not(.is-store) .sc-main b { max-width: none; overflow: visible; } }
