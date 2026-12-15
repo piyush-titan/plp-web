@@ -1491,3 +1491,21 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 .price { flex-wrap: nowrap; min-width: 0; }
 .price .now, .price .was { flex: none; }
 .price .off.mk { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+
+/* Filters + Sort controls: neutral, no pink, no hover change (all devices). Ink #1F1B1D on a soft grey surface. */
+.tb-filter, .sort-btn, .tb-filter:hover, .sort-btn:hover, .tb-filter.is-open, .sort-btn.is-open { background: #F1EEEF !important; color: #1F1B1D !important; box-shadow: none !important; }
+.tb-filter .ms, .sort-btn .ms, .tb-filter .hide-lbl, .tb-filter .hide-lbl .ms, .sort-btn span.k, .sort-btn b { color: #1F1B1D !important; opacity: 1; }
+.sort-btn span.k { color: #5C5457 !important; }
+.tb-filter .hide-lbl { color: #5C5457 !important; }
+.tb-filter .n, .pill .n { background: #1F1B1D; color: #fff; }
+.sort-menu button.is-on, .sort-menu button[aria-selected="true"], .sort-menu .ms { color: #1F1B1D !important; }
+.sort-menu button:hover { background: transparent; }
+.pill button, .pill button.is-on, .pill button .ms { color: #1F1B1D; }
+.pill button:active { background: transparent; }
+.pill .dot { background: #1F1B1D; }
+/* Mobile: flat and making-charge discount on their own line under the price */
+@media (max-width: 767px) {
+  .price { flex-wrap: wrap; row-gap: 2px; }
+  .price .off { flex-basis: 100%; order: 3; }
+  .price .off.mk { flex: 1 1 100%; }
+}

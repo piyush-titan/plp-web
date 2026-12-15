@@ -56,7 +56,7 @@ const TABS = [
     'Track: quick_chip_click {chip, kind, on}.'] },
   { id: 'sort', label: 'Sort & applied filters', rules: [
     'Sort = the live seven options, same labels and order. Default: Best Matches.',
-    'Filters and Sort buttons are tinted light pink so they read as controls, and a shade deeper while open.',
+    'Filters and Sort (and the mobile pill) are neutral: near-black ink #1F1B1D on a soft grey #F1EEEF, no pink, no hover change. Count badges are near-black.',
     'Desktop/tablet: dropdown (↑ ↓ to move, Enter to pick, Esc to close). Mobile: sheet.',
     'Every active filter, including chip ones, shows in the applied row with ✕ and “Clear all”.',
     'Track: sort_change {from, to} · filter_remove · filter_clear_all.'] },
