@@ -41,28 +41,28 @@ function moduleHTML(id) {
         const n = base().filter(p => match(p, state.f, 'price') && priceOf(p) >= b.min && priceOf(p) < b.max).length;
         return n ? '<button class="budget" data-band="' + b.id + '"><b>' + b.label + '</b><small>' + plural(n, 'design') + '</small></button>' : '';
       }).join('');
-      return modShell(id, '<p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><div class="budget-grid">' + bands + '</div>');
+      return modShell(id, mhead(id) + '<div class="budget-grid">' + bands + '</div>');
     }
     case 'set': {
       const pr = setPair(), tot = pr[0].price + pr[1].price, both = state.bag[pr[0].id] && state.bag[pr[1].id];
-      return modShell(id, '<div class="mod-split"><div><p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title', { name: esc(pr[0].name.split(' ').slice(0, 3).join(' ')) }) + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="acts"><button class="btn ' + (both ? 'btn-soft' : 'btn-primary') + ' btn-sm" data-act="add-set">' + (both ? ic('check', 'sm') + 'Set in bag' : bt(id, 'cta', { total: inr(tot) })) + '</button></div></div>' +
+      return modShell(id, '<div class="mod-split"><div>' + mhead(id) + '<div class="acts"><button class="btn ' + (both ? 'btn-soft' : 'btn-primary') + ' btn-sm" data-act="add-set">' + (both ? ic('check', 'sm') + 'Set in bag' : bt(id, 'cta', { total: inr(tot) })) + '</button></div></div>' +
         '<div class="set-row">' + pr.map((p, i) => (i ? '<span class="plus">' + ic('add') + '</span>' : '') + '<button class="set-item" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><b>' + esc(p.cat) + '</b><span>' + inr(p.price) + '</span></button>').join('') + '</div></div>');
     }
     case 'exchange':
-      return modShell(id, '<p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="exchange">' + bt(id, 'cta') + '</button></div>');
+      return modShell(id, mhead(id) + '<div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="exchange">' + bt(id, 'cta') + '</button></div>');
     case 'expert':
-      return modShell(id, '<div class="expert"><span class="avatar">' + ic('support_agent') + '</span><div><p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="expert">' + ic('call', 'sm') + bt(id, 'cta') + '</button><button class="text-link" data-act="toast" data-msg="Opens WhatsApp chat">' + ic('chat', 'sm') + 'WhatsApp us</button></div></div></div>');
+      return modShell(id, mhead(id) + '<div class="acts"><button class="btn btn-primary btn-sm" data-act="lead" data-kind="expert">' + ic('call', 'sm') + bt(id, 'cta') + '</button><button class="text-link" data-act="toast" data-msg="Opens WhatsApp chat">' + ic('chat', 'sm') + 'WhatsApp us</button></div>');
     case 'recent': {
       const rv = state.recent.map(id => BYID[id]).filter(Boolean);
-      return modShell(id, '<p class="ov">' + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><div class="rail-mini">' + rv.map(p => '<button class="mini-card" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><span>' + inr(priceOf(p)) + '</span><small>' + esc(p.name) + '</small></button>').join('') + '</div>');
+      return modShell(id, mhead(id) + '<div class="rail-mini">' + rv.map(p => '<button class="mini-card" data-act="pdp" data-id="' + p.id + '"><img src="' + p.imgs[0] + '" alt="" loading="lazy"><span>' + inr(priceOf(p)) + '</span><small>' + esc(p.name) + '</small></button>').join('') + '</div>');
     }
     case 'gift':
-      return modShell(id, '<p class="ov">' + ic('redeem', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="gift-chips">' +
+      return modShell(id, mhead(id) + '<div class="gift-chips">' +
         [['For her', 'shopFor', 'Women'], ['For him', 'shopFor', 'Men'], ['Under ₹10K', 'band', 'u10'], ['₹10K–25K', 'band', '10-25']].filter(g => g[1] === 'band' || baseValues('shopFor').indexOf(g[2]) > -1)
           .map(g => '<button class="chip" data-act="gift-go" data-k="' + g[1] + '" data-v="' + g[2] + '">' + g[0] + '</button>').join('') +
         '<button class="chip ghost" data-act="go" data-scen="giftcards">' + ic('card_giftcard') + 'Gift card</button></div>');
     case 'offer':
-      return modShell(id, offerModuleHTML(), 'offer');
+      return modShell(id, offerCardHTML(), 'offer');
   }
   return persoHTML(id);
 }

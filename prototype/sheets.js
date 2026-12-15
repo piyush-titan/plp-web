@@ -119,11 +119,11 @@ function drawSize(first) {
       return iv ? '<button class="chip sz' + (on ? ' is-on' : '') + '" data-size="' + esc(z) + '" role="radio" aria-checked="' + on + '">' + esc(z) + '</button>'
         : '<button class="chip sz sz-oos" data-act="size-req" data-z="' + esc(z) + '" aria-label="Size ' + esc(z) + ', not in stock. Request it">' + esc(z) + '<small>Request</small></button>';
     };
-    html = head('Select size', vs.length === 1 ? 'One size in stock' + (oos ? '; any other size can be requested.' : '.') : 'Size and weight go together: choose either.') + '<div class="s-body" data-body>' +
+    html = head('Select size', vs.length === 1 ? 'One size in stock' + (oos ? '; any other size can be requested.' : '.') : 'Pick a size or a weight; they go together.') + '<div class="s-body" data-body>' +
       mini(p, inr(unitPrice(p, c.size)) + ' · ' + specOf(p)) +
-      '<div class="sz-h"><p class="sec-lbl">Size</p>' + (G ? '<button class="text-link" data-act="size-guide">' + ic('straighten', 'sm') + 'Size guide</button>' : '') + '</div>' +
-      '<div class="sizes sz-all" role="radiogroup" aria-label="Size">' + range.map(sizeChip).join('') + '</div>' +
-      (oos ? '<p class="sz-key"><i></i>In stock<i class="o"></i>Not in stock: tap to request it</p>' : '') +
+      '<div class="sz-h"><p class="sec-lbl sz-g in"><i></i>In stock · ' + vs.length + '</p>' + (G ? '<button class="text-link" data-act="size-guide">' + ic('straighten', 'sm') + 'Size guide</button>' : '') + '</div>' +
+      '<div class="sizes sz-in" role="radiogroup" aria-label="Sizes in stock">' + range.filter(z => variantOf(p, z)).map(sizeChip).join('') + '</div>' +
+      (oos ? '<div class="sz-out-box"><p class="sec-lbl sz-g out"><i></i>Not in stock · tap to request</p><div class="sizes sz-out">' + range.filter(z => !variantOf(p, z)).map(sizeChip).join('') + '</div></div>' : '') +
       (ws.length ? '<div class="sz-h"><p class="sec-lbl">Weight</p><span class="sz-tie">' + ic('link', 'xs') + 'Changes with size</span></div>' +
         '<div class="sizes sz-w" role="radiogroup" aria-label="Weight">' + ws.map(x => { const on = c.size === x.size; return '<button class="chip sz' + (on ? ' is-on' : '') + '" data-size="' + esc(x.size) + '" role="radio" aria-checked="' + on + '" aria-label="' + fmtWeight(x.weight) + ', size ' + esc(x.size) + '">' + fmtWeight(x.weight) + '<small>' + esc(x.size) + '</small></button>'; }).join('') + '</div>' : '') +
       (v ? '<p class="sz-sum" aria-live="polite">Size <b>' + esc(v.size) + '</b>' + (v.weight != null ? ' · <b>' + fmtWeight(v.weight) + '</b>' : '') + ' · <b>' + inr(unitPrice(p, v.size)) + '</b></p>' : '') + '</div>' +
@@ -203,7 +203,7 @@ function afterAdd(p, sub) {
   fbtAfterAdd(p);
   if (state.variant === 'b') { state.atcBarOff = false; showAtcBar(); return; }
   if (bp() === 'd') showMinibag();
-  else toast('Added to bag', { tone: 'success', thumb: p.imgs[0], sub: offerAfterAddLine(p) ? esc(offerAfterAddLine(p)) : (sub || esc(p.name)), action: 'Checkout', solid: true, fn: () => toast('Opens checkout') });
+  else toast('Added to bag', { tone: 'success', thumb: p.imgs[0], sub: offerAfterAddLine(p) ? esc(offerAfterAddLine(p)) : (sub || esc(p.name)), action: 'Go to Cart', solid: true, fn: () => openBagTab() });
 }
 function refreshModule(id) { const el = $('#grid [data-mod="' + id + '"]'); if (el) { const t = document.createElement('div'); t.innerHTML = moduleHTML(id); t.firstChild.style.animation = 'none'; el.replaceWith(t.firstChild); } }
 let mbT;

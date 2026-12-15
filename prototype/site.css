@@ -1273,3 +1273,69 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 @keyframes hint-hand { 0%, 100% { transform: none; } 42%, 55% { transform: translateX(-5px); } }
 @media (prefers-reduced-motion: reduce) { .swipe-hint, .swipe-hint .ms { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .swipe-hint { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* =============== Final pass (15 Dec): ribbons · spec line · breaker headers · offer card · size groups =============== */
+/* Ribbons: solid swallowtail tag flush to the photo's top-left. No gradient, blur, glyph or text-shadow. */
+.ribbon { height: 24px; padding: 0 16px 0 10px; background: var(--rb-bg, #D14A61); color: var(--rb-ink, #fff); border-radius: var(--r-lg) 0 0 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rb-t { font: 600 10.5px/1 var(--f-text); letter-spacing: .08em; color: inherit; text-shadow: none; gap: 0; }
+.rb-bestseller { --rb-bg: #D19D00; --rb-ink: #2A1E00; }   /* Mia gold: the live Gold Price coin */
+.rb-mc { --rb-bg: #B0176F; --rb-ink: #fff; }              /* magenta: On Offer */
+.rb-new { --rb-bg: #D14A61; --rb-ink: #fff; }             /* Mia pink: New Arrival */
+.rb-offer { --rb-bg: #0F6B57; --rb-ink: #fff; }           /* emerald: % Off / % Off Making */
+.rb-store { --rb-bg: #6E3566; --rb-ink: #fff; }           /* plum: In Store */
+@media (max-width: 767px) { .ribbon { height: 22px; padding: 0 13px 0 8px; background: var(--rb-bg, #D14A61); border-radius: var(--r-lg) 0 0 0; } .rb-t { font-size: 9.5px; } }
+.fbt-img .ribbon { border-radius: var(--r-md) 0 0 0; }
+/* Discount text under the price uses the same emerald */
+.price .off, .note-line.offer { color: #0F6B57; }
+
+/* Spec line: karat chip · metal swatch + colour · stone */
+.spec { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.sp-kt { flex: none; padding: 2px 6px; border-radius: 4px; background: #FFF4D6; color: #6E5100; font-size: 11px; font-weight: 600; letter-spacing: .02em; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.sp-kt.ag { background: #EEEEF1; color: #4E5058; }
+.sp-m { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sp-m i { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .18); }
+.sp-st { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--p-ink); font-weight: 500; }
+.sp-st::before { content: ""; width: 1px; height: 10px; margin-right: 3px; background: var(--line-2); }
+.sp-st svg { width: 11px; height: 11px; }
+@media (max-width: 767px) { .spec { gap: 5px; font-size: 12px; } .sp-kt { font-size: 10.5px; padding: 1px 5px; } }
+
+/* Breaker header: heading + static subheading */
+.mh h3 { font: 500 clamp(22px, 2.2vw, 28px)/1.2 var(--f-disp); letter-spacing: -.01em; }
+.mh-sub { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--mod-accent, var(--p-ink)); }
+.mod .mh + .budget-grid, .mod .mh + .gift-chips, .mod .mh + .pz-wish { margin-top: 18px; }
+@media (max-width: 767px) { .mh h3 { font-size: 21px; } .mh-sub { font-size: 14px; } }
+
+/* Offers & Discounts card (live /cart structure), used in breaker S09 and on the bag page */
+.oc-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }
+.oc-dt { margin-left: 8px; font: 500 13px/1 var(--f-text); color: var(--p); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; vertical-align: middle; }
+.oc-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 22px; font-size: 14px; }
+.oc-row > div, .oc-row > span { display: flex; flex-direction: column; gap: 4px; }
+.oc-r { text-align: right; align-items: flex-end; }
+.oc-k { font-size: 13px; color: var(--ink-2); }
+.oc-row b { font-weight: 500; }
+.oc-on { color: var(--p); }
+.oc-max { padding: 7px 12px; border-radius: var(--r-pill); background: #fff; color: var(--p-ink); font-size: 12.5px; font-weight: 600; }
+.oc-bar { margin-top: 14px; height: 6px; border-radius: 3px; background: rgba(209, 74, 97, .12); overflow: hidden; }
+.oc-bar span { display: block; height: 100%; border-radius: 3px; background: var(--p); transition: width .5s var(--ease); }
+.oc-ends { margin-top: 8px; flex-direction: row; font-size: 13px; color: var(--ink-2); }
+.oc-foot { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(209, 74, 97, .14); align-items: flex-start; }
+.oc-cv { font-size: 14px; } .oc-cv small { font-size: 12px; color: var(--ink-2); }
+.oc-val { font-size: 17px; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+.oc-foot small { font-size: 12.5px; color: var(--ink-2); }
+.bg-offer .mh h3 { font-size: 19px; }
+.bg-offer .mh-sub { font-size: 13.5px; color: var(--ink-2); }
+.bg-offer .oc-h .btn { width: 100%; }
+.bg-offer .of-tbl { margin-top: 16px; }
+@media (max-width: 767px) { .oc-h .btn { width: 100%; } .oc-row { font-size: 13.5px; } }
+
+/* Size sheet: in-stock and not-in-stock sizes in two labelled groups */
+.sizes.sz-in, .sizes.sz-out { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.sz-g { display: flex; align-items: center; gap: 8px; }
+.sz-g i { width: 8px; height: 8px; border-radius: 50%; }
+.sz-g.in i { background: #0F6B57; }
+.sz-g.out i { background: #C9C1C3; }
+.sz-out-box { margin-top: 18px; padding: 14px; border-radius: var(--r-md); background: #F6F4F5; }
+.sz-out-box .sec-lbl { margin: 0 0 10px; color: var(--ink-3); }
+.sz-out .chip.sz-oos { background: rgba(255, 255, 255, .55); color: var(--ink-3); }
+.sz-out .chip.sz-oos:hover { background: #fff; }

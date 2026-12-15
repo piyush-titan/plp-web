@@ -14,7 +14,7 @@ const SPEC = {
   offer: { shows: 'Listing has offer designs. First slot once an offer design is in the bag.', hides: 'No live offer.', data: 'Promotion engine: eligible SKUs, tiers (1 → 50%, 2+ → 100% off making), making charges; bag.', cta: 'Shop offer designs (On offer filter) · How it works (tier sheet).', ev: 'offer_view, offer_progress {items, tier}, offer_shop_click' },
   resume: { shows: 'Returning shopper with saved filters for this listing that still return designs.', hides: 'Any filter applied; dismissed this visit.', data: 'Last visit’s refinements per listing (profile / local storage).', cta: 'Show N designs (re-applies) · Not now.', ev: 'module_click {action}, perso_dismiss' },
   wishnews: { shows: 'Logged in and a saved piece is now on offer, dropped in price or down to 1 left.', hides: 'Logged out; store mode; no news.', data: 'Wishlist + price when saved + stock + offer eligibility.', cta: 'Add to bag on each row (max 3).', ev: 'module_click {sku, reason}' },
-  picked: { shows: '3+ viewed products.', hides: 'Any filter applied; store mode.', data: 'Recently viewed → top category, karat, median price.', cta: 'Card → product page.', ev: 'module_click {sku, position}' },
+  picked: { shows: '3+ viewed products.', hides: 'Any filter applied; store mode.', data: 'Recently viewed → most-viewed category (one signal); designs from that category not yet viewed, in listing order.', cta: 'Card → product page.', ev: 'module_click {sku, position}' },
   insize: { shows: 'Ring size known (last picked), on All Jewellery or Rings, 3+ rings in that size.', hides: 'A size filter is already on.', data: 'Last size from the size step / bag; size stock.', cta: 'See all rings in my size (Rings + size filter).', ev: 'module_click {size}' },
   newsince: { shows: 'Returning shopper with 2+ new designs since the last visit.', hides: 'Any filter applied; store mode.', data: 'Last visit date + New arrivals, top viewed category first.', cta: 'See all new arrivals (sort: New Arrivals).', ev: 'module_click {sku}' }
 };
@@ -131,13 +131,13 @@ function renderSim() {
 /* ---------------- Content & look ---------------- */
 function lookJSON(o) { return JSON.stringify(o, (k, v) => typeof v === 'function' ? '…/art.jpg (CMS image)' : v, 2); }
 function renderLook() {
-  const sample = {}; ['exchange', 'recent', 'insize'].forEach(k => { sample[k] = BREAKER_CMS[k]; });
+  const sample = {}; ['recent', 'exchange', 'newsince'].forEach(k => { sample[k] = BREAKER_CMS[k]; });
   $('#cms').textContent = '// one entry per breaker (S02–S15); all fields optional, defaults in code\n' + lookJSON(sample).replace(/\n}$/, ',\n  …\n}');
   $('#seasons').textContent = lookJSON({ wedding: Object.assign({ from: '2026-11-01', to: '2027-02-15' }, BREAKER_SEASONS.wedding) });
   $('#lookrules').innerHTML = [
-    'Text fields: <b>kicker</b> (≤ 28 chars, uppercase on screen), <b>title</b> (≤ 48), <b>desc</b> (≤ 120), <b>cta</b> (≤ 24). <code>{tokens}</code> such as {name}, {total}, {cat}, {size} are filled by the front end; the CMS form lists the tokens each breaker supports.',
+    'Text fields: <b>title</b> = heading naming the section (≤ 32 chars, e.g. “Recently Viewed”), <b>sub</b> = static subheading that sparks the action (≤ 48, e.g. “Revisit Your Radiance”), <b>cta</b> (≤ 28). <code>{tokens}</code> such as {total}, {cat}, {size} are filled by the front end; the CMS form lists the tokens each breaker supports.',
     '<b>bg</b>: a light surface (contrast with body text ≥ 7:1). The form offers the brand palette plus a free hex; dark surfaces are not allowed (copy and buttons are dark-on-light).',
-    '<b>accent</b>: kicker colour only, must pass 4.5:1 on its bg. Buttons stay brand pink so the primary action never changes.',
+    '<b>accent</b>: subheading colour only, must pass 4.5:1 on its bg. Buttons stay brand pink so the primary action never changes.',
     '<b>img</b>: art beside the copy on Gold exchange, Expert and Gifting (40% width desktop; on top at 2.4:1 on mobile). Product or lifestyle photo, subject centred, no text in the image. Breakers with product rails or chips ignore it.',
     'Season = date range + look (bg, accent, img for every breaker) + optional copy per breaker. Only one season is active; if two overlap, the later start wins. Outside a season the per-breaker CMS look is used.',
     'Track: add <code>season</code> to module_view / module_click so campaigns can be compared.'

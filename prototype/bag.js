@@ -22,14 +22,11 @@ function rowHTML(id) {
     (multi ? '<div class="bg-qty" role="group" aria-label="Quantity"><button data-dec="' + id + '" aria-label="Remove one">' + ic(q === 1 ? 'delete' : 'remove', 'sm') + '</button><output>' + q + '</output><button data-inc="' + id + '" aria-label="Add one"' + (q >= MAX_MULTI ? ' disabled' : '') + '>' + ic('add', 'sm') + '</button></div>' : '<span class="bg-q">Qty 1</span>') +
     '</div></div><button class="bg-rm" data-rm="' + id + '" aria-label="Remove ' + esc(p.name) + '">' + ic('close', 'sm') + '</button></li>';
 }
+let tiersOpen = false;
 function offerCard() {
-  if (!ids().some(id => isOfferItem(BYID[id])) && !ALL.some(isOfferItem)) return '';
-  const n = offerCount(), t = offerTier(n), save = offerSaving(), pct = Math.min(100, n / OFFER_MAX.n * 100);
-  return '<section class="bg-card bg-offer"><p class="ov">' + ic('sell', 'xs') + 'Offer on select designs</p><h2>' + esc(offerLine(n)) + '</h2>' +
-    (save ? '<p class="bg-save">You save ' + inr(save) + ' on making charges</p>' : '') +
-    '<div class="of-bar"><span style="width:' + pct + '%"></span></div><ol class="of-slots">' + offerSlots() + '</ol>' +
-    '<table class="of-tbl"><thead><tr><th>Offer designs in bag</th><th>Off on making</th></tr></thead><tbody>' + OFFER.tiers.map((x, i) => '<tr' + (t && t.n === x.n ? ' class="is-on"' : '') + '><td>' + x.n + (i === OFFER.tiers.length - 1 ? ' or more' : '') + '</td><td>' + x.pct + '%</td></tr>').join('') + '</tbody></table>' +
-    '<a class="text-link" href="site.html?onoffer=1">Explore offer designs' + ic('chevron_right', 'sm') + '</a></section>';
+  if (!ids().length) return '';
+  const tiers = tiersOpen ? '<table class="of-tbl"><thead><tr><th>No. of items</th><th>Off on making charges</th></tr></thead><tbody>' + OFFER.tiers.map((x, i) => '<tr><td>' + plural(x.n, 'item') + (i === OFFER.tiers.length - 1 ? '+' : '') + '</td><td>' + x.pct + '%</td></tr>').join('') + '</tbody></table>' : '';
+  return '<section class="bg-card bg-offer">' + offerCardHTML() + tiers + '</section>';
 }
 function render() {
   const list = ids(), n = list.reduce((s, id) => s + state.bag[id], 0), sub = list.reduce((s, id) => s + lineTotal(id), 0), save = offerSaving(), total = sub - save;
@@ -60,6 +57,8 @@ document.addEventListener('click', e => {
   else if (d.dec) { if (--state.bag[d.dec] <= 0) delete state.bag[d.dec]; commit(); }
   else if (d.rm) { const p = BYID[d.rm]; delete state.bag[d.rm]; delete state.bagSize[d.rm]; commit(); toastMsg('Removed ' + esc(p.name)); }
   else if (b.hasAttribute('data-dismiss')) { localStorage.removeItem(BAG_ERROR); failed = null; render(); }
+  else if (d.act === 'offer-shop') location.href = 'site.html?onoffer=1';
+  else if (d.act === 'offer-info') { tiersOpen = !tiersOpen; render(); }
   else if (b.hasAttribute('data-checkout')) toastMsg('Opens checkout (order details)');
   else if (b.hasAttribute('data-back') && window.opener && !window.opener.closed) { e.preventDefault(); window.opener.focus(); window.close(); }
   else if (b.classList.contains('bg-img')) e.preventDefault();

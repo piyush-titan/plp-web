@@ -185,8 +185,7 @@ function priceHTML(p) {
   if (p.kind === 'giftcard') return '<div class="price"><span class="now">' + inr(p.priceMin) + '–' + inr(p.priceMax) + '</span></div>';
   const was = wasOf(p);
   return '<div class="price"><span class="now">' + inr(p.price) + '</span>' + (was ? '<span class="was">' + inr(was) + '</span>' + (p.offer.type === 'flat' ? '<span class="off">' + p.offer.pct + '% off</span>' : '') : '') + '</div>' +
-    (p.offer && p.offer.type === 'making' ? '<p class="note-line offer">' + ic('sell') + p.offer.pct + '% off making charges</p>' : '') +
-    (isOfferItem(p) ? '<button class="note-line offer of-line" data-act="offer-info">' + ic('sell') + 'Buy 2, get 100% off making</button>' : '');
+    (p.offer && p.offer.type === 'making' ? '<p class="note-line offer">' + ic('sell') + p.offer.pct + '% off making charges</p>' : '');
 }
 function ctaHTML(p) {
   const q = state.bag[p.id] || 0, id = p.id;
@@ -219,7 +218,7 @@ function tileHTML(p) {
     (imgs.length > 1 ? '<button class="snav prev" data-act="slide" data-dir="-1" aria-label="Previous photo">' + ic('chevron_left') + '</button><button class="snav next" data-act="slide" data-dir="1" aria-label="Next photo">' + ic('chevron_right') + '</button>' : '') +
     (imgs.length > 1 ? '<div class="dots" aria-hidden="true">' + imgs.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('') + '</div>' : '') +
     (p.kind === 'fine' ? '<button class="similar" data-act="similar" data-id="' + p.id + '" aria-label="Find similar designs" title="Find similar designs">' + SIMILAR_SVG + '</button>' : '') + '</div>';
-  let info = '<div class="info"><h3 class="name" title="' + esc(p.name) + '"><a href="#" data-act="pdp" data-id="' + p.id + '">' + esc(p.name) + '</a></h3><p class="spec">' + esc(specOf(p)) + '</p>';
+  let info = '<div class="info"><h3 class="name" title="' + esc(p.name) + '"><a href="#" data-act="pdp" data-id="' + p.id + '">' + esc(p.name) + '</a></h3>' + specHTML(p);
   if (!store) {
     info += priceHTML(p);
     if (p.stock === 'low' && p.kind === 'fine' && !state.store) info += '<p class="note-line urgency">' + ic('schedule') + 'Only 1 left</p>';

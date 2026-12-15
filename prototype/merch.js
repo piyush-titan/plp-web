@@ -56,16 +56,19 @@ function smartFor(scen) {
 
 /* ---------------- Product ribbons ----------------
    One ribbon per card, first match wins (order = priority). In production: a product attribute / price-book rule. */
-/* Tags: horizontal ribbon flush to the image's top-left, solid then fading right; glyph + uppercase label centred. Colour per type. */
+/* Tags: a solid ribbon flush to the photo's top-left corner with a swallowtail cut on the right (a jewellery tag, not a
+   fading gradient). Label only, uppercase, letterspaced. One colour per meaning, all from the brand family:
+   Best Seller = Mia gold (live Gold Price coin #D19D00) with dark ink · On Offer = magenta · New Arrival = Mia pink ·
+   discounts (% Off, % Off Making) = emerald, the gemstone green · In Store = plum. */
 const RIBBONS = [
-  { id: 'mc', label: 'On offer', icon: 'sell', test: p => isOfferItem(p) },
-  { id: 'bestseller', label: 'Best Seller', icon: 'star', test: p => p.badge === 'Bestseller' },
-  { id: 'new', label: 'New', icon: 'auto_awesome', test: p => p.badge === 'New' },
-  { id: 'offer', label: p => p.offer.type === 'flat' ? p.offer.pct + '% Off' : 'Making ' + p.offer.pct + '% Off', icon: 'sell', test: p => !!p.offer }
+  { id: 'mc', label: 'On Offer', test: p => isOfferItem(p) },
+  { id: 'bestseller', label: 'Best Seller', test: p => p.badge === 'Bestseller' },
+  { id: 'new', label: 'New Arrival', test: p => p.badge === 'New' },
+  { id: 'offer', label: p => p.offer.type === 'flat' ? p.offer.pct + '% Off' : p.offer.pct + '% Off Making', test: p => !!p.offer }
 ];
 function ribbonOf(p) {
-  const r = p.stock === 'store' ? { id: 'store', label: 'In store', icon: 'storefront' } : RIBBONS.find(x => x.test(p)); if (!r) return '';
-  return '<span class="ribbon rb-' + r.id + '"><span class="rb-t">' + esc(typeof r.label === 'function' ? r.label(p) : r.label) + ic(r.icon, 'fill') + '</span></span>';
+  const r = p.stock === 'store' ? { id: 'store', label: 'In Store' } : RIBBONS.find(x => x.test(p)); if (!r) return '';
+  return '<span class="ribbon rb-' + r.id + '"><span class="rb-t">' + esc(typeof r.label === 'function' ? r.label(p) : r.label) + '</span></span>';
 }
 
 /* ---------------- eSpots ----------------
@@ -118,29 +121,30 @@ function trustHTML() {
    · img (art photo; shown beside the copy on text breakers: exchange, expert, gift).
    A season (BREAKER_SEASONS) layers on top for a date range: its look applies to every breaker, its copy to the ones it names.
    In production the active season = the one whose dates include today; the explorer lets you force one. */
-/* Default palette: one warm, quiet family (ivory · sand · champagne · blush), each a step off the page background so the
+/* Every breaker = a heading (what the section is) + a static subheading (the spark), then its content and one action.
+   Default palette: one warm, quiet family (ivory · sand · champagne · blush), each a step off the page background so the
    breaker reads as its own section without shouting. Text stays ink; only the kicker carries the brand pink. */
 const BREAKER_CMS = {
-  budget: { kicker: 'Shop by budget', title: 'What would you like to spend?', bg: '#F7F1EA' },
-  set: { kicker: 'Complete the set', title: '{name}, made to be worn together', desc: 'Matching pieces from the same collection.', cta: 'Add set · {total}', bg: '#F9EFEF' },
-  exchange: { kicker: 'Gold exchange', title: 'Old gold, new design', desc: 'Bring gold from any jeweller to a Mia store. We value it in front of you and put it towards anything here.', cta: 'Book a free valuation', bg: '#F7F0E4', img: () => IMG('p16') },
-  expert: { kicker: 'Mia experts · 10 am to 9 pm', title: 'Can’t decide? Ask someone who knows', desc: 'Sizes, styling, gifting: a jewellery expert will call you back.', cta: 'Request a call', bg: '#F5F0EB' },
-  recent: { kicker: 'Recently viewed', title: 'Still thinking about these?', bg: '#F8F3EE' },
-  gift: { kicker: 'Gifting', title: 'Who’s it for?', desc: 'Find something they’ll love, by who it’s for and what you’d like to spend.', bg: '#FAEEEF' },
-  offer: { kicker: 'Offer on select designs', bg: '#FBEFF1' },
-  resume: { kicker: 'Pick up where you left off', title: 'Still looking for these?', bg: '#F6F1EA' },
-  wishnews: { kicker: 'From your wishlist', title: 'Pieces you saved have news', titleOne: 'A piece you saved has news', bg: '#FAEEF0' },
-  picked: { kicker: 'Picked for you', title: 'More {cat} like the ones you viewed', bg: '#F7F1E9' },
-  insize: { kicker: 'In your ring size', title: 'Rings ready in size {size}', desc: 'The size you picked last time. Change it any time in the size step.', cta: 'See all rings in my size', bg: '#F8F0EC' },
-  newsince: { kicker: 'New since your last visit', cta: 'See all new arrivals', bg: '#F6F0EA' }
+  budget: { title: 'Shop by Budget', sub: 'Sparkle that fits every budget', bg: '#F7F1EA' },
+  set: { title: 'Complete the Set', sub: 'Made to shine together', cta: 'Add set · {total}', bg: '#F9EFEF' },
+  exchange: { title: 'Gold Exchange', sub: 'Turn old gold into new sparkle', cta: 'Book a free valuation', bg: '#F7F0E4', img: () => IMG('p16') },
+  expert: { title: 'Talk to an Expert', sub: 'Your perfect pick is one call away', cta: 'Request a call', bg: '#F5F0EB' },
+  recent: { title: 'Recently Viewed', sub: 'Revisit Your Radiance', bg: '#F8F3EE' },
+  gift: { title: 'Gifting', sub: 'Find a gift they’ll treasure', bg: '#FAEEEF' },
+  offer: { title: 'Offers & Discounts', sub: 'Applicable only on Select Products', cta: 'Explore Applicable Products', bg: '#FBEFF1' },
+  resume: { title: 'Continue Your Search', sub: 'Pick up right where you left off', bg: '#F6F1EA' },
+  wishnews: { title: 'From Your Wishlist', sub: 'Your favourites are waiting', bg: '#FAEEF0' },
+  picked: { title: 'Picked for You', sub: 'Styles you’re sure to love', bg: '#F7F1E9' },
+  insize: { title: 'Rings in Your Size', sub: 'Ready to wear, made to fit', cta: 'See all rings in size {size}', bg: '#F8F0EC' },
+  newsince: { title: 'New Designs in {cat}', sub: 'Fresh sparkle, just in', cta: 'See all new arrivals', bg: '#F6F0EA' }
 };
 const BREAKER_SEASONS = {
   wedding: { name: 'Wedding season', dates: '1 Nov – 15 Feb', look: { bg: '#F6E7DA', accent: '#8C4A2B', img: () => IMG('p9') },
-    copy: { gift: { kicker: 'Wedding gifting', title: 'Gifts for the wedding & beyond', desc: 'For the bride, the bridesmaids and everyone on the guest list.' }, exchange: { title: 'Turn old gold into wedding jewellery' }, expert: { title: 'Planning wedding jewellery? Talk to us' } } },
+    copy: { gift: { title: 'Wedding Gifting', sub: 'Gifts for the wedding & beyond' }, exchange: { sub: 'Turn old gold into wedding jewellery' }, expert: { sub: 'Plan your wedding jewellery with us' } } },
   diwali: { name: 'Diwali & Dhanteras', dates: '15 Oct – 5 Nov', look: { bg: '#FBEEDA', accent: '#94540A', img: () => IMG('p12') },
-    copy: { exchange: { kicker: 'Dhanteras gold exchange', title: 'This Dhanteras, swap old gold for new' }, budget: { title: 'Festive gifts at every budget' }, gift: { kicker: 'Diwali gifting', title: 'Gifts that light up Diwali' } } },
+    copy: { exchange: { title: 'Dhanteras Gold Exchange', sub: 'Swap old gold for new this Dhanteras' }, budget: { sub: 'Festive gifts at every budget' }, gift: { title: 'Diwali Gifting', sub: 'Gifts that light up Diwali' } } },
   valentine: { name: 'Valentine’s', dates: '1 – 14 Feb', look: { bg: '#FBE6EA', accent: '#B02E4C', img: () => IMG('p5') },
-    copy: { gift: { kicker: 'Valentine’s gifting', title: 'Say it with something that lasts' }, set: { title: 'A pair for the two of you' } } }
+    copy: { gift: { title: 'Valentine’s Gifting', sub: 'Say it with something that lasts' }, set: { sub: 'A pair for the two of you' } } }
 };
 const ART_BREAKERS = new Set(['exchange', 'expert', 'gift']);
 function bk(id) {
@@ -152,3 +156,6 @@ function bt(id, key, vars) {
   const v = bk(id)[key]; if (!v) return '';
   return esc(v).replace(/\{(\w+)\}/g, (m, k) => vars && vars[k] != null ? vars[k] : m);
 }
+
+/* Breaker header: heading + subheading (both from the CMS). */
+function mhead(id, vars) { return '<div class="mh"><h3>' + bt(id, 'title', vars) + '</h3><p class="mh-sub">' + bt(id, 'sub', vars) + '</p></div>'; }

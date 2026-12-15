@@ -9,7 +9,7 @@ const OFFER = {
   tiers: [{ n: 1, pct: 50 }, { n: 2, pct: 100 }],
   /* SAMPLE eligibility: gold / platinum fine jewellery sold online, not already on another offer, every other SKU. */
   eligible: p => !!p && p.kind === 'fine' && p.metal !== 'Silver' && p.stock !== 'store' && !p.offer && num(p.id) % 2 === 0,
-  makingPct: 0.14   /* SAMPLE: making charges ≈ 14% of price (production: price breakup) */
+  makingPct: 0.23   /* SAMPLE: making charges ≈ 23% of price, from the live cart's savings (production: price breakup) */
 };
 const isOfferItem = p => OFFER.eligible(p);
 const offerItems = () => Object.keys(state.bag).filter(id => isOfferItem(BYID[id]));
@@ -19,36 +19,41 @@ const offerNext = n => OFFER.tiers.find(t => n < t.n) || null;
 const makingOf = p => Math.round(priceOf(p) * OFFER.makingPct);
 function offerSaving() { const t = offerTier(offerCount()); return t ? offerItems().reduce((s, id) => s + makingOf(BYID[id]) * state.bag[id] * t.pct / 100, 0) : 0; }
 const OFFER_MAX = OFFER.tiers[OFFER.tiers.length - 1];
-/* One line of copy for the current state (used by the breaker, mini-bag, toast and sheet). */
+/* Copy and states are the live /cart “Offers & Discounts” card, word for word (checked 15 Dec 2026):
+   0 items  · Unlock Savings / Add products to your cart to unlock discounts · Next Offer / 50% Off on making charges
+             · Cart Value ₹0 · Unlock Discounts / Add 1 more item to unlock 50% Off
+   1 item   · Active Discount / 50% off on making charges · Next Offer / 100% Off on making charges
+             · Cart Value · You're Saving ₹x / Add 1 more item to unlock 100% Off
+   2+ items · Active Discount / 100% off on making charges · [Maximum Discount Unlocked] · Cart Value · You're Saving ₹x
+   Bar: 0 → 2 items. View Details = tier table (No. of items · Off on making charges). Explore Applicable Products = offer listing. */
+const ofx = k => typeof bt === 'function' ? bt('offer', k) : { title: 'Offers &amp; Discounts', sub: 'Applicable only on Select Products', cta: 'Explore Applicable Products' }[k];   /* bag page has no CMS layer */
+const offerValue = () => offerItems().reduce((s, id) => s + priceOf(BYID[id]) * state.bag[id], 0);
 function offerLine(n) {
   const nx = offerNext(n), t = offerTier(n);
-  if (!t) return 'Add an offer design to get ' + nx.pct + '% off making charges';
-  if (nx) return t.pct + '% off making charges unlocked · add ' + (nx.n - n) + ' more for ' + nx.pct + '% off';
-  return OFFER_MAX.pct + '% off making charges unlocked';
+  if (!t) return 'Add ' + nx.n + ' more item to unlock ' + nx.pct + '% Off';
+  if (nx) return t.pct + '% off on making charges · Add ' + (nx.n - n) + ' more item to unlock ' + nx.pct + '% Off';
+  return t.pct + '% off on making charges · Maximum Discount Unlocked';
 }
-/* Progress: one slot per tier step. Filled slots show the bag's offer pieces. */
-function offerSlots() {
-  const ids = []; offerItems().forEach(id => { for (let k = 0; k < state.bag[id]; k++) ids.push(id); });
-  return OFFER.tiers.map((t, i) => { const p = BYID[ids[i]]; return '<li class="of-slot' + (p ? ' is-on' : '') + '">' + (p ? '<img src="' + p.imgs[0] + '" alt="">' : '<span>' + ic('add', 'sm') + '</span>') + '<b>' + (t.pct === 100 ? 'Free' : t.pct + '% off') + '</b><small>' + t.n + (i === OFFER.tiers.length - 1 ? '+ items' : ' item') + '</small></li>'; }).join('');
-}
-function offerModuleHTML() {
-  const n = offerCount(), t = offerTier(n), nx = offerNext(n), save = offerSaving();
-  const pct = Math.min(100, n / OFFER_MAX.n * 100);
-  const h = !t ? 'Buy 1, get 50% off making charges. Buy 2, pay none.' : nx ? 'You’ve unlocked ' + t.pct + '% off. Add ' + (nx.n - n) + ' more design for ' + nx.pct + '% off making charges' : 'You’ve unlocked 100% off making charges';
-  return '<div class="of"><div class="of-l"><p class="ov">' + ic('sell', 'xs') + bt('offer', 'kicker') + '</p><h3>' + h + '</h3>' +
-    '<p class="d">' + (save ? 'You’re saving <b>' + inr(save) + '</b> on making charges. Applied automatically in your bag.' : 'Applied automatically in your bag. No coupon needed.') + '</p>' +
-    '<div class="acts"><button class="btn btn-primary btn-sm" data-act="offer-shop">' + (t && !nx ? 'Shop more offer designs' : 'Shop offer designs') + '</button><button class="text-link" data-act="offer-info">How it works' + ic('chevron_right', 'sm') + '</button></div></div>' +
-    '<div class="of-r"><div class="of-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + OFFER_MAX.n + '" aria-valuenow="' + Math.min(n, OFFER_MAX.n) + '" aria-label="Offer designs in your bag"><span style="width:' + pct + '%"></span></div><ol class="of-slots">' + offerSlots() + '</ol></div></div>';
+function offerCardHTML() {
+  const n = offerCount(), t = offerTier(n), nx = offerNext(n), save = offerSaving(), cap = OFFER_MAX.n, shown = Math.min(n, cap);
+  const left = t ? '<span class="oc-k">Active Discount</span><b class="oc-on">' + t.pct + '% off on making charges</b>' : '<span class="oc-k">Unlock Savings</span><b>Add products to your cart to unlock discounts</b>';
+  const right = nx ? '<span class="oc-k">Next Offer</span><b>' + nx.pct + '% Off on making charges</b>' : '<span class="oc-max">Maximum Discount Unlocked</span>';
+  return '<div class="oc">' +
+    '<div class="oc-h"><div class="mh"><h3>' + ofx('title') + ' <button class="oc-dt" data-act="offer-info">View Details</button></h3><p class="mh-sub">' + ofx('sub') + '</p></div>' +
+      '<button class="btn btn-primary btn-sm" data-act="offer-shop">' + ofx('cta') + '</button></div>' +
+    '<div class="oc-row"><div>' + left + '</div><div class="oc-r">' + right + '</div></div>' +
+    '<div class="oc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + shown + '" aria-label="Offer items in your bag"><span style="width:' + (shown / cap * 100) + '%"></span></div>' +
+    '<div class="oc-row oc-ends"><span>' + plural(shown, 'item') + '</span><span>' + plural(cap, 'item') + '</span></div>' +
+    '<div class="oc-row oc-foot"><div><span class="oc-cv">Cart Value <small>(for Discount Applicable Products)</small></span><b class="oc-val">' + inr(offerValue()) + '</b></div>' +
+      '<div class="oc-r">' + (save ? '<b class="oc-on">You’re Saving ' + inr(save) + '</b>' : '<b class="oc-on">Unlock Discounts</b>') + (nx ? '<small>Add ' + (nx.n - n) + ' more item to unlock ' + nx.pct + '% Off</small>' : '') + '</div></div>' +
+  '</div>';
 }
 function openOfferInfo() {
-  const n = offerCount(), t = offerTier(n), save = offerSaving();
   sheetCtx = { kind: 'offer' };
-  openOverlay(head('Making charges offer', 'On select designs, applied automatically in your bag.') + '<div class="s-body" data-body>' +
-    '<p class="of-now">' + ic(t ? 'check_circle' : 'info', 'sm fill') + '<span><b>' + esc(offerLine(n)) + '</b>' + (save ? '<small>Saving ' + inr(save) + ' on making charges</small>' : '') + '</span></p>' +
-    '<table class="of-tbl"><thead><tr><th>Offer designs in bag</th><th>Off on making charges</th></tr></thead><tbody>' +
-    OFFER.tiers.map((x, i) => '<tr' + (t && t.n === x.n ? ' class="is-on"' : '') + '><td>' + x.n + (i === OFFER.tiers.length - 1 ? ' or more' : '') + '</td><td>' + x.pct + '%</td></tr>').join('') + '</tbody></table>' +
-    '<ul class="of-tc"><li>Look for the “On offer” tag on a design.</li><li>Making charges only; gold, diamond and stone value are charged as usual.</li><li>Applied in your bag automatically; you can still use a coupon where allowed.</li><li>Valid on online orders while the offer lasts. Offers T&amp;Cs apply.</li></ul></div>' +
-    '<div class="s-foot"><button class="btn btn-primary" data-act="offer-shop">Shop offer designs</button></div>', { label: 'Making charges offer' });
+  openOverlay(head('Offers & Discounts', 'Applicable only on Select Products') + '<div class="s-body" data-body>' +
+    '<table class="of-tbl"><thead><tr><th>No. of items</th><th>Off on making charges</th></tr></thead><tbody>' +
+    OFFER.tiers.map((x, i) => '<tr' + (offerTier(offerCount()) && offerTier(offerCount()).n === x.n ? ' class="is-on"' : '') + '><td>' + plural(x.n, 'item') + (i === OFFER.tiers.length - 1 ? '+' : '') + '</td><td>' + x.pct + '%</td></tr>').join('') + '</tbody></table></div>' +
+    '<div class="s-foot"><button class="btn btn-primary" data-act="offer-shop">Explore Applicable Products</button></div>', { label: 'Offers & Discounts' });
 }
 /* Short status after an offer design is added (mini-bag line / toast sub). */
 function offerAfterAddLine(p) { return isOfferItem(p) ? offerLine(offerCount()) : ''; }

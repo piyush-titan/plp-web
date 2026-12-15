@@ -27,7 +27,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | 13 | Omni · shop by store | Entry points: the “Shop by store” control beside the title, and Stores in the header | 15 |
 | 14 | Omni · product in store | Every tile has a store line: “Find in a store” (online + stores) or “Only in Mia stores” (pink) | 15 |
 | 15 | Section breakers | Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows | 12 |
-| 16 | Offer · making charges | Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off | 9 |
+| 16 | Offer · making charges | S09 = the live /cart “Offers & Discounts” card, same structure, copy and states (checked on the live cart, 15 Dec 2026): on select designs, 1 item → 50% off making charges, 2 items+ → 100%. Only eligible designs count; quantity counts | 9 |
 | 17 | Personalisation | Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit | 12 |
 | 18 | eSpots & trust strip | Top eSpot: one short strip banner above the breadcrumb (desktop 2752×400 ≈ 6.9:1, mobile 1074×450 ≈ 2.4:1) | 7 |
 | 19 | Grid layout engine | One engine (layout.js · planGrid) places every section breaker for the live column count: mobile 2 (1 in list view), tablet 3, desktop 3 with filters open / 4 hidden | 8 |
@@ -200,8 +200,8 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 - Card = image (up to 4 photos, see “Product photos”) · ribbon (top-left, flush) · image-search icon (bottom-right of image, opens Visual search) · name (2 lines max) · spec line · price · one note line · store line · Add to bag + wishlist side by side. Spacing (4 px scale): name→spec 4 · spec→price 10 · price→notes 6 · note→note 4 · ≥14 to store line · store line→CTA 10. Store line + CTAs pin to the tile bottom so CTA rows align.
 - Icons = the live site’s own: wishlist heart (heartsmall-red.svg) and shop-similar (frame + magnifier). Wishlist is a round outline button next to Add to bag, filled pink when saved.
-- Tags: horizontal ribbon flush to the image’s top-left (16 px corner shared with the image, 12 px bottom-right), translucent (78% → 62% colour + 6 px backdrop blur) behind the label, then fading to clear over 34 px. Glyph + white Albert Sans 700 uppercase 10 px, vertically centred, 12 px left inset (28 px tall; 24 px / 9 px / 10 px inset on mobile). Colour per type: Best Seller Mia pink, New violet, Offer green, Try On teal, In store blue. Max one; order Best Seller › New › Offer › Try On.
-- Spec line uses existing attributes only: Karatage + Metal Colour + Metal · Jewellery Type. No star ratings (Mia has no review data).
+- Tags: one solid swallowtail ribbon flush to the photo’s top-left (24 px tall, 22 px mobile), label only, Albert Sans 600 uppercase 10.5 px, 8% tracking. No gradient, blur, glyph or shadow. Colours: Best Seller = Mia gold #D19D00 (the live Gold Price coin) with dark ink #2A1E00 · On Offer = magenta #B0176F · New Arrival = Mia pink #D14A61 · % Off / % Off Making = emerald #0F6B57 · In Store = plum #6E3566. Max one per card; order In Store › On Offer › Best Seller › New Arrival › discount. The discount text under the price uses the same emerald.
+- Spec line, highlighted but quiet: karatage as a small chip (gold tint #FFF4D6 / ink #6E5100; silver tint for 925/999), a 9 px metal-colour swatch + colour and metal (“Yellow gold”), then the stone in Mia pink ink with a small diamond glyph. Existing attributes only; no star ratings.
 - Price = final price. Any offer shows the struck-out pre-offer price. Flat offers add a green “% off”; making-charge offers add the green “% off making charges” note instead.
 - Scarcity = only the real “Only 1 left” (stock = 1). No viewer counts, no timers.
 - Store-only pieces: no price, CTA “I’m interested” (lead).
@@ -215,7 +215,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 |---|---|---|---|---|
 | C01 | Default cards | Spec line, price, note, store line, CTA. | Spec = karatage + metal colour + metal · stone, from the search index. | Any |
 | C02 | Hover | Hover a card: photo arrows appear, photos auto-advance, Similar button stays. | Only on (hover: hover) devices; touch uses swipe + always-visible small arrows. | Desktop |
-| C03 | Ribbons | Horizontal fading ribbon on the image, colour per type. | RIBBONS in merch.js: ordered rules, first match wins, one per card. In SFCC: product attribute or price-book promo. | Any |
+| C03 | Ribbons | Solid swallowtail ribbon on the photo, one colour per meaning (gold, magenta, Mia pink, emerald, plum). | RIBBONS in merch.js: ordered rules, first match wins, one per card. In SFCC: product attribute or price-book promo. | Any |
 | C04 | Only 1 left | Real low stock only. | Show only when online ATS = 1. Never in store mode. | Any |
 | C05 | Flat offer | Strike-through price and % off. | — | Any |
 | C06 | Making-charge offer | Struck-out pre-offer price + green “% off making charges” note. | — | Any |
@@ -294,7 +294,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 - Sized pieces (rings, bangles, bracelets, mangalsutra, chains): Add to bag opens Select size. Every size Mia sells shows in one view; in-stock sizes are white, the rest grey with “Request” (tap → request form with that size). Size and weight are tied: each in-stock size is a variant with its own gross weight and price, so choosing a weight chooses its size and the price follows. Size guide (live content) opens inside the same sheet.
 - Coins: stepper, max 10 per order (confirm with business). Gift cards: amount + quantity.
 - Add to bag keeps the shopper on the PLP (no redirect, no new tab): the CTA turns to In bag and the post-add feedback below confirms it. View bag / Checkout are explicit taps.
-- After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with Checkout.
+- After adding, variant A (recommended): desktop mini-bag under the bag icon for 6 s (pauses on hover); tablet and mobile get a toast with “Go to Cart” (opens the bag).
 - Variant B (agency’s sticky bar) stays until dismissed. Ship A and B as an A/B test and drop B if it doesn’t lift PLP → checkout.
 - If adding fails, the CTA stays as it was and a warning toast offers Retry.
 - Track: add_to_cart {sku, size, qty, list, position} · atc_feedback_click {variant, action}.
@@ -441,7 +441,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 - Full-width modules inside the grid on a row rhythm: grid row 2, then after every 4 product rows. Placed by the layout engine (see “Grid layout engine” and breakers.html).
 - Product rails in breakers show 5½ cards on desktop, 4½ on tablet and 2½ on mobile (card width = (rail − gaps) ÷ 5.5), so pieces read at a useful size and the half card signals scroll. Names never set the width: 1 line, then “…”.
-- Every breaker sits on its own surface colour so it reads as a distinct section. Copy (kicker, title, description, CTA), background colour, accent and art are CMS fields per breaker (BREAKER_CMS in merch.js); text breakers (Gold exchange, Expert, Gifting) take an art photo beside the copy (on top on mobile).
+- Every breaker = a heading that names the section + a static subheading that sparks the action (e.g. Recently Viewed / Revisit Your Radiance), then its content and one action. No dynamic sentences. Each sits on its own warm surface colour. Heading, subheading, CTA, background, accent (subheading colour) and art are CMS fields per breaker (BREAKER_CMS in merch.js); Gold exchange, Expert and Gifting can take an art photo beside the copy.
 - Seasons (BREAKER_SEASONS): a date range that re-skins every breaker (surface, accent, art) and can rewrite copy for named breakers, e.g. Wedding season, Diwali & Dhanteras, Valentine’s. Production: active season = dates include today. Explorer: cases S21–S24.
 - Generic breakers: S02 Budget · S03 Complete the set · S05 Gold exchange · S06 Expert · S07 Recently viewed · S08 Gifting · S09 Offer. (S01 Store, S04 Plans and S10 Promise removed.) Personalised S11–S15: see Personalisation.
 - Order = priority (see Personalisation). Each shows only when eligible. Budget, Recently viewed, Gifting and the browsing-based breakers hide once any filter is applied.
@@ -460,7 +460,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | S08 | Gifting shortcuts | Goal: Conversion. Forced into the first slot (row 2). | Eligibility: not Coins or Gift Cards. Hidden when filtered. | Any |
 | S09 | Making charges offer | Goal: AOV · conversion. Forced into the first slot (row 2). | Eligibility: the listing has offer designs. Jumps to the first slot once an offer design is in the bag. | Any |
 | S20 | Filtered: fewer modules | With a filter on, Budget, Recently viewed, Gifting and the browsing-based breakers step aside. | — | Any |
-| S21 | Default look (CMS) | Each breaker on its own surface colour; Gold exchange with its art photo beside the copy. | BREAKER_CMS[id] = {kicker, title, desc, cta, bg, accent, img}. bg → --mod-bg, accent → --mod-accent. | Any |
+| S21 | Default look (CMS) | Each breaker on its own surface colour; Gold exchange with its art photo beside the copy. | BREAKER_CMS[id] = {title, sub, cta, bg, accent, img}. bg → --mod-bg, accent → --mod-accent (subheading). | Any |
 | S22 | Season · Wedding | Warm sand surface, copper accent and wedding art on every breaker; Gifting copy rewritten for the wedding guest list. | BREAKER_SEASONS.wedding (1 Nov – 15 Feb). state.season = 'wedding'. | Any |
 | S23 | Season · Diwali & Dhanteras | Marigold surface; Gold exchange becomes the Dhanteras exchange. | BREAKER_SEASONS.diwali (15 Oct – 5 Nov). | Any |
 | S24 | Season · Valentine’s | Rose surface on a product-rail breaker: the rail and copy stay, only the look changes. | BREAKER_SEASONS.valentine (1 – 14 Feb). Season look applies to every breaker; copy only where named. | Any |
@@ -469,26 +469,26 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 
 **Rules**
 
-- Mirrors the live cart offer: on select designs, 1 in the bag → 50% off making charges, 2 or more → 100% off. Only eligible designs count; quantity counts.
-- Tiles: “On offer” ribbon (top priority) + “Buy 2, get 100% off making” line that opens How it works. No price change on the tile (applied in the bag).
-- S09 breaker: state headline, saving in green, a progress bar and one slot per tier that fills with the bag’s offer pieces. Actions: Shop offer designs (filters to On offer) and How it works (tier table + terms).
+- S09 = the live /cart “Offers & Discounts” card, same structure, copy and states (checked on the live cart, 15 Dec 2026): on select designs, 1 item → 50% off making charges, 2 items+ → 100%. Only eligible designs count; quantity counts.
+- Tiles: only the magenta “On Offer” ribbon marks eligible designs. No offer line on the tile (tile discounts are only flat % off and % off making charges).
+- Card: Offers & Discounts · View Details (tier table) · Applicable only on Select Products · Explore Applicable Products (On offer listing). Row: Unlock Savings / Add products to your cart to unlock discounts → Active Discount / 50% off on making charges → Active Discount / 100% off on making charges; right side Next Offer / …% Off on making charges, or “Maximum Discount Unlocked”. Bar 0 → 2 items. Footer: Cart Value (for Discount Applicable Products) · Unlock Discounts or You’re Saving ₹x · Add 1 more item to unlock …% Off. The bag page shows the same card.
 - Once an offer design is in the bag, S09 jumps to the first breaker slot. After Add to bag: progress line in the mini-bag (desktop) or toast (mobile).
-- Empty bag copy says “Add an offer design…” (the live cart says “Add 1 more item” at 0, a copy bug to fix there too).
-- Production: eligibility, tiers and making charges from the promotion engine / price breakup. Making charges in the prototype are a sample 14% of price.
+- Copy is word for word the live cart, including “Add 1 more item to unlock 50% Off” with nothing in the bag.
+- Production: eligibility, tiers and making charges from the promotion engine / price breakup. Making charges in the prototype are a sample 23% of price (matches the live cart’s savings).
 - Track: offer_view · offer_progress {items, tier} · offer_shop_click · offer_info_open.
 
 **Scenarios**
 
 | ID | Scenario | What happens | Developer notes | Device |
 |---|---|---|---|---|
-| T01 | Tiles: On offer | Eligible designs carry an “On offer” ribbon and a “Buy 2, get 100% off making” line (opens How it works). | OFFER.eligible (promotion engine). Ribbon priority: On offer first. | Any |
-| T02 | Breaker · nothing yet | “Buy 1, get 50% off making charges. Buy 2, pay none.” Empty slots, Shop offer designs. | offerCount() = 0. Copy fixes the live cart’s “Add 1 more item” wording for an empty bag. | Any |
-| T03 | Breaker · 1 in bag (50%) | First slot filled with the piece; saving shown; nudge to add one more. | Breaker moves to the first slot once an offer design is in the bag (prio 1). | Any |
-| T04 | Breaker · 2 in bag (100%) | Both slots filled; “100% off making charges unlocked” and the saving. | 2+ items, quantity counts. | Any |
+| T01 | Tiles: On offer | Eligible designs carry the magenta “On Offer” ribbon only; no offer line on the tile. | OFFER.eligible (promotion engine). Ribbon priority: On offer first. | Any |
+| T02 | Breaker · nothing yet | Unlock Savings · Next Offer 50% Off on making charges · bar at 0 · Cart Value ₹0 · Unlock Discounts / Add 1 more item to unlock 50% Off (live copy). | offerCount() = 0. | Any |
+| T03 | Breaker · 1 in bag (50%) | Active Discount 50% off on making charges · Next Offer 100% · bar half · You’re Saving ₹x · Add 1 more item to unlock 100% Off. | Breaker moves to the first slot once an offer design is in the bag (prio 1). | Any |
+| T04 | Breaker · 2 in bag (100%) | Active Discount 100% off on making charges · “Maximum Discount Unlocked” · full bar · You’re Saving ₹x. | 2+ items, quantity counts. | Any |
 | T05 | Added: mini-bag progress | Adding an offer design shows the offer progress inside the mini-bag. | Desktop mini-bag line; mobile toast sub-line. | Desktop |
-| T06 | Added: mobile toast | Toast sub-line: “50% off making charges unlocked · add 1 more for 100% off”. | — | Mobile |
-| T07 | How it works | Sheet with status, tier table (1 → 50%, 2+ → 100%) and terms. | Terms are sample; legal to confirm. | Any |
-| T08 | Shop offer designs | Filters the listing to offer designs; “On offer” chip in the applied row, URL ?onoffer=1. | Same refinement as the live “Best Sellers: On offer” value. | Any |
+| T06 | Added: mobile toast | Toast sub-line: “50% off on making charges · Add 1 more item to unlock 100% Off”, action Go to Cart. | — | Mobile |
+| T07 | View Details | Tier table as on the live cart: No. of items · Off on making charges (1 item 50%, 2 items+ 100%), Explore Applicable Products. | openOfferInfo() | Any |
+| T08 | Explore Applicable Products | Filters the listing to offer designs; “On offer” chip in the applied row, URL ?onoffer=1. | Same refinement as the live “Best Sellers: On offer” value. | Any |
 | T09 | Not eligible added | Silver piece added: no offer line, breaker unchanged. | Only eligible items count (live: “Cart Value for Discount Applicable Products”). | Desktop |
 
 ## 17. Personalisation
@@ -496,7 +496,8 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 **Rules**
 
 - Five breakers use signals the site already has: recently viewed, wishlist, last visit’s filters on this listing, last ring size picked, date of last visit. No new data collection.
-- S11 Pick up where you left off · S12 Wishlist nudges (now on offer / price dropped / only 1 left) · S13 Picked for you (top viewed category, karat, typical price) · S14 In your ring size · S15 New since your last visit.
+- Build rule (simple and reliable): each personalised breaker = ONE signal + ONE ordinary listing query, no scoring or ML. S11 last filters → same refinements · S12 wishlist → offer / price / stock flags · S13 most-viewed category → that category, unseen designs · S14 last ring size → Rings in that size · S15 last-visit date → New Arrivals (in the most-viewed category if 2+). If the signal is missing, the breaker simply doesn’t show.
+- S11 Pick up where you left off · S12 Wishlist nudges (now on offer / price dropped / only 1 left) · S13 Picked for you (most-viewed category, in listing order) · S14 In your ring size · S15 New since your last visit.
 - Order by priority: offer in bag 1 · S11 5 · S12 10 · S13 15 · S14 20 · S15 25 · Recently viewed 30 · offer 35 · budget 40 · set 45 · exchange 50 · gifting 55 · expert 70. Each shows only when eligible; the next one takes the slot.
 - Copy speaks to the shopper (“you viewed”, “you saved”), never exposes internals. Each has a way out (Not now) or is passive; never more than one personalised breaker in a row.
 - Privacy: everything stays on Mia (profile / local storage); a new shopper sees only generic breakers.
@@ -516,7 +517,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 | Z03 | Resume applied | One tap re-applies last visit’s filters; the breaker disappears (filters on). | Write the same refinements and URL as the rail. | Any |
 | Z04 | Resume dismissed | “Not now” hides it for this visit; the next breaker moves up. | Session flag; never show twice in a visit. | Any |
 | Z05 | Wishlist nudge · logged out | Not shown: wishlist needs login. | — | Any |
-| Z06 | Ring size · all rings | “See all rings in my size” opens Rings filtered to that size. | rsize refinement; a ring matches if that size is in stock. | Any |
+| Z06 | Ring size · all rings | “See all rings in size …” opens Rings filtered to that size. | rsize refinement; a ring matches if that size is in stock. | Any |
 | Z07 | Mobile | Same breakers at 2 columns; fixed-width cards, names truncate. | — | Mobile |
 
 ## 18. eSpots & trust strip

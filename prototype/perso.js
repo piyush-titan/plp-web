@@ -23,14 +23,12 @@ const views = () => (state.recent || []).map(id => BYID[id]).filter(Boolean);
 function affinity() {
   const v = views(); if (v.length < 3) return null;
   const top = k => { const c = {}; v.forEach(p => { if (p[k]) c[p[k]] = (c[p[k]] || 0) + 1; }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0]; };
-  const prices = v.map(priceOf).sort((x, y) => x - y);
-  return { cat: top('cat'), karat: top('karat'), price: prices[Math.floor(prices.length / 2)] };
+  return { cat: top('cat') };   /* one signal only: the most-viewed category */
 }
 const notSeen = p => state.recent.indexOf(p.id) < 0 && !state.bag[p.id];
 function pickedForYou() {
   const a = affinity(); if (!a) return [];
-  return base().filter(p => p.kind === 'fine' && p.stock !== 'store' && p.cat === a.cat && notSeen(p))
-    .sort((x, y) => (y.karat === a.karat) - (x.karat === a.karat) || Math.abs(priceOf(x) - a.price) - Math.abs(priceOf(y) - a.price)).slice(0, 8);
+  return base().filter(p => p.kind === 'fine' && p.stock !== 'store' && p.cat === a.cat && notSeen(p)).slice(0, 8);   /* listing order */
 }
 function wishNews() {
   if (!state.loggedIn) return [];
@@ -67,27 +65,23 @@ function persoHTML(id) {
   switch (id) {
     case 'resume': {
       const lf = lastFilters(), n = results(lfToF(lf)).length;
-      return modShell(id, '<div class="pz-resume"><div><p class="ov">' + ic('history', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title') + '</h3>' +
-        '<div class="pz-pills">' + lfLabels(lf).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></div>' +
+      return modShell(id, '<div class="pz-resume"><div>' + mhead(id) + '<div class="pz-pills">' + lfLabels(lf).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></div>' +
         '<div class="acts"><button class="btn btn-primary btn-sm" data-act="resume-apply">Show ' + plural(n, 'design') + '</button><button class="text-link" data-act="resume-hide">Not now</button></div></div>');
     }
     case 'wishnews': {
       const w = wishNews();
-      return modShell(id, '<p class="ov">' + ic('favorite', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, w.length > 1 ? 'title' : 'titleOne') + '</h3>' +
-        '<ul class="pz-wish">' + w.map(x => '<li><button class="pz-w-img" data-act="pdp" data-id="' + x.p.id + '"><img src="' + x.p.imgs[0] + '" alt=""></button><div class="pz-w-i"><span class="pz-flag ' + x.kind + '">' + esc(x.label) + '</span><b>' + esc(x.p.name) + '</b><span class="pz-w-p">' + inr(x.p.price) + (x.kind === 'drop' ? '<s>' + inr(state.perso.priceWas[x.p.id]) + '</s>' : '') + '</span></div>' + ctaHTML(x.p) + '</li>').join('') + '</ul>');
+      return modShell(id, mhead(id) + '<ul class="pz-wish">' + w.map(x => '<li><button class="pz-w-img" data-act="pdp" data-id="' + x.p.id + '"><img src="' + x.p.imgs[0] + '" alt=""></button><div class="pz-w-i"><span class="pz-flag ' + x.kind + '">' + esc(x.label) + '</span><b>' + esc(x.p.name) + '</b><span class="pz-w-p">' + inr(x.p.price) + (x.kind === 'drop' ? '<s>' + inr(state.perso.priceWas[x.p.id]) + '</s>' : '') + '</span></div>' + ctaHTML(x.p) + '</li>').join('') + '</ul>');
     }
-    case 'picked': {
-      const a = affinity(), list = pickedForYou();
-      return modShell(id, '<p class="ov">' + ic('auto_awesome', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title', { cat: esc(catPlural(a.cat)) }) + '</h3><p class="d">Based on what you’ve been looking at' + (a.karat ? ': ' + esc(karatChip(a.karat)) : '') + ', around ' + inr(Math.round(a.price / 1000) * 1000) + '.</p><div class="rail-mini">' + list.map(p => miniCard(p)).join('') + '</div>');
-    }
+    case 'picked':
+      return modShell(id, mhead(id) + '<div class="rail-mini">' + pickedForYou().map(p => miniCard(p)).join('') + '</div>');
     case 'insize': {
-      const z = state.perso.ringSize, list = inSize();
-      return modShell(id, '<p class="ov">' + ic('straighten', 'xs') + bt(id, 'kicker') + '</p><h3>' + bt(id, 'title', { size: esc(z.replace(' MM', ' mm')) }) + '</h3><p class="d">' + bt(id, 'desc') + '</p><div class="rail-mini">' + list.map(p => miniCard(p)).join('') + '</div>' +
-        '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="insize-all">' + bt(id, 'cta') + '</button></div>');
+      const z = state.perso.ringSize;
+      return modShell(id, mhead(id) + '<div class="rail-mini">' + inSize().map(p => miniCard(p)).join('') + '</div>' +
+        '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="insize-all">' + bt(id, 'cta', { size: esc(z.replace(' MM', ' mm')) }) + '</button></div>');
     }
     case 'newsince': {
-      const list = newSince(), a = affinity(), d = state.perso.lastVisit;
-      return modShell(id, '<p class="ov">' + ic('fiber_new', 'xs') + bt(id, 'kicker') + '</p><h3>' + plural(list.length, 'new design') + (a ? ' in ' + esc(catPlural(a.cat)) : '') + '</h3><p class="d">Added in the ' + d + ' days since you were here.</p><div class="rail-mini">' + list.map(p => miniCard(p, 'New')).join('') + '</div>' +
+      const a = affinity(), cat = a ? catPlural(a.cat) : 'designs';
+      return modShell(id, mhead(id, { cat: esc(cat.charAt(0).toUpperCase() + cat.slice(1)) }) + '<div class="rail-mini">' + newSince().map(p => miniCard(p, 'New')).join('') + '</div>' +
         '<div class="acts"><button class="btn btn-secondary btn-sm" data-act="newsince-all">' + bt(id, 'cta') + '</button></div>');
     }
   }
