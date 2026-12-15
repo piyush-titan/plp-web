@@ -59,12 +59,7 @@ One tag per tile; the first tag in priority order that is ON and applies wins.
 
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
-| Filter groups and values | Which refinements a PLP offers, labels, value order, buckets. | Merchant Tools › Search › Search Preferences / category Refinement Definitions | Same as live site |
-| Group order | Order of groups in the rail and sheet. | Refinement definitions (position) | By usage: Karatage · Jewellery Type · Style · Category · Metal · Shop For · Price · Availability … |
-| Groups open by default | How many groups start expanded on desktop. | Site preference | 3 |
-| Values shown before “Show all” | Per group. | Site preference | 6 |
-| Price bands | Bands offered under Price and on budget chips. | Price refinement buckets | Under ₹10K · ₹10K–25K · ₹25K–50K · ₹50K–1L · Above ₹1L |
-| Availability options | Labels and order. | Refinement definition | Available only in store · Exclude Out Of Stock |
+| Filters on each PLP | No new configuration. Each PLP shows the filters its products have, following the existing rule used today when a PLP is created (same groups, values and labels as the live site). The new PLP only changes how they look and their order. | Existing setup (catalogue category + search refinements), unchanged | Same as live site |
 
 ## 7. Smart filters (chip row above the grid)
 
@@ -117,9 +112,7 @@ Each breaker can be configured on its own; the layout engine handles placement o
 
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
-| Flat % off / % off making charges | Promotions and their % (tile shows the struck price and the discount line). | Merchant Tools › Online Marketing › Promotions | Sample values |
-| Making charges cart offer | Eligible products, tiers (1 item 50%, 2+ 100%), dates. | Promotions + qualifying product list | Live offer |
-| “On offer” filter value | Lets shoppers filter to offer designs. | Refinement definition | On |
+| Offers on product tiles | No new configuration. When a product is put on offer in SFBM (flat discount, making-charge discount or the cart offer), the tile shows it automatically: struck-through price, the discount line, the tag and the “On offer” filter, following the existing rules of the current website. | Existing promotions setup, unchanged | Same as live site |
 
 ## 12. Shop by store (Omni)
 
