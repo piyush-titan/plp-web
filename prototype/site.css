@@ -1398,3 +1398,6 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 
 /* No shine on load; the sweep plays only on hover (pointer devices) */
 .ribbon::after { animation: none; }
+
+/* No shine at all */
+.ribbon::after, .tile:hover .ribbon::after { content: none; animation: none; }
