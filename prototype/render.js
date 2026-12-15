@@ -30,7 +30,7 @@ function renderHead() {
   $('#view-slot').innerHTML = viewBtn;
   /* Shop by store: one compact control, three states (entry · loading · in store) */
   const ctx = $('#store-ctx');
-  if (state.scen === 'giftcards' && !st) { ctx.innerHTML = ''; return; }
+  if ((state.scen === 'giftcards' && !st) || state.showStoreShop === false) { ctx.innerHTML = ''; ctx.className = 'store-ctx'; return; }   /* CMS switch: Shop by store off */
   ctx.className = 'store-ctx' + (st ? ' is-store' : '');
   let title, sub, trail = '';
   if (st && state.storeLoading) { title = esc(st.name); sub = 'Loading store stock…'; trail = '<span class="spinner" style="margin-left:8px"></span>'; }

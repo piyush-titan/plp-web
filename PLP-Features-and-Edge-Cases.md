@@ -384,6 +384,7 @@ Section breaker layout, sizes and a placement simulator: `breakers.html`. Bag pa
 **Rules**
 
 - Entry points: the “Shop by store” control beside the title, and Stores in the header.
+- Master switch: Shop by store can be turned off per listing in the CMS; the control beside the title disappears and any store view returns to online. Explorer: Context toggle “Shop by store on”.
 - Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.
 - Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.
 - Filters still work inside a store; counts become the store’s counts.

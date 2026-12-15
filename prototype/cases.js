@@ -116,6 +116,7 @@ const TABS = [
     'Track: wishlist_add / wishlist_remove {sku, list, logged_in}.'] },
   { id: 'store', label: 'Omni · shop by store', rules: [
     'Entry points: the “Shop by store” control beside the title, and Stores in the header.',
+    'Master switch: Shop by store can be turned off per listing in the CMS; the control beside the title disappears and any store view returns to online. Explorer: Context toggle “Shop by store on”.',
     'Store search: Recent + Near you, then search by store name, pincode, city or state. Only stores can be picked.',
     'Picking a store reloads the PLP with that store’s stock (GET /plp?storeId=): skeleton, then “Rings at Koramangala” and tile lines “In stock” or “Last piece at this store”.',
     'Filters still work inside a store; counts become the store’s counts.',
@@ -444,12 +445,13 @@ const CASES = [
 ]);
 
 /* ---------------- Explorer bridge ---------------- */
-const TOGGLES = [['showEspots', 'eSpots on'], ['showBreakers', 'Section breakers on'], ['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)']];
-function toggles() { return { showEspots: state.showEspots !== false, showBreakers: state.showBreakers !== false, loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', smartChips: state.smartChips !== false, returningOn: !!state.returningOn }; }
+const TOGGLES = [['showEspots', 'eSpots on'], ['showBreakers', 'Section breakers on'], ['showStoreShop', 'Shop by store on'], ['loggedIn', 'Logged in'], ['loc', 'Location known (560034)'], ['slow', 'Slow network'], ['storeApiFail', 'Store stock API fails'], ['atcFail', 'Add to bag fails'], ['failMore', 'Load more fails'], ['espotLabels', 'Show eSpot labels'], ['variantB', 'Post-add: sticky bar (variant B)'], ['smartChips', 'Smart filters (quick chips)'], ['returningOn', 'Returning shopper (personalisation)']];
+function toggles() { return { showEspots: state.showEspots !== false, showBreakers: state.showBreakers !== false, showStoreShop: state.showStoreShop !== false, loggedIn: state.loggedIn, loc: !!state.loc, slow: state.slow, storeApiFail: state.storeApiFail, atcFail: state.atcFail, failMore: !!state.failMore, espotLabels: !!state.espotLabels, variantB: state.variant === 'b', smartChips: state.smartChips !== false, returningOn: !!state.returningOn }; }
 function setToggle(k, v) {
-  if (k === 'returningOn') { const s = state.scen; fresh(['variant', 'smartChips', 'loggedIn', 'loc', 'showEspots', 'showBreakers']); state.returningOn = v; state.recent = v ? RECENT_SAMPLE() : []; state.wish.clear(); persoSeed(v); state.scen = s; render(); return; }
+  if (k === 'returningOn') { const s = state.scen; fresh(['variant', 'smartChips', 'loggedIn', 'loc', 'showEspots', 'showBreakers', 'showStoreShop']); state.returningOn = v; state.recent = v ? RECENT_SAMPLE() : []; state.wish.clear(); persoSeed(v); state.scen = s; render(); return; }
   if (k === 'loc') state.loc = v ? LOC_DEFAULT : null;
   else if (k === 'variantB') { state.variant = v ? 'b' : 'a'; if (!v) hideAtcBar(); else if (state.lastAdded) { state.atcBarOff = false; showAtcBar(); } }
+  else if (k === 'showStoreShop') { state.showStoreShop = v; if (!v) { state.store = null; state.storeLoading = false; } }
   else state[k] = v;
   syncCtaStyle();
   render();
@@ -465,7 +467,7 @@ const TAG_DEFAULTS = TAGS.map(x => [x.on, x.label]);
 function cleanSlate() { Object.keys(BREAKER_OVERRIDE).forEach(k => delete BREAKER_OVERRIDE[k]); TAGS.forEach((x, i) => { x.on = TAG_DEFAULTS[i][0]; x.label = TAG_DEFAULTS[i][1]; }); closeOverlay(); hideMinibag(); hideAtcBar(); hideToast(); clearTimeout(reloadT); }
 function runCase(id) {
   const c = CASES.find(x => x.id === id); if (!c) return;
-  cleanSlate(); Object.keys(SMART_PIN).forEach(k => delete SMART_PIN[k]); fresh(['variant', 'smartChips', 'returningOn', 'showEspots', 'showBreakers']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
+  cleanSlate(); Object.keys(SMART_PIN).forEach(k => delete SMART_PIN[k]); fresh(['variant', 'smartChips', 'returningOn', 'showEspots', 'showBreakers', 'showStoreShop']); syncCtaStyle(); c.run(); post({ type: 'state', toggles: toggles() });
 }
 function hardReset() { cleanSlate(); Object.keys(SMART_PIN).forEach(k => delete SMART_PIN[k]); try { sessionStorage.clear(); } catch (e) { } fresh(); syncCtaStyle(); scrollTo(0, 0); render(); post({ type: 'state', toggles: toggles() }); }
 addEventListener('message', e => {
