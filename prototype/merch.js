@@ -77,24 +77,24 @@ const TAGS = [
 const CUSTOM_TAGS = { p3: 'Lightweight', p7: 'Only 3 made', p11: 'Handcrafted in 14KT gold with natural diamonds', p22: 'Gift-ready' };
 Object.keys(CUSTOM_TAGS).forEach(id => { if (BYID[id] && BYID[id].stock !== 'store') BYID[id].tag = CUSTOM_TAGS[id]; });
 const tagOf = p => TAGS.find(t => t.test(p) && t.on) || null;   /* an OFF tag is skipped and the next one can show */
-/* Long text never hides behind “…”: a custom tag past TAG_MAX_CHARS (CMS), or any tag that doesn't fit the photo's width, the tag
-   keeps a fixed window and the text scrolls through it, looping. Reduced motion: static, ends in “…”. */
+/* Long text: a custom tag past TAG_MAX_CHARS gets a fixed window; any tag (or inline discount) whose text overflows
+   scrolls back and forth (ping-pong) so every word is readable. Reduced motion: static with “…”. */
 const TAG_MAX_CHARS = 22;
-const tagRun = txt => '<span class="rb-t rb-run" style="--run:' + Math.max(6, Math.round(txt.length * 0.32)) + 's"><span class="rb-track"><span>' + esc(txt) + '</span><span aria-hidden="true">' + esc(txt) + '</span></span></span>';
 function ribbonOf(p) {
   const t = tagOf(p); if (!t) return '';
   const txt = (typeof t.label === 'function' ? t.label(p) : t.label).replace('{pct}', p.offer ? p.offer.pct : '');
-  const run = t.id === 'custom' && txt.length > TAG_MAX_CHARS;   /* free text: character limit; system tags: only if it doesn't fit */
-  return '<span class="ribbon rb-' + t.id + (run ? ' is-run is-cap' : '') + '" title="' + esc(txt) + '" aria-label="' + esc(txt) + '">' + (run ? tagRun(txt) : '<span class="rb-t">' + esc(txt) + '</span>') + '</span>';
+  const cap = t.id === 'custom' && txt.length > TAG_MAX_CHARS;
+  return '<span class="ribbon rb-' + t.id + (cap ? ' is-cap' : '') + '" title="' + esc(txt) + '" aria-label="' + esc(txt) + '"><span class="rb-t"><span class="pp">' + esc(txt) + '</span></span></span>';
 }
-/* Short text that still doesn't fit (narrow mobile tiles) switches to scrolling after layout. */
-function runTags(root) {
-  (root || document).querySelectorAll('.ribbon:not(.is-run) > .rb-t').forEach(el => {
-    if (el.scrollWidth > el.clientWidth + 1) { const r = el.parentNode; r.classList.add('is-run'); el.outerHTML = tagRun(el.textContent); }
+function pingPong(root) {
+  (root || document).querySelectorAll('.pp').forEach(el => {
+    const box = el.parentNode, d = Math.ceil(el.scrollWidth - box.clientWidth);
+    box.classList.toggle('is-pp', d > 1);
+    if (d > 1) { el.style.setProperty('--d', -d + 'px'); el.style.setProperty('--t', Math.max(3, d / 18).toFixed(1) + 's'); }
   });
 }
 (function () {
-  let q = 0; const go = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => runTags()); };
+  let q = 0; const go = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => pingPong()); };
   const start = () => { new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); addEventListener('resize', go); go(); };
   document.body ? start() : addEventListener('DOMContentLoaded', start);
 })();

@@ -1477,3 +1477,17 @@ body:not(.cta-light) .wish, body:not(.cta-light) .wish.on { background: var(--p-
 .store-ctx .sc-main:hover:not(:disabled), .store-ctx .sc-x:hover { background: var(--p-50); }
 /* Mobile page heading: 18px */
 @media (max-width: 767px) { .ph h1 { font-size: 18px; line-height: 1.25; } }
+
+/* Ping-pong scroll (tags + inline making-charge discount): text slides to its end, pauses, slides back */
+.pp { display: inline-block; white-space: nowrap; }
+.is-pp { text-overflow: clip !important; }
+.is-pp > .pp { animation: pp var(--t, 4s) ease-in-out infinite alternate; }
+@keyframes pp { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(var(--d, 0)); } }
+@media (hover: hover) { .tile:hover .is-pp > .pp { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .is-pp > .pp { animation: none; } .is-pp { text-overflow: ellipsis !important; } }
+.ribbon.is-cap { width: min(calc(100% - 10px), 21ch); }
+.ribbon .rb-t { overflow: hidden; }
+/* Making-charge discount sits beside the price on one line */
+.price { flex-wrap: nowrap; min-width: 0; }
+.price .now, .price .was { flex: none; }
+.price .off.mk { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
