@@ -70,7 +70,7 @@ const TAGS = [
   { id: 'mc', on: true, label: 'On Offer', test: p => isOfferItem(p) },
   { id: 'bestseller', on: true, label: 'Best Seller', test: p => p.badge === 'Bestseller' },
   { id: 'new', on: true, label: 'New Arrival', test: p => p.badge === 'New' },
-  { id: 'flat', on: true, label: '{pct}% Off', test: p => !!p.offer && p.offer.type === 'flat' },
+  { id: 'flat', on: true, label: 'Flat {pct}% Off', test: p => !!p.offer && p.offer.type === 'flat' },
   { id: 'making', on: true, label: '{pct}% off on making charges', test: p => !!p.offer && p.offer.type === 'making' }
 ];
 /* SAMPLE custom tags (production: product attribute “tag”, any text) */

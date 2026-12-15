@@ -42,7 +42,7 @@ One tag per tile; the first tag in priority order that is ON and applies wins.
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
 | Turn a tag type on / off | Show or hide any tag type. Hiding a tag never changes the offer itself (price, discount line and cart stay). | Custom site preference / content asset “PLP tags” (one row per type) | All on |
-| Tag text | Rename any tag; {pct} inserts the offer %. | Same | In Store · On Offer · Best Seller · New Arrival · {pct}% Off · {pct}% off on making charges |
+| Tag text | Rename any tag; {pct} inserts the offer %. | Same | In Store · On Offer · Best Seller · New Arrival · Flat {pct}% Off · {pct}% off on making charges |
 | Priority order | Which tag wins when several apply. | Same (position) | In Store › Custom › On Offer › Best Seller › New Arrival › % Off › % off on making charges |
 | Custom tag (any text) | Free text per product, e.g. “Lightweight”, “Only 3 made”. | Product attribute “tag” (Products › product › Attributes) | Empty |
 | Custom tag length | Characters before the tag switches to a fixed width with back-and-forth scroll. | Site preference | 22 characters |
@@ -112,7 +112,7 @@ Each breaker can be configured on its own; the layout engine handles placement o
 
 | Setting | What you can change | Where in SFBM | Default / example |
 |---|---|---|---|
-| Offers on product tiles | No new configuration. When a product is put on offer in SFBM (flat discount, making-charge discount or the cart offer), the tile shows it automatically: struck-through price, the discount line, the tag and the “On offer” filter, following the existing rules of the current website. | Existing promotions setup, unchanged | Same as live site |
+| Offers on product tiles | No new configuration. When a product is put on offer in SFBM (flat discount, e.g. “Flat 10% off”; making-charge discount, e.g. “20% off on making charges”; or the cart offer), the tile shows it automatically: struck-through price, the discount line, the tag and the “On offer” filter, following the existing rules of the current website. | Existing promotions setup, unchanged | Same as live site |
 
 ## 12. Shop by store (Omni)
 

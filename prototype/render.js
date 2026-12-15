@@ -190,7 +190,7 @@ function renderPill() {
 function priceHTML(p) {
   if (p.kind === 'giftcard') return '<div class="price"><span class="now">' + inr(p.priceMin) + '–' + inr(p.priceMax) + '</span></div>';
   const was = wasOf(p);
-  return '<div class="price"><span class="now">' + inr(p.price) + '</span>' + (was ? '<span class="was">' + inr(was) + '</span>' + (p.offer.type === 'flat' ? '<span class="off">' + p.offer.pct + '% off</span>' : '<span class="off mk"><span class="pp">' + p.offer.pct + '% off on making charges</span></span>') : '') + '</div>';
+  return '<div class="price"><span class="now">' + inr(p.price) + '</span>' + (was ? '<span class="was">' + inr(was) + '</span>' + (p.offer.type === 'flat' ? '<span class="off">Flat ' + p.offer.pct + '% off</span>' : '<span class="off mk"><span class="pp">' + p.offer.pct + '% off on making charges</span></span>') : '') + '</div>';
 }
 function ctaHTML(p) {
   const q = state.bag[p.id] || 0, id = p.id;
